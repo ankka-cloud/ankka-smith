@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft
+**Status**: Draft, waiting on ankka. The plan is not written: reading as a person needs a leave
+the platform cannot give at `0.22.0`. What is asked of ankka is
+`notes/ankka-requests/acting-for-a-person.md`; the design resumes at the plan when it is released.
 
 **Input**: User description: "The first slice of the smith: a meeting held in text. A person of an ankka installation invites the smith to a meeting; the people in it say who they are by claiming their seats; a person asks the smith about the installation's running systems and it answers from them, as that person, with what the answer rests on; an answer is given to the meeting only when everyone in it may read it; the meeting's surface shows what is being talked about; and a stage plays a written scene with staged participants so that all of it can be tested without people. Speech, a real meeting venue, the smith's face, acts that change anything and ankka-forge come after."
 
@@ -66,6 +68,13 @@ The people it serves:
 - Q: How does the smith take two questions asked before the first is answered? → A: Together, and
   each answer is given as soon as it is ready, naming its question and its asker. Answers may
   arrive out of the order asked.
+- Q: The platform reports a service's status and no time it began. What is "since when"? → A: The
+  time of the last change the platform records for the service, said in those words ("last
+  changed"), never as "running since". A true time is asked of ankka.
+- Q: ankka `0.22.0` cannot give the smith a token for a person that names the smith as the one
+  acting. How does the smith hold a person's leave? → A: It waits for ankka. Nothing that reads as
+  a person is built on a person's own sign-in kept by the smith. The request is written in
+  `notes/ankka-requests/acting-for-a-person.md`, and this design resumes once ankka releases it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -365,7 +374,8 @@ remain.
 
 - **FR-011**: The smith MUST answer a question about what is running from what the platform
   reports about the projects and services the asker may read: which services there are, each
-  one's status, and since when.
+  one's status, and when each was last changed. It MUST NOT say a service has been running since
+  a time the platform did not report.
 - **FR-012**: The smith MUST answer a question about what a service holds only through operations
   that service describes as reading operations. It MUST NOT use any other operation, whatever it
   is asked.
@@ -538,7 +548,9 @@ remain.
   about as not a reading operation.
 - **Reading as a person needs that person's leave, given at the claim.** Starting a claim, signed
   in, is what allows the smith to read as that person while they are present in that meeting, and
-  it ends when they are not.
+  it ends when they are not. The leave is a token of the installation's that names the smith as
+  the one acting for the person. ankka `0.22.0` has none, and this feature is not built until it
+  does: `notes/ankka-requests/acting-for-a-person.md`.
 - **What the platform reports is its status and history of services.** A service's logs and traces
   are not read in this feature: they may hold other people's words.
 - **The surface is ankka-surface as released**, steered by the smith alone. A surface that several

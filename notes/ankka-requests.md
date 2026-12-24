@@ -2,8 +2,10 @@
 
 The smith uses the platform as any service does, and what the platform lacks is asked here, not
 worked around. Each entry says what is asked, which feature needs it, and what this repository
-does until it is answered. ankka 0.22 is the release read. None of these has been raised with
-ankka yet; each is first checked against the platform when the feature that needs it is planned.
+does until it is answered. ankka `0.22.0` is the release read. None of these has been raised with
+ankka yet. The first was checked against the platform on 2026-12-24 and is written out to be
+designed from in `ankka-requests/acting-for-a-person.md`, which also says what was found for the
+others. Spec 001 waits on the first and on no other.
 
 ## Asked
 
@@ -13,7 +15,8 @@ token for a person that names the smith as the one acting, limited to one meetin
 minutes, given when the person claims a seat and ended when they leave. The installation's
 identity provider can exchange tokens this way; whether an ankka installation is set up to, and
 whether the control plane and a route's bearer-token rule accept such a token, is not known.
-**Needed by**: spec 001. **Meanwhile**: nothing is built; the plan of spec 001 checks it first.
+**Needed by**: spec 001. **Found**: ankka `0.22.0` has no such token. **Meanwhile**: nothing is
+built; the plan of spec 001 is written once ankka releases it.
 
 ### A route that says it only reads
 The smith uses only operations a service describes as reading operations (FR-012). ankka derives a

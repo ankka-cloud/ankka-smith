@@ -19,7 +19,8 @@ A set of services of one installation. What a person may read is decided project
 A program deployed to a project, which the platform runs.
 
 ### status
-What the platform reports about a service: whether it is running, and since when.
+What the platform reports about a service: whether it is running. The platform gives no time it
+began; beside a status the smith says when the service was last changed.
 
 ### running
 A service's status when the platform reports it as serving.
