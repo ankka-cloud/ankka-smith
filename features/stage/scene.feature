@@ -40,6 +40,13 @@ Feature: A scene played by staged participants
       | the surface of the meeting takes the shape "service" |
       | "5" seconds pass after the line before it     |
 
+  Scenario: a cue may wait for the reply to a named line
+    Given a scene whose second line is a question asked before the first line is answered
+    And a third line whose cue is the smith finishes its reply to the first line
+    When the stage plays the scene
+    Then the third line is said after the reply to the first line and not before
+    And the report lists each reply with the line it replies to
+
   Scenario: an expectation that is not met fails the scene
     Given a scene that expects the answer to the first line to name "payroll"
     When the stage plays the scene

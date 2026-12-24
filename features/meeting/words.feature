@@ -29,6 +29,13 @@ Feature: A person's words can be taken back
     Then the answer and its basis are kept
     And the question the answer names holds no words
 
+  Scenario: a yes outlives its words
+    Given the smith asked "Carol" whether to give an answer to the meeting
+    And "Carol" said yes
+    When "Carol" takes back their words
+    Then no utterance of "Carol" holds words
+    And the yes of "Carol" is kept with the answer
+
   Scenario: a person takes back only their own words
     Given "Carol" said "Smith, which services are running?"
     When "Dev" takes back the words of "Carol"

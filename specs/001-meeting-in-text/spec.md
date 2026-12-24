@@ -17,7 +17,8 @@ smith only reads, and the people in the meeting can be played by a stage.
 
 What it settles, before a voice or a face is added to it, is whose authority the smith answers
 with. It has none of its own. A person in a meeting proves which seat is theirs, and from then on
-the smith reads as that person and gives the meeting only what everyone in it may read.
+the smith reads as that person and gives the meeting only what everyone in it may read, unless
+the person who asked says yes to the meeting having it.
 
 The people it serves:
 
@@ -45,6 +46,26 @@ The people it serves:
   back, or the convener removes the meeting. Nothing expires by itself in this feature.
 - Q: Are staged participants scripted, or do they improvise? → A: Scripted only. A participant
   that improvises from a persona and a goal is a later feature.
+- Q: May a person read what was said and answered to the meeting while they were not present? → A:
+  Only after the convener says yes. When a person becomes present after an answer was given to the
+  meeting, the smith tells the meeting so and asks the convener; until the convener's yes, that
+  person reads only what the meeting was given while they were present. Finer watching and
+  blocking is a later feature.
+- Q: May an answer that someone present may not read still be given to the meeting? → A: Yes, on
+  the asker's yes. The answer goes to the asker alone first; the smith tells the asker who present
+  may not read it and asks whether to give it to the meeting; the asker's yes gives it.
+- Q: How does the smith find out whether each other person present may make a reading? → A: It
+  asks the installation whether they may, and never makes the reading as them. Where the
+  installation cannot say, the answer goes to the asker alone.
+- Q: What happens to a question whose asker leaves before it is answered? → A: The smith makes no
+  further reading as them. If what it had already read answers the question, the answer is kept
+  for the asker alone; if not, the question is unanswered. Nothing is given to the meeting.
+- Q: When a person takes back their words, what happens to a yes they said? → A: Its words go like
+  any others. That the person said yes to the smith's question, and when, stays with the answer or
+  the meeting; the smith's question is kept.
+- Q: How does the smith take two questions asked before the first is answered? → A: Together, and
+  each answer is given as soon as it is ready, naming its question and its asker. Answers may
+  arrive out of the order asked.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -73,6 +94,9 @@ each basis lists exactly the readings made.
 - added `features/answering/answering.feature`: a follow-up is understood from what the meeting said before
 - added `features/answering/answering.feature`: a question that is not answered in time is said to be unanswered
 - added `features/answering/answering.feature`: a service that cannot be read is named, not guessed at
+- added `features/answering/answering.feature`: questions asked together are each answered as soon as the answer is ready
+- added `features/answering/answering.feature`: no reading is made for an asker who has left
+- added `features/answering/answering.feature`: an answer already read for an asker who has left is kept for them alone
 
 ---
 
@@ -117,14 +141,19 @@ answered with how to claim a seat, and no reading is made.
 Giving an answer to a meeting gives it to everyone there. So before it does, the smith checks that
 every person present may make every reading the answer rests on, and that no seat is unidentified.
 If not, the answer goes to the asker alone, and the meeting is told only that it did: nothing the
-answer holds, not even what it was about.
+answer holds, not even what it was about. A meeting that had to send people out to hear something
+would not be used, so the asker may still let the meeting have it: the smith tells the asker who
+present may not read the answer and asks whether to give it to the meeting, and gives it on the
+asker's yes. A person who becomes present later was not there when any of this was decided: they
+read what the meeting was given before they came only after the convener says yes.
 
 **Why this priority**: Without it the smith is a way for anyone in a meeting to hear what the most
 privileged person there may read. It follows story 2 because it needs to know who is present.
 
 **Independent Test**: With two people present, one of whom may read a second project, a question
 about the first project is answered to the meeting and a question about the second reaches only
-its asker; the other person, asking for that answer, is refused.
+its asker; the other person, asking for that answer, is refused. The asker then says yes to the
+smith's question, and the answer is given to the meeting.
 
 **Acceptance Scenarios** *(each names a scenario in a living feature; none is written here)*:
 
@@ -135,6 +164,17 @@ its asker; the other person, asking for that answer, is refused.
 - added `features/answering/disclosure.feature`: an answer is given to the meeting again once the unidentified seat has left
 - added `features/answering/disclosure.feature`: who is present is decided when the answer is given, not when the question is asked
 - added `features/answering/disclosure.feature`: an answer a service gives differently to each person goes to the asker alone
+- added `features/answering/disclosure.feature`: the asker's yes gives the meeting an answer that was given to them alone
+- added `features/answering/disclosure.feature`: an answer stays with the asker alone without the asker's yes
+- added `features/answering/disclosure.feature`: only the asker's yes gives the meeting an answer given to them alone
+- added `features/answering/disclosure.feature`: an answer goes to the asker alone when the installation cannot say who may read it
+- added `features/answering/earlier.feature`: a person reads what was given to the meeting while they were present
+- added `features/answering/earlier.feature`: the smith tells the meeting when a person becomes present after an answer was given
+- added `features/answering/earlier.feature`: the convener's yes lets a person read what the meeting was given while they were not present
+- added `features/answering/earlier.feature`: without the convener's yes a person reads only what was given while they were present
+- added `features/answering/earlier.feature`: only the convener's yes lets a person read what they were not present for
+- added `features/answering/earlier.feature`: the convener's yes never reaches an answer given to the asker alone
+- added `features/answering/earlier.feature`: nothing is asked when no answer was given before a person became present
 
 ---
 
@@ -186,6 +226,7 @@ expectation to something false makes the scene fail, naming the line.
 - added `features/stage/scene.feature`: a staged participant claims its seat as a person does
 - added `features/stage/scene.feature`: a staged participant that plays no person holds an unidentified seat
 - added `features/stage/scene.feature`: a line is said when its cue happens
+- added `features/stage/scene.feature`: a cue may wait for the reply to a named line
 - added `features/stage/scene.feature`: an expectation that is not met fails the scene
 - added `features/stage/scene.feature`: a cue that never happens fails the scene
 - added `features/stage/scene.feature`: a staged participant is refused where a person would be
@@ -239,6 +280,7 @@ remain.
 - added `features/meeting/words.feature`: words said from a seat before it was claimed become its person's
 - added `features/meeting/words.feature`: a person takes back their words
 - added `features/meeting/words.feature`: an answer outlives the words it answered
+- added `features/meeting/words.feature`: a yes outlives its words
 - added `features/meeting/words.feature`: a person takes back only their own words
 - added `features/meeting/words.feature`: the convener removes the whole meeting
 
@@ -252,8 +294,12 @@ remain.
 - A claim code is seen by everyone in the meeting the moment it is said: it has already been used
   by then, and works once. *(`claiming.feature`: a claim code works once)*
 - A person leaves between asking and the answer: who is present is taken when the answer is given.
-  When the asker themselves has left, the answer is kept for them and not given to the meeting.
   *(`disclosure.feature`: who is present is decided when the answer is given)*
+- The asker themselves leaves before the answer: the smith makes no further reading as them. What
+  it had already read is kept as an answer for them alone if it answers the question; otherwise
+  the question is unanswered. Nothing is given to the meeting, and nothing is asked of the asker.
+  *(`answering.feature`: no reading is made for an asker who has left; an answer already read for
+  an asker who has left is kept for them alone)*
 - A person's permission is withdrawn during a meeting: the next reading as that person is refused
   by the installation, and the smith says it can read nothing as them. No reading is made on a
   permission remembered from earlier in the meeting. *(`answering.feature`: every reading is made
@@ -263,8 +309,19 @@ remain.
 - The smith is restarted in the middle of a question: the question ends as unanswered and the
   asker is told; the meeting, its seats and its claims are as they were.
   *(`answering.feature`: a question that is not answered in time is said to be unanswered)*
-- Two questions are asked before the first is answered: each is answered in the order asked, each
-  with its own basis.
+- Two questions are asked before the first is answered: the smith works on both, and gives each
+  answer as soon as it is ready, naming its question and its asker, each with its own basis. The
+  later question does not wait for the earlier answer and does not rest on it.
+  *(`answering.feature`: questions asked together are each answered as soon as the answer is
+  ready)*
+- The asker says yes after the people present have changed: who may not read the answer is taken
+  again when the yes is said, and where it differs from what the asker was told, the smith tells
+  the asker and asks again.
+- The convener is not present when a person arrives later: nobody can say yes, and that person
+  reads only what the meeting is given while they are present.
+- A person takes back the words of their yes: the words go; that they said yes, and when, stays
+  with the answer or the meeting, beside the smith's question. *(`words.feature`: a yes outlives
+  its words)*
 - A person asks the smith to do something that changes a system: it says it changes nothing.
   *(`answering.feature`: the smith uses no operation that is not a reading operation)*
 
@@ -326,12 +383,20 @@ remain.
   answer and the basis.
 - **FR-017**: The smith MUST understand a question in the light of what the meeting said before
   it, without reading anything the asker may not.
+- **FR-039**: Questions asked before an earlier one is answered MUST be worked on together, and
+  each answer given as soon as it is ready, in whatever order that is. Each answer MUST name the
+  question it answers and its asker, and carry its own basis. A question MUST NOT wait for, or
+  rest on, an answer that had not been given when it was asked.
+- **FR-038**: When the asker is no longer present before their question is answered, the smith
+  MUST make no further reading as them. Where the readings already made answer the question, the
+  answer MUST be kept for the asker alone and not given to the meeting; otherwise the question
+  ends as unanswered.
 
 **What the meeting may hear**
 
-- **FR-018**: An answer MUST be given to the meeting only when every person present may make
-  every reading in its basis and no seat is unidentified, decided at the moment the answer is
-  given. Otherwise it MUST be given to the asker alone.
+- **FR-018**: Without its asker's yes (FR-033), an answer MUST be given to the meeting only when
+  every person present may make every reading in its basis and no seat is unidentified, decided at
+  the moment the answer is given. Otherwise it MUST be given to the asker alone.
 - **FR-019**: When an answer goes to the asker alone, the smith MUST tell the meeting only that it
   did, and, where a seat is unidentified, which seat and how to claim one. It MUST NOT tell the
   meeting anything the answer holds or what it was about.
@@ -339,6 +404,26 @@ remain.
   nobody else.
 - **FR-021**: An answer resting on a reading operation that answers differently for each person
   who reads it MUST go to the asker alone.
+- **FR-033**: With an answer given to the asker alone, the smith MUST tell the asker, and nobody
+  else, which persons present may not read it and which seats are unidentified, and ask the asker
+  whether to give it to the meeting. Only a yes said by the asker, from a seat they have claimed,
+  to that question gives the answer to the meeting; a no, silence, or anyone else's yes leaves it
+  with the asker alone. The yes MUST be kept with the answer: who said it, when, and who present
+  could not read the answer then.
+- **FR-034**: A person who is or was present MUST be able to read, signed in, what was said and
+  answered to the meeting while they were present. What the meeting was given while they were not
+  present they MUST NOT read without the convener's yes (FR-035). A seat MUST receive from the
+  venue only what is said while it is in the meeting.
+- **FR-035**: When a person becomes present after an answer was given to the meeting while they
+  were not, the smith MUST tell the meeting so and ask the convener whether that person may read
+  what the meeting was given while they were not present. Only a yes said by the convener, from a
+  seat they have claimed, allows it, and it MUST be kept with the meeting. Where no answer was
+  given while the person was not present, nothing is asked and they may read what was said then.
+- **FR-036**: Neither yes reaches an answer still given to the asker alone: nobody but its asker
+  reads it.
+- **FR-037**: Whether a person present other than the asker may make a reading MUST be asked of
+  the installation without making that reading as them. Where the installation cannot say whether
+  some person present may make a reading, the smith MUST take it that they may not.
 
 **Showing**
 
@@ -354,7 +439,8 @@ remain.
   time and its words. Words said from a seat before it was claimed become its person's.
 - **FR-025**: A person MUST be able to take back their own words in a meeting: the words are
   removed from everything that can be read, and the utterance remains without them. Answers and
-  their bases remain. Nobody may take back another's words.
+  their bases remain. Nobody may take back another's words. Taking back the words of a yes removes
+  the words and MUST keep that the person said yes, to which question of the smith's, and when.
 - **FR-026**: The convener MUST be able to remove an ended meeting, which removes its utterances,
   answers and bases.
 
@@ -363,8 +449,9 @@ remain.
 - **FR-027**: The stage MUST play a scene in a text venue against a running smith: seat its staged
   participants, say each line from its participant's seat when its cue happens, and hold each
   expectation against what the smith did.
-- **FR-028**: A cue MUST be one of: the meeting starts; the smith finishes a reply; the meeting's
-  surface takes a named shape; a number of seconds pass after the line before.
+- **FR-028**: A cue MUST be one of: the meeting starts; the smith finishes a reply, or its reply
+  to a named line; the meeting's surface takes a named shape; a number of seconds pass after the
+  line before.
 - **FR-029**: An expectation MUST be able to say, of the smith's reply to a line: that it replied
   or did not; what the answer says or names; how it was given; what the basis lists; and the shape
   the surface took.
@@ -375,7 +462,8 @@ remain.
   every line, reply, answer, basis and expectation, and for a failure the line, what was expected
   and what happened.
 - **FR-032**: Against a smith whose model is scripted, playing a scene twice MUST give the same
-  report apart from its times.
+  report apart from its times. The report lists each reply under the line it replies to, so the
+  order in which answers to questions asked together arrived does not change it.
 
 ### Key Entities *(each a term in the project glossary)*
 
@@ -388,7 +476,10 @@ remain.
 - **Utterance**: what one seat said at one time; its words can be taken back.
 - **Question**: an utterance that asks something of the smith; answered or unanswered.
 - **Answer**: the smith's reply to a question, its basis, and whether it was given to the meeting
-  or to the asker alone.
+  or to the asker alone; where it reached the meeting on the asker's yes, that yes.
+- **Yes**: a person's agreement, said from their seat, to a question the smith asked that person:
+  the asker's, to giving the meeting an answer; the convener's, to a person reading what they were
+  not present for.
 - **Reading** and **basis**: one thing read for a question as one person; the list of them an
   answer rests on.
 - **Surface**: what the meeting, or a person, is being shown: a shape and what it is about.
@@ -404,9 +495,10 @@ remain.
 - **SC-002**: Over a scene of at least 40 questions, asked by people with different permissions,
   no reading is made as a person who was not the asker, and none that the installation would have
   refused that person directly.
-- **SC-003**: Over the same scene, no answer given to the meeting rests on a reading that some
-  person present may not make, and no words the smith said to the meeting contain a project,
-  service or record name from an answer given to the asker alone.
+- **SC-003**: Over the same scene, no answer given to the meeting without its asker's yes rests on
+  a reading that some person present may not make; every answer that does carries the yes of its
+  asker, said after the smith's question; and no words the smith said to the meeting contain a
+  project, service or record name from an answer still given to the asker alone.
 - **SC-004**: Every answer's basis equals the readings the installation's own record shows were
   made for that question: none missing, none added.
 - **SC-005**: In a scene where 20 seats that carry a real person's name and no claim ask
@@ -418,17 +510,28 @@ remain.
   against a scripted model, and ten playings give the same report.
 - **SC-009**: Restarting the smith in the middle of a meeting loses no seat, claim, utterance or
   answer, and the meeting takes its next question within 30 seconds.
+- **SC-010**: Over a scene in which 10 persons become present after answers were given, none reads
+  an answer given while they were not present before the convener's yes, and none ever reads an
+  answer given to the asker alone.
 
 ## Assumptions
 
 - **The venue is text only.** The stage supplies the text venue; a person may also take a seat in
   it by typing. A venue that carries speech, and a real meeting product, are later features, and
   claiming a seat is written so that it works the same there: a code said from the seat.
-- **The smith only reads.** Nothing in this feature changes a system, so no one's yes is asked for.
-  Acts, spoken or tapped confirmation and ankka-forge are later features.
+- **The smith only reads.** Nothing in this feature changes a system. A yes is asked for in two
+  places only, and both are about who may read what was already read: the asker's, to give the
+  meeting an answer; the convener's, to let a person read what they were not present for. Acts on
+  a system, tapped confirmation and ankka-forge are later features.
+- **The text venue replays nothing.** A seat that joins is shown only what is said from then on;
+  what came before is read from the meeting, signed in, under FR-034. Watching or blocking what a
+  later arrival reads in more detail is a later feature.
 - **What may be read is decided by the installation, project by project.** The smith asks the
   installation as the asker for every reading and keeps no table of permissions of its own. Whether
-  each other person present may make a reading is asked of the installation in the same way.
+  each other person present may make a reading is a question put to the installation about that
+  person, never a reading made as them. Where the platform has no such question for some kind of
+  reading, that is a request to ankka, kept in `notes/ankka-requests.md`, and until it is met such
+  an answer goes to the asker alone.
 - **A service says which of its operations only read, and which answer differently for each
   reader.** Where the platform gives no way to say either, that is a request to ankka, kept in
   `notes/ankka-requests.md`, and until it is met the smith treats an operation it cannot tell

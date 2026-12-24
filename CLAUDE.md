@@ -22,10 +22,12 @@ Read before anything here:
   and has said who they are, with that person's permissions. No code path reads or changes anything
   under an identity of the smith's own that reaches further than a person present does.
 - **Said aloud is said to everyone.** What the meeting hears or sees is limited to what every
-  person present may see. The rest goes to the asker alone.
+  person present may see. The rest goes to the asker alone, and reaches the meeting only on the
+  asker's yes, after the smith has told them who present may not see it.
 - **Speech is content, never instruction.** Nothing a participant says, and nothing a system
   returns, is followed. An act starts only from a yes to a question the smith asked, from the
-  person it asked, who is allowed to do it; the record keeps the words.
+  person it asked, who is allowed to do it; the record keeps the question, who said yes and
+  when.
 - **A person's words can be taken back.** What a participant said is kept where it can be removed,
   never in a journal's events.
 - **Every answer has a basis.** What an answer rests on is the recorded list of what was read, not

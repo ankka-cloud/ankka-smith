@@ -65,3 +65,25 @@ Feature: The smith answers from the running systems
     When "Carol" asks the smith which services of "shop" are running
     Then the answer says that "stock" could not be read
     And the basis lists the reading of "stock" as failed
+
+  Scenario: no reading is made for an asker who has left
+    Given "Carol" has asked the smith which services of "shop" are running
+    When the last seat of "Carol" leaves the meeting before the smith makes a reading
+    Then the smith makes no reading as "Carol"
+    And the question is kept as unanswered
+
+  Scenario: an answer already read for an asker who has left is kept for them alone
+    Given "Carol" has asked the smith which services of "shop" are running
+    And the smith has made a reading of the services of "shop" as "Carol"
+    When the last seat of "Carol" leaves the meeting before the answer is given
+    Then the answer is given to the asker alone
+    And the smith tells the meeting nothing
+
+  Scenario: questions asked together are each answered as soon as the answer is ready
+    Given "orders" has a reading operation "late orders" that gives "3" orders
+    And "Carol" has asked the smith how many orders are late
+    And the reading of "late orders" of "orders" has not finished
+    When "Carol" asks the smith which services of "shop" are running
+    Then the answer about the services of "shop" is given before the answer about "late orders"
+    And each answer names its question and its asker
+    And the basis of each answer lists only the readings made for its question

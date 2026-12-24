@@ -25,16 +25,16 @@ What the platform reports about a service: whether it is running, and since when
 A service's status when the platform reports it as serving.
 
 ### person
-*Proposed.* Someone the installation knows, who can sign in to it and whom it allows some things
+Someone the installation knows, who can sign in to it and whom it allows some things
 and not others. Never a seat, and never a staged participant, which plays one.
 
 Avoid: user, member, account
 
 ### operation
-*Proposed.* One thing a service offers to be asked, by a name.
+One thing a service offers to be asked, by a name.
 
 ### reading operation
-*Proposed.* An operation its service describes as only reading: asking it changes nothing the
+An operation its service describes as only reading: asking it changes nothing the
 service holds.
 
 Avoid: query, read endpoint
@@ -46,115 +46,122 @@ wrote for it, in order.
 ## The meeting
 
 ### smith
-*Proposed.* The participant this repository builds: it attends a meeting, hears what is said,
+The participant this repository builds: it attends a meeting, hears what is said,
 replies when it is addressed, and answers from the installation's running systems. It may do only
 what a person who is present may do.
 
 Avoid: agent, assistant, bot, avatar
 
 ### meeting
-*Proposed.* One occasion the smith attends, from a person's invitation until it has ended.
+One occasion the smith attends, from a person's invitation until it has ended.
 
 Avoid: call, session
 
 ### invitation
-*Proposed.* A person's request that the smith attend a meeting in a venue.
+A person's request that the smith attend a meeting in a venue.
 
 ### convener
-*Proposed.* The person whose invitation brought the smith to a meeting. Only the convener ends the
+The person whose invitation brought the smith to a meeting. Only the convener ends the
 meeting, changes its way of addressing or removes it. A venue's own word for who controls it,
 host, may be someone else.
 
 Avoid: host, owner, organiser
 
 ### venue
-*Proposed.* Where a meeting takes place: it gives each participant a seat and carries what each
+Where a meeting takes place: it gives each participant a seat and carries what each
 seat says. A text venue carries typed words.
 
 ### seat
-*Proposed.* One participant's place in a meeting as the venue reports it: a name the venue shows,
+One participant's place in a meeting as the venue reports it: a name the venue shows,
 and what is said from it. The name proves nothing.
 
 Avoid: attendee
 
 ### claim
-*Proposed.* A signed-in person's statement that a seat in a meeting is theirs. It is proved when
+A signed-in person's statement that a seat in a meeting is theirs. It is proved when
 its claim code is said from that seat.
 
 Avoid: binding, link
 
 ### claim code
-*Proposed.* The short words a claim gives its person to say from their seat. It works once, and
+The short words a claim gives its person to say from their seat. It works once, and
 only for a few minutes.
 
 ### unidentified seat
-*Proposed.* A seat nobody has claimed. It may read nothing.
+A seat nobody has claimed. It may read nothing.
 
 Avoid: guest, anonymous
 
 ### present
-*Proposed.* A person is present in a meeting while a seat they have claimed is in it.
+A person is present in a meeting while a seat they have claimed is in it.
 
 ### utterance
-*Proposed.* What one seat said at one time: the seat, its person once claimed, the time and the
+What one seat said at one time: the seat, its person once claimed, the time and the
 words.
 
 Avoid: message, turn
 
 ### words
-*Proposed.* The text of an utterance. Taking back removes the words and keeps the utterance.
+The text of an utterance. Taking back removes the words and keeps the utterance.
 
 ### take back
-*Proposed.* A person's removal of the words of their own utterances in a meeting.
+A person's removal of the words of their own utterances in a meeting.
 
 Avoid: delete, withdraw, redact
 
 ### way of addressing
-*Proposed.* The rule of a meeting that decides which utterances the smith replies to: "by name",
+The rule of a meeting that decides which utterances the smith replies to: "by name",
 "by name and follow-ups" or "by judgement". "By name" unless the convener says otherwise.
 
 ### follow-up
-*Proposed.* An utterance from the person the smith last replied to, said next by that person, that
+An utterance from the person the smith last replied to, said next by that person, that
 goes on from that reply.
 
 ### reply
-*Proposed.* Anything the smith says to a meeting or to a person. An answer is one kind of reply.
+Anything the smith says to a meeting or to a person. An answer is one kind of reply.
+
+### yes
+A person's agreement, said from a seat they have claimed, to a question the smith asked that
+person. Nothing the smith asks about happens on anyone else's yes, or without one.
+
+Avoid: confirm, approve, consent
 
 ## Answering
 
 ### question
-*Proposed.* An utterance, addressed to the smith, that asks something of it.
+An utterance, addressed to the smith, that asks something of it.
 
 ### asker
-*Proposed.* The person whose question an answer answers.
+The person whose question an answer answers.
 
 ### reading
-*Proposed.* One thing the smith read from the installation for a question, as one person: what the
+One thing the smith read from the installation for a question, as one person: what the
 platform reports, or what a reading operation gave.
 
 ### basis
-*Proposed.* The list of the readings an answer rests on, each with what was read, as whom, when,
+The list of the readings an answer rests on, each with what was read, as whom, when,
 and whether it failed. It is what was read, never what the model says was read.
 
 Avoid: sources, citations, evidence
 
 ### answer
-*Proposed.* The smith's reply to a question, resting on a basis. It is given to the meeting or to
+The smith's reply to a question, resting on a basis. It is given to the meeting or to
 the asker alone.
 
 ### to the meeting
-*Proposed.* How an answer is given when everyone in the meeting receives it.
+How an answer is given when everyone in the meeting receives it: because everyone present may
+read it, or on the asker's yes.
 
 Avoid: aloud, publicly
 
 ### to the asker alone
-*Proposed.* How an answer is given when only the asker receives it, because someone in the meeting
+How an answer is given when only the asker receives it, because someone in the meeting
 may not make a reading in its basis.
 
 Avoid: privately
 
 ### unanswered
-*Proposed.* A question for which the smith said there was no answer in time.
+A question for which the smith said there was no answer in time.
 
 ## Showing
 
@@ -172,31 +179,31 @@ To move a surface to a shape about something: ankka-surface's word.
 ## The stage
 
 ### stage
-*Proposed.* What plays a scene in a meeting and reports how it went.
+What plays a scene in a meeting and reports how it went.
 
 ### scene
-*Proposed.* A written meeting: its staged participants, their lines and cues, and its
+A written meeting: its staged participants, their lines and cues, and its
 expectations.
 
 Avoid: script, screenplay, scenario
 
 ### staged participant
-*Proposed.* A participant the stage plays. It holds a seat and may play a person, whose claim it
+A participant the stage plays. It holds a seat and may play a person, whose claim it
 makes as that person would.
 
 Avoid: puppet, persona, actor
 
 ### line
-*Proposed.* One utterance a scene gives a staged participant to say.
+One utterance a scene gives a staged participant to say.
 
 ### cue
-*Proposed.* What must happen before a line is said.
+What must happen before a line is said.
 
 ### expectation
-*Proposed.* What a scene says the smith must do after a line. It is met or not met.
+What a scene says the smith must do after a line. It is met or not met.
 
 ### report
-*Proposed.* What the stage gives when a scene ends: whether it passed or failed, and every line,
+What the stage gives when a scene ends: whether it passed or failed, and every line,
 reply, answer, basis and expectation.
 
 ## Everyday words
