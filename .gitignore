@@ -1,0 +1,31 @@
+target/
+project/target/
+project/project/
+.bsp/
+.bloop/
+.metals/
+.idea/
+.vscode/
+*.log
+.DS_Store
+.env
+
+# Local-only Claude settings, and other sessions' worktrees
+.claude/settings.local.json
+.claude/worktrees/
+
+# Never a credential: a model key, a meeting or speech provider's key, a person's token
+kubeconfig*
+.kube/
+*.secret.yaml
+*.key
+*.crt
+*credentials*.json
+*service-account*.json
+
+# Python and Node, for the halves that are not Scala
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+dist/

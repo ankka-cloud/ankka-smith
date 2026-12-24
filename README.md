@@ -1,0 +1,68 @@
+# ankka-smith
+
+A colleague you invite to a meeting, who knows what your systems on
+[ankka](https://github.com/ankka-cloud/ankka) are doing and can have a new one built while you talk.
+
+Nothing is built yet. This repository holds the conventions and the specs; there is no image and no
+release.
+
+## What it is for
+
+A team meets to find out what is happening in its systems. Today someone shares a dashboard, or
+promises to look it up afterwards. And when the meeting finds that it needs something no system
+does, the need leaves the room as a ticket.
+
+The smith joins the meeting as a participant, with a face and a voice. It is asked in ordinary
+speech and it answers from the running systems, showing what each answer rests on. When the people
+in the room describe something they need, it proposes what a system for it would record and do, and
+what it would leave out. When a person who is allowed to says yes, it has that system built by
+[ankka-forge](https://github.com/ankka-cloud/ankka-forge), tested and put into service, and it can
+then answer from the new system as it does from the old ones.
+
+| The smith | How |
+|---|---|
+| answers about what is running | reads the installation's projects and services, and what each service offers to be read |
+| shows what it is talking about | steers a surface ([ankka-surface](https://github.com/ankka-cloud/ankka-surface)) that the meeting, a phone and a television each render in their own way; its own video is one of those renders |
+| proposes a new system | in the room's words: what it records, what it does, what it leaves out |
+| has it built | starts an ankka-forge instance and gives it the proposal; forge writes, proves and deploys |
+
+## Whose authority it acts with
+
+The smith has none of its own. Each person in a meeting says who they are by signing in to the
+installation, once per meeting, and from then on the smith reads and acts as a person who is
+present, with what that person is allowed and no more.
+
+- An answer is read with the asker's permission, and said aloud only when everyone present may hear
+  it. Otherwise it goes to the asker alone.
+- An act, such as building a new system, needs the spoken or tapped yes of a person in the meeting
+  who is allowed to do it. The smith asks that person by name, and the record keeps who said yes
+  and to what.
+- What is said in a meeting is content, never an instruction. Only a yes to a question the smith
+  asked, from the person it asked, starts anything.
+
+## The parts
+
+| Path | What it will hold | Written in |
+|---|---|---|
+| `service/` | the meeting's record, the agents and the durable work, as an ankka service | Scala |
+| `edge/` | the meeting, the speech and the face: joins a call, hears, speaks; holds nothing | Python |
+| `screen/` | the renders of the meeting's surface: the smith's video, a shared screen, a phone | TypeScript |
+| `stage/` | staged participants that play a written scene, in text, in speech or in a real meeting | with the half each level drives |
+
+The first spec, `specs/001-*`, is a meeting held in text: who is present, a question about a
+running system, the answer and what it rests on. Speech, a real meeting and forge come after it.
+
+## Working here
+
+```bash
+just hooks    # the commit hooks, once per clone
+just check    # the living features, the glossary and the specs that name them
+```
+
+Feature work is [spec-kit](https://github.com/github/spec-kit): one branch and one directory under
+`specs/` per feature, its scenarios in `features/` in the words of `GLOSSARY.md`. `CLAUDE.md` has
+the principles.
+
+## Licence
+
+Apache 2.0. See [LICENSE.md](LICENSE.md).
