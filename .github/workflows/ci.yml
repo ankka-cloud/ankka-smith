@@ -9,12 +9,70 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The living features, the glossary and the specs that name them. The builds join this file with
-  # the first spec's plan, which decides them.
+  # The living features, the glossary and the specs that name them. It reads every spec and feature,
+  # so nothing filters it.
   features:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: mkdir -p features specs
       - run: uvx --from "git+https://github.com/thinkmorestupidless/speckit-bdd@v0.2.0#subdirectory=checker" speckit-bdd check --root . --glossary GLOSSARY.md --features features --specs specs
+
+  # What the change touches, so a job runs when something it reads changed. The features are read by
+  # both halves; the scene suite runs the stage against the service.
+  changes:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      service: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.service }}
+      stage: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.stage }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            service:
+              - "service/**"
+              - "stage/**"
+              - "features/**"
+              - ".scalafmt.conf"
+              - ".github/workflows/ci.yml"
+            stage:
+              - "stage/**"
+              - "features/stage/**"
+              - ".github/workflows/ci.yml"
+
+  # Every scenario, against the whole service. The runner's Docker gives the test kit its Postgres.
+  service:
+    needs: changes
+    if: needs.changes.outputs.service == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: sbt
+      - uses: sbt/setup-sbt@v1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --project stage --locked
+      - run: sbt -batch scalafmtCheckAll scalafmtSbtCheck test
+        working-directory: service
+
+  stage:
+    needs: changes
+    if: needs.changes.outputs.stage == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run --locked ruff check
+        working-directory: stage
+      - run: uv run --locked pytest
+        working-directory: stage
