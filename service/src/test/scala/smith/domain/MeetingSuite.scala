@@ -24,7 +24,10 @@ class MeetingSuite extends munit.FunSuite:
       decided(meeting).swap.getOrElse(fail("it was not refused"))
     def says(seat: String, words: String): Vector[MeetingEvent] =
       count += 1
-      does(_.heard(Said(s"u-$count", seat, now, words), manner, now))
+      val events = does(_.heard(Said(s"u-$count", seat, now, words), manner, now))
+      // An event is kept for good, and what was said can be taken back: none of them holds it.
+      assert(!events.exists(_.toString.contains(words)), events)
+      events
     def lastUtterance: Utterance = meeting.utterances.last
 
     /** A claim as far as its code, which is what this answers. */

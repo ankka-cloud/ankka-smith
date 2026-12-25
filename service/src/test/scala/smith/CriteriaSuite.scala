@@ -78,6 +78,45 @@ class CriteriaSuite extends SmithFixture:
     assert(!record("Carol", meeting).exists(_.render.contains("regret")))
   }
 
+  /** Whether any of these can be read anywhere in the service's database, in any table. */
+  private def kept(values: String*): Boolean =
+    try
+      testKit.assertNoPersonalValue(values*)
+      false
+    catch case _: AssertionError => true
+
+  test("what was said is kept in one place: taken back, nothing in the whole database holds it") {
+    val meeting = begun()
+    val mine    = "zanzibar marmalade"
+    val answer  = "quixotic lanterns"
+    val words   = s"Smith, what of the $mine?"
+    mind.on(words, "services_of" -> args("project" -> "shop"))(_ => ScriptedMind.answers(answer))
+    val question = asks(meeting, "dev", words)
+    asks(meeting, "carol", running("shop"))
+    assert(kept(mine) && kept(answer), "the search finds what is there")
+
+    as("Dev", "POST", s"/meetings/$meeting/words/take-back").ok
+    soon("the words are nowhere")(Option.when(!kept(mine))(()))
+    assertEquals(client.answer(meeting, question).text, Some(answer))
+
+    as("Carol", "POST", s"/meetings/$meeting/end").ok
+    said(meeting)
+    as("Carol", "DELETE", s"/meetings/$meeting").ok
+    soon("the answer is nowhere")(Option.when(!kept(answer))(()))
+  }
+
+  test("a claim code said from a seat is kept nowhere") {
+    val meeting    = begun()
+    val (id, code) = claim(meeting, "Eve")
+    give(code, "Eve")
+    val words = readClaim(meeting, "Eve", id).text("claimCode")
+    join(meeting, "eve", "Eve").ok
+    says(meeting, "eve", words)._2.ok
+    assert(client.meeting(meeting).presence.isPresent("eve"))
+    Thread.sleep(800)
+    assert(!kept(words))
+  }
+
   test("SC-010: 10 later arrivals are each announced, and read nothing earlier without a yes") {
     val meeting  = begun()
     val question = asks(meeting, "dev", running("shop"))
