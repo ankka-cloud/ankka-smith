@@ -16,8 +16,11 @@ class AddressingFeatures extends Features("meeting/addressing.feature"):
     answered = as(name, "PUT", s"/meetings/$meeting/addressing", Some(body))
 
   Then("the way of addressing of the meeting is {string}") { (expected: String) =>
-    if way != expected && answered == null then sets("Carol", expected)
     assertEquals(way, expected)
+  }
+  Given("the way of addressing of the meeting was set to {string}") { (to: String) =>
+    sets("Carol", to)
+    answered.ok: Unit
   }
   When("{string} sets the way of addressing of the meeting to {string}") {
     (name: String, to: String) => sets(name, to)

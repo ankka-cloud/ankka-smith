@@ -12,7 +12,7 @@ Feature: When the smith replies
     Then the way of addressing of the meeting is "by name"
 
   Scenario Outline: the way of addressing decides which utterances the smith replies to
-    Given the way of addressing of the meeting is <way>
+    Given the way of addressing of the meeting was set to <way>
     When "Dev" says <utterance>
     Then the smith <reply>
 
