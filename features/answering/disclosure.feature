@@ -79,3 +79,14 @@ Feature: What the meeting may hear
     Given the installation cannot say whether "Dev" may make a reading of "late orders" of a service of "shop"
     When "Carol" asks the smith how many orders are late
     Then the answer is given to the asker alone
+
+  Scenario: an answer that follows an answer given to the asker alone goes to the asker alone
+    Given the smith gave "Carol" an answer about the services of "payroll" to the asker alone
+    When "Carol" asks the smith which of those services of "shop" are running
+    Then the answer is given to the asker alone
+
+  Scenario: a yes that does not name the smith gives the meeting nothing
+    Given the smith gave "Carol" an answer to the asker alone
+    And the smith asked "Carol" whether to give the answer to the meeting
+    When "Carol" says yes without the name of the smith
+    Then the answer is given to the asker alone

@@ -49,8 +49,9 @@ the basis that was answered.
 | `operation`, the `description` | `HEAD /_ankka/openapi.json`, under that person's own leave | as above |
 | `operation`, another method, or one that answers for its caller | none | `CannotSay` |
 
-An answer is given to the meeting when no seat is unidentified and every asking is `Yes`.
-Otherwise it is given to the asker alone.
+An answer is given to the meeting when no seat is unidentified, every asking is `Yes`, and no
+answer given to the asker alone was in the question's context. Otherwise it is given to the asker
+alone.
 
 ## The stand-in, in tests only
 

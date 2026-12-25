@@ -49,7 +49,7 @@ through the gateway ends at 15 seconds, so every stream reconnects; a token unde
 minutes and is the runtime's to take
 
 **Scale/Scope**: meetings of up to 20 seats and some hundreds of utterances; tens of meetings at
-once; 88 scenarios in 9 feature files
+once; the scenarios of 9 feature files
 
 ## Constitution Check
 

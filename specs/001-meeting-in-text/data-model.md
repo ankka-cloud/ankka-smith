@@ -74,6 +74,7 @@ meeting: deleted. A `ClaimCode` utterance never has one.
 | `askings` | who was asked about, of what, how, and the answer |
 | `given` | `ToMeeting`, `ToAskerAlone`, or `ToMeetingOnYes` with who could not read it then |
 | `about` | a project, a service, or the answer itself: what the surface is steered to |
+| `followed` | the answers given to the asker alone that were in the question's context; not empty means `ToAskerAlone` |
 | `state` | `Reading`, `Given`, `Unanswered` |
 
 A **reading**: `kind` (`Platform` or `Operation`), `what` (the path, and for an operation its

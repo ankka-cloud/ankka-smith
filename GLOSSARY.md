@@ -127,8 +127,8 @@ goes on from that reply.
 Anything the smith says to a meeting or to a person. An answer is one kind of reply.
 
 ### yes
-A person's agreement, said from a seat they have claimed, to a question the smith asked that
-person. Nothing the smith asks about happens on anyone else's yes, or without one.
+A person's agreement, said from a seat they have claimed and naming the smith, to a question the
+smith asked that person. Nothing the smith asks about happens on anyone else's yes, or without one.
 
 Avoid: confirm, approve, consent
 

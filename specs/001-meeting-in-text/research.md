@@ -108,8 +108,10 @@ of a yes can be taken back and the yes stays; questions are worked on together.
   agent's session is the question's id.
 - **Why**: an agent takes one request a session at a time, and FR-039 has questions worked on
   together. A restart leaves the workflow to its timeout, which ends the question as unanswered.
-- **The context** is what the asker may read: what was given to the meeting while they were
-  present, what the convener's yes opened to them, and their own answers given to them alone.
+- **The context** is the last 20 utterances the asker may read, and the answers to them: what
+  was given to the meeting while they were present, what the convener's yes opened to them, and their own answers given to them alone.
+  When an answer given to the asker alone was in it, the new answer goes to the asker alone too,
+  whatever its own basis (FR-040): the model could repeat what it was shown.
 
 ### R-11 The tools write the basis
 

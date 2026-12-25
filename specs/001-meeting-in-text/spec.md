@@ -63,6 +63,10 @@ The people it serves:
 - Q: When a person takes back their words, what happens to a yes they said? → A: Its words go like
   any others. That the person said yes to the smith's question, and when, stays with the answer or
   the meeting; the smith's question is kept.
+- Q: Must a yes name the smith? → A: Yes. A yes counts only when it names the smith, and the
+  smith's question says exactly what to say.
+- Q: May an answer that had an answer given to the asker alone in front of it go to the meeting? →
+  A: Not without the asker's yes. It goes to the asker alone, whatever its own basis.
 - Q: How does the smith take two questions asked before the first is answered? → A: Together, and
   each answer is given as soon as it is ready, naming its question and its asker. Answers may
   arrive out of the order asked.
@@ -180,6 +184,8 @@ smith's question, and the answer is given to the meeting.
 - added `features/answering/disclosure.feature`: an answer stays with the asker alone without the asker's yes
 - added `features/answering/disclosure.feature`: only the asker's yes gives the meeting an answer given to them alone
 - added `features/answering/disclosure.feature`: an answer goes to the asker alone when the installation cannot say who may read it
+- added `features/answering/disclosure.feature`: an answer that follows an answer given to the asker alone goes to the asker alone
+- added `features/answering/disclosure.feature`: a yes that does not name the smith gives the meeting nothing
 - added `features/answering/earlier.feature`: a person reads what was given to the meeting while they were present
 - added `features/answering/earlier.feature`: the smith tells the meeting when a person becomes present after an answer was given
 - added `features/answering/earlier.feature`: the convener's yes lets a person read what the meeting was given while they were not present
@@ -358,7 +364,7 @@ remain.
   given the smith leave to read as them, receive a claim code. A leave given by anyone but the
   person who started the claim MUST claim nothing. The seat the code is next said from, if nobody
   has claimed it, becomes that person's.
-- **FR-006**: A claim code MUST work once and only within five minutes of the claim, MUST NOT be
+- **FR-006**: A claim code MUST work once and only within five minutes of being given, MUST NOT be
   kept as an utterance's words, and MUST NOT be guessable by someone who has seen earlier codes.
 - **FR-007**: A seat's name, and anything said from a seat about who is speaking, MUST NOT be
   taken as identity. A seat nobody has claimed is an unidentified seat: the smith makes no reading
@@ -423,7 +429,7 @@ remain.
 - **FR-033**: With an answer given to the asker alone, the smith MUST tell the asker, and nobody
   else, which persons present may not read it and which seats are unidentified, and ask the asker
   whether to give it to the meeting. Only a yes said by the asker, from a seat they have claimed,
-  to that question gives the answer to the meeting; a no, silence, or anyone else's yes leaves it
+  that names the smith, to that question gives the answer to the meeting; a no, silence, or anyone else's yes leaves it
   with the asker alone. The yes MUST be kept with the answer: who said it, when, and who present
   could not read the answer then.
 - **FR-034**: A person who is or was present MUST be able to read, signed in, what was said and
@@ -433,7 +439,7 @@ remain.
 - **FR-035**: When a person becomes present after an answer was given to the meeting while they
   were not, the smith MUST tell the meeting so and ask the convener whether that person may read
   what the meeting was given while they were not present. Only a yes said by the convener, from a
-  seat they have claimed, allows it, and it MUST be kept with the meeting. Where no answer was
+  seat they have claimed, that names the smith, allows it, and it MUST be kept with the meeting. Where no answer was
   given while the person was not present, nothing is asked and they may read what was said then.
 - **FR-036**: Neither yes reaches an answer still given to the asker alone: nobody but its asker
   reads it.
@@ -442,6 +448,9 @@ remain.
   that person, as the asker; of a service's operation, under that person's own leave. Each asking
   MUST be kept with the answer, apart from its basis. Where the installation cannot say whether
   some person present may make a reading, the smith MUST take it that they may not.
+- **FR-040**: An answer to a question the smith understood with an answer given to the asker
+  alone before it MUST itself go to the asker alone, whatever its own basis, until the asker's
+  yes.
 
 **Showing**
 

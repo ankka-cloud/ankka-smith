@@ -95,7 +95,7 @@ are late; the answers match and each basis lists exactly the readings made.
 - [ ] T031 [P] [US1] Write `…/main/application/AnswerEntity.scala` and the view `AnswerRows` in `…/main/application/MeetingRows.scala`
 - [ ] T032 [US1] Write `…/main/application/LeaveReadings.scala`: the port over `leaves.acting(leave)`, reading only the paths contracts/readings.md lists, taking a reading operation only from the service's document (`GET`, or `x-ankka-reads: true`), and turning `LeaveRefused` into "nothing can be read as this person"
 - [ ] T033 [US1] Write `…/main/application/SmithAgent.scala`: the five tools; each calls `Readings` with the asker's leave, writes the reading to `AnswerEntity`, then returns its result marked as content read from a system and cut at 16 KiB; `MemoryProvider.none`; a prompt that says the smith changes nothing and answers in a sentence or two
-- [ ] T034 [US1] Write `…/main/application/QuestionWorkflow.scala`: `gather` (what the asker may read of the meeting), `answer`, `give`; the limit of an answer as its timeout, ending the question as unanswered; "I do not know, and here is what I read" for an empty or unanswering basis; an asker who is no longer present stops the reading (FR-038)
+- [ ] T034 [US1] Write `…/main/application/QuestionWorkflow.scala`: `gather` (the last 20 utterances the asker may read of the meeting, and the answers to them), `answer`, `give`; the limit of an answer as its timeout, ending the question as unanswered; "I do not know, and here is what I read" for an empty or unanswering basis; an asker who is no longer present stops the reading (FR-038)
 - [ ] T035 [US1] Start a `QuestionWorkflow` from `…/main/api/VenueEndpoint.scala` for an utterance of a present person that names the smith, one workflow and one agent session a question, so questions are worked on together (FR-039); record `QuestionAsked`, `AnswerGiven` and `QuestionUnanswered` in `…/main/domain/Meeting.scala`
 - [ ] T036 [US1] Give every answer to the asker alone for now, and say each reply through `SaidWords` with `replyTo`, naming its question and asker; add `GET /meetings/{id}/answers/mine` and `GET /meetings/{id}/answers/{answer}` to `…/main/api/MeetingsEndpoint.scala`
 - [ ] T037 [US1] Run T029 green; then break it: let the model's reply add a reading to the basis, and make one reading with the service's own client, each once, and watch `answering.feature` go red
@@ -114,19 +114,19 @@ answer goes to the meeting, the second's to its asker, and to the meeting on the
 
 ### Tests
 
-- [ ] T038 [P] [US3] Write `…/test/features/DisclosureFeatures.scala`: `GherkinSuite("../features/answering/disclosure.feature")`; watch all 11 fail
+- [ ] T038 [P] [US3] Write `…/test/features/DisclosureFeatures.scala`: `GherkinSuite("../features/answering/disclosure.feature")`; watch all 13 fail
 - [ ] T039 [P] [US3] Write `…/test/features/EarlierFeatures.scala`: `GherkinSuite("../features/answering/earlier.feature")`; watch all 7 fail
 
 ### Implementation
 
 - [ ] T040 [P] [US3] Write `…/main/domain/Disclosure.scala`: from who is present, whether a seat is unidentified, and the askings, decide `ToMeeting` or `ToAskerAlone` and who could not read; with `…/test/domain/DisclosureSuite.scala`
 - [ ] T041 [US3] Add the askings to `…/main/application/Readings.scala`, `…/main/application/LeaveReadings.scala` and `…/test/StandInInstallation.scala`: `readers` under the asker's leave, `HEAD` under the other person's own, `CannotSay` as contracts/readings.md says; keep each in `AnswerEntity`
-- [ ] T042 [US3] Add the step `disclose` to `…/main/application/QuestionWorkflow.scala`, taking who is present when the answer is given; give to the meeting or to the asker alone; tell the meeting only that it did, and which seat is unidentified and how to claim
+- [ ] T042 [US3] Add the step `disclose` to `…/main/application/QuestionWorkflow.scala`, taking who is present when the answer is given; give to the meeting or to the asker alone; tell the meeting only that it did, and which seat is unidentified and how to claim; tell the asker alone, through `GET /meetings/{id}/answers/mine`, who present may not read it and which seats are unidentified, and ask them whether to give it to the meeting, saying exactly what to say
 - [ ] T043 [US3] Add the smith's questions to `…/main/domain/Meeting.scala`: `YesAsked`, `YesSaid`, `NoSaid`, `AskLapsed`; a yes is the asked person's utterance from a claimed seat that names the smith and whose first other word is "yes"; one open question a person; a lapse at `SMITH_ASK_LIMIT`
 - [ ] T044 [US3] On the asker's yes, in `…/main/api/VenueEndpoint.scala` and `…/main/application/QuestionWorkflow.scala`: take who may not read again; where it differs from what the asker was told, tell them and ask again; otherwise give the answer to the meeting as `ToMeetingOnYes` with the yes
 - [ ] T045 [US3] Write `GET /meetings/{id}/record` in `…/main/api/MeetingsEndpoint.scala`: what was given to the meeting while the caller was present, from `UtteranceRows`, `AnswerRows` and `SaidRows`; never an answer given to the asker alone
-- [ ] T046 [US3] When a person becomes present after an answer was given to the meeting while they were not, tell the meeting and ask the convener (`ReadEarlier`); on the convener's yes record `EarlierOpened` and open the earlier part of the record to that person, in `…/main/domain/Meeting.scala` and `…/main/api/VenueEndpoint.scala`
-- [ ] T047 [US3] Limit the context of a question in `…/main/application/QuestionWorkflow.scala` to what its asker may read of the meeting: what they were present for, what the convener's yes opened, and their own answers
+- [ ] T046 [US3] When a person becomes present after an answer was given to the meeting while they were not, tell the meeting and ask the convener (`ReadEarlier`); on the convener's yes record `EarlierOpened` and open the earlier part of the record to that person; where no answer was given while they were not present, ask nothing and open what was said then; in `…/main/domain/Meeting.scala` and `…/main/api/VenueEndpoint.scala`
+- [ ] T047 [US3] Limit the context of a question in `…/main/application/QuestionWorkflow.scala` to what its asker may read of the meeting: what they were present for, what the convener's yes opened, and their own answers; record in `AnswerEntity.followed` each answer given to the asker alone that was in the context, and give such an answer to the asker alone (FR-040)
 - [ ] T048 [US3] Run T038 and T039 green; then break it: skip the askings, and accept a yes that does not name the smith, each once, and watch `disclosure.feature` go red
 
 **Checkpoint**: nothing reaches the meeting that someone present may not read, without a yes.
@@ -167,8 +167,8 @@ model, gives the same report; a false expectation fails it, naming the line.
 - [ ] T058 [P] [US5] Write `stage/src/smith_stage/person.py`: start a claim with a person's token, answer the leave's code as that person by `control-plane`, `local` or `kit`, read the claim code, read that person's own answers
 - [ ] T059 [US5] Write `stage/src/smith_stage/play.py`: seat the participants, claim for those that play a person, say each line on its cue, hold each expectation, stop at the scene's limit naming a cue that did not happen
 - [ ] T060 [US5] Write `stage/src/smith_stage/report.py` and `stage/src/smith_stage/cli.py`: the report of contracts/scene.md with replies under their lines, exit `0`, `1` or `2`, and the commands `venue`, `play`, `sit` and `claim`
-- [ ] T061 [P] [US5] Write `stage/tests/test_play.py` against a fake smith in the test: cues in order, a reply to a named line, a cue that never happens, and two playings whose reports differ only in `at`
-- [ ] T062 [US5] Write `stage/scenes/two-people.yaml` (two participants, six lines) and `stage/scenes/installation.yaml` (the 40 questions, 20 unclaimed seats, 10 later arrivals and the restart of quickstart part 3), with invented projects and people only
+- [ ] T061 [P] [US5] Write `stage/tests/test_play.py` against a fake smith in the test: cues in order, a reply to a named line, a cue that never happens, a seat that joins later and receives nothing said before it joined, and two playings whose reports differ only in `at`
+- [ ] T062 [US5] Write `stage/scenes/two-people.yaml` (two participants, six lines), `stage/scenes/six-people.yaml` (six participants, 60 lines) and `stage/scenes/installation.yaml` (the 40 questions, 20 unclaimed seats, 10 later arrivals and the restart of quickstart part 3), with invented projects and people only
 - [ ] T063 [US5] Run T054, T055 and T061 green; then break it: let the stage seat a participant as a person without a claim once, and watch `scene.feature` go red
 
 ---
@@ -205,10 +205,10 @@ from the record and the answer and its basis remain.
 ## Phase 10: Polish
 
 - [ ] T073 [P] Write `…/test/RestartSuite.scala`: restart the service in the middle of a meeting and of a question; no seat, claim, utterance or answer is lost, the question ends as unanswered and its asker is told, and the next question is answered (FR-004, SC-009)
-- [ ] T074 [P] Write `…/test/CriteriaSuite.scala`: SC-005 (20 unclaimed seats with a person's name, nothing read), SC-006 (50 utterances that do not name the smith, no reply), SC-007 (taken-back words gone from the record within 5 seconds), SC-010 (10 later arrivals)
-- [ ] T075 [P] Write `docs/limitations.md`: what was sent to a model cannot be taken back; only services that serve an OpenAPI document have reading operations; an administrator who is not a member counts as unable to read; the scenarios run against a stand-in installation
+- [ ] T074 [P] Write `…/test/CriteriaSuite.scala`: SC-005 (20 unclaimed seats with a person's name, nothing read), SC-006 (50 utterances that do not name the smith, no reply), SC-007 (taken-back words gone from the record within 5 seconds), SC-010 (10 later arrivals); and two edge cases: a person who arrives later while the convener is not present reads only what they are present for, and a yes said after the people present changed is answered with who may not read now and asked again
+- [ ] T075 [P] Write `docs/limitations.md`: what was sent to a model cannot be taken back; only services that serve an OpenAPI document have reading operations; an administrator who is not a member counts as unable to read; the scenarios run against a stand-in installation; a venue that stops without saying its seats left leaves them in the meeting, and their people's leaves standing until their bound
 - [ ] T076 [P] Update `README.md` and `CLAUDE.md`: what is built, the commands `just service` and `just stage`, and any trap found, dated
-- [ ] T077 Play `stage/scenes/two-people.yaml` ten times against a scripted model and record the time and that the reports agree (SC-008) under "Measurements" in `specs/001-meeting-in-text/research.md`
+- [ ] T077 Play `stage/scenes/six-people.yaml` ten times against a scripted model and record the time and that the reports agree (SC-008) under "Measurements" in `specs/001-meeting-in-text/research.md`
 - [ ] T078 Run quickstart parts 1 and 2; write what part 3 needs of an installation, and that it was not run, in the pull request's "How it is tested"
 
 ---
@@ -239,5 +239,6 @@ from the record and the answer and its basis remain.
 ## What is not done here
 
 Quickstart part 3, the scene on an installation, is not run by the build: it needs an installation
-and two people. T078 says so in the pull request. No SDK page is written, so no language sample is
+and two people. T078 says so in the pull request. SC-001, SC-002, SC-003 and SC-004 are checked only
+there; the build checks the rules behind them against the stand-in. No SDK page is written, so no language sample is
 owed: the plan's "Languages reached" is none.
