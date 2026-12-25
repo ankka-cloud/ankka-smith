@@ -2,10 +2,12 @@
 
 The smith uses the platform as any service does, and what the platform lacks is asked here, not
 worked around. Each entry says what is asked, which feature needs it, and what this repository
-does until it is answered. ankka `0.22.0` is the release read. None of these has been raised with
-ankka yet. The first was checked against the platform on 2026-12-24 and is written out to be
-designed from in `ankka-requests/acting-for-a-person.md`, which also says what was found for the
-others. Spec 001 waits on the first and on no other.
+does until it is answered. ankka `0.23.0` is the release read, on 2026-12-25. It answers the
+first five entries below: a leave and its tokens, the marks `x-ankka-reads` and
+`x-ankka-answers-for-caller`, `GET /projects/{projectId}/readers/{subject}` and `HEAD` on a `GET`
+route, a person's token admitted across projects with no grant, and a status's `since`. The
+request they were designed from is `ankka-requests/acting-for-a-person.md`. Each entry is kept as
+it was asked.
 
 ## Asked
 

@@ -16,6 +16,17 @@ Feature: A person claims a seat
     And "Dev" is present
     And no utterance holds the claim code
 
+  Scenario: a claim gives its claim code once its person has given the smith leave
+    Given "Dev" has started a claim in the meeting
+    When "Dev" gives the smith leave
+    Then "Dev" is given the claim code of the claim
+
+  Scenario: a claim gives no claim code without leave from its person
+    Given "Dev" has started a claim in the meeting
+    When "Carol" gives the smith leave under the claim of "Dev"
+    Then "Dev" is given no claim code
+    And the claim of "Dev" is refused
+
   Scenario: the name of a seat proves nothing
     Given nobody has claimed the seat named "Carol"
     When the seat named "Carol" says "Smith, which services are running?"
@@ -60,6 +71,7 @@ Feature: A person claims a seat
     When the seat named "Dev" leaves the meeting
     Then "Dev" is not present
     And the smith makes no reading as "Dev"
+    And the smith ends the leave "Dev" gave it
 
   Scenario: a seat that returns is claimed again
     Given the seat named "Dev" was the seat of "Dev" and has left the meeting

@@ -1,8 +1,9 @@
 # Asked of ankka: a service acts for a person, on that person's leave
 
 A description to design from in ankka. It says what is needed and why, and leaves how to ankka's
-own design. Read against ankka `v0.22.0`, on 2026-12-24. Spec 001 of this repository,
-`specs/001-meeting-in-text/`, waits on it: its plan is not written until this is released.
+own design. Read against ankka `v0.22.0`, on 2026-12-24. ankka `0.23.0` answers it, and spec 001
+of this repository, `specs/001-meeting-in-text/`, is planned against that release. The rest of
+this page is the request as it was made.
 
 ## The gap
 

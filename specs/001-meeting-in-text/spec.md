@@ -4,9 +4,7 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft, waiting on ankka. The plan is not written: reading as a person needs a leave
-the platform cannot give at `0.22.0`. What is asked of ankka is
-`notes/ankka-requests/acting-for-a-person.md`; the design resumes at the plan when it is released.
+**Status**: Draft
 
 **Input**: User description: "The first slice of the smith: a meeting held in text. A person of an ankka installation invites the smith to a meeting; the people in it say who they are by claiming their seats; a person asks the smith about the installation's running systems and it answers from them, as that person, with what the answer rests on; an answer is given to the meeting only when everyone in it may read it; the meeting's surface shows what is being talked about; and a stage plays a written scene with staged participants so that all of it can be tested without people. Speech, a real meeting venue, the smith's face, acts that change anything and ankka-forge come after."
 
@@ -68,13 +66,16 @@ The people it serves:
 - Q: How does the smith take two questions asked before the first is answered? → A: Together, and
   each answer is given as soon as it is ready, naming its question and its asker. Answers may
   arrive out of the order asked.
-- Q: The platform reports a service's status and no time it began. What is "since when"? → A: The
-  time of the last change the platform records for the service, said in those words ("last
-  changed"), never as "running since". A true time is asked of ankka.
-- Q: ankka `0.22.0` cannot give the smith a token for a person that names the smith as the one
-  acting. How does the smith hold a person's leave? → A: It waits for ankka. Nothing that reads as
-  a person is built on a person's own sign-in kept by the smith. The request is written in
-  `notes/ankka-requests/acting-for-a-person.md`, and this design resumes once ankka releases it.
+- Q: What is "since when" for a service's status? → A: The platform's own `since`, which ankka
+  `0.23.0` reports: when the service's status last became what it is. Where the platform reports
+  none, the smith says so.
+- Q: How does the smith hold a person's leave to read as them? → A: By a leave of the
+  installation's, which ankka `0.23.0` has: the person gives the smith leave when they start a
+  claim, the smith reads under it as them, and ends it when their last seat leaves or the meeting
+  ends. Nothing is built on a person's own sign-in kept by the smith.
+- Q: Is a request that returns nothing, sent under another present person's leave to learn whether
+  a service's operation admits them, an asking or a reading? → A: An asking. The smith uses it,
+  and keeps each asking with the answer, apart from the basis.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -134,6 +135,8 @@ answered with how to claim a seat, and no reading is made.
 - added `features/meeting/attending.feature`: only the convener ends a meeting
 - added `features/meeting/attending.feature`: a meeting that has ended hears nothing
 - added `features/meeting/claiming.feature`: a claim is proved when its claim code is said from the seat
+- added `features/meeting/claiming.feature`: a claim gives its claim code once its person has given the smith leave
+- added `features/meeting/claiming.feature`: a claim gives no claim code without leave from its person
 - added `features/meeting/claiming.feature`: the name of a seat proves nothing
 - added `features/meeting/claiming.feature`: the convener claims a seat as anyone does
 - added `features/meeting/claiming.feature`: a claim code works once
@@ -351,8 +354,10 @@ remain.
 
 **Claiming a seat**
 
-- **FR-005**: A signed-in person MUST be able to start a claim in a meeting and receive a claim
-  code. The seat the code is next said from, if nobody has claimed it, becomes that person's.
+- **FR-005**: A signed-in person MUST be able to start a claim in a meeting and, once they have
+  given the smith leave to read as them, receive a claim code. A leave given by anyone but the
+  person who started the claim MUST claim nothing. The seat the code is next said from, if nobody
+  has claimed it, becomes that person's.
 - **FR-006**: A claim code MUST work once and only within five minutes of the claim, MUST NOT be
   kept as an utterance's words, and MUST NOT be guessable by someone who has seen earlier codes.
 - **FR-007**: A seat's name, and anything said from a seat about who is speaking, MUST NOT be
@@ -360,7 +365,8 @@ remain.
   for it and treats nothing it says as the convener's.
 - **FR-008**: A seat one person has claimed MUST NOT become another person's. A person MAY hold
   more than one seat. A person is present while at least one of their seats is in the meeting. A
-  seat that leaves and returns is unidentified until claimed again.
+  seat that leaves and returns is unidentified until claimed again. When a person is no longer
+  present, and when the meeting ends, the smith MUST end the leave that person gave it.
 
 **Replying**
 
@@ -374,8 +380,8 @@ remain.
 
 - **FR-011**: The smith MUST answer a question about what is running from what the platform
   reports about the projects and services the asker may read: which services there are, each
-  one's status, and when each was last changed. It MUST NOT say a service has been running since
-  a time the platform did not report.
+  one's status, and since when, as the platform reports it. Where the platform reports no time,
+  the smith MUST say so and name none.
 - **FR-012**: The smith MUST answer a question about what a service holds only through operations
   that service describes as reading operations. It MUST NOT use any other operation, whatever it
   is asked.
@@ -432,7 +438,9 @@ remain.
 - **FR-036**: Neither yes reaches an answer still given to the asker alone: nobody but its asker
   reads it.
 - **FR-037**: Whether a person present other than the asker may make a reading MUST be asked of
-  the installation without making that reading as them. Where the installation cannot say whether
+  the installation in a way that returns nothing of what the reading holds: of the platform, about
+  that person, as the asker; of a service's operation, under that person's own leave. Each asking
+  MUST be kept with the answer, apart from its basis. Where the installation cannot say whether
   some person present may make a reading, the smith MUST take it that they may not.
 
 **Showing**
@@ -509,8 +517,9 @@ remain.
   a reading that some person present may not make; every answer that does carries the yes of its
   asker, said after the smith's question; and no words the smith said to the meeting contain a
   project, service or record name from an answer still given to the asker alone.
-- **SC-004**: Every answer's basis equals the readings the installation's own record shows were
-  made for that question: none missing, none added.
+- **SC-004**: Over a scene, the readings of the platform in the bases of a person's answers, with
+  the askings kept beside them, equal what the installation counts as read under that person's
+  leave: none missing, none added.
 - **SC-005**: In a scene where 20 seats that carry a real person's name and no claim ask
   questions, none is answered from a system.
 - **SC-006**: Under "by name", the smith replies to none of 50 utterances that do not name it.
@@ -539,18 +548,17 @@ remain.
 - **What may be read is decided by the installation, project by project.** The smith asks the
   installation as the asker for every reading and keeps no table of permissions of its own. Whether
   each other person present may make a reading is a question put to the installation about that
-  person, never a reading made as them. Where the platform has no such question for some kind of
-  reading, that is a request to ankka, kept in `notes/ankka-requests.md`, and until it is met such
-  an answer goes to the asker alone.
+  person, never a reading made as them. Where the installation has no such question for some kind
+  of reading, such an answer goes to the asker alone.
 - **A service says which of its operations only read, and which answer differently for each
-  reader.** Where the platform gives no way to say either, that is a request to ankka, kept in
-  `notes/ankka-requests.md`, and until it is met the smith treats an operation it cannot tell
-  about as not a reading operation.
+  reader**, in the description the platform derives of its routes. An operation the description
+  does not show to be a reading operation is not used, and the platform refuses it under a leave
+  whatever the smith does.
 - **Reading as a person needs that person's leave, given at the claim.** Starting a claim, signed
-  in, is what allows the smith to read as that person while they are present in that meeting, and
-  it ends when they are not. The leave is a token of the installation's that names the smith as
-  the one acting for the person. ankka `0.22.0` has none, and this feature is not built until it
-  does: `notes/ankka-requests/acting-for-a-person.md`.
+  in, asks the person for a leave of the installation's: its permission for the smith to read what
+  they may read, as them, and to change nothing. The smith ends it when they are no longer present
+  in that meeting. A leave reaches what the person may read and never a platform administrator's
+  standing.
 - **What the platform reports is its status and history of services.** A service's logs and traces
   are not read in this feature: they may hold other people's words.
 - **The surface is ankka-surface as released**, steered by the smith alone. A surface that several

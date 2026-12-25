@@ -19,8 +19,13 @@ A set of services of one installation. What a person may read is decided project
 A program deployed to a project, which the platform runs.
 
 ### status
-What the platform reports about a service: whether it is running. The platform gives no time it
-began; beside a status the smith says when the service was last changed.
+What the platform reports about a service: whether it is running, and since when.
+
+### leave
+A person's permission, given to one service for a while, to read what that person may read, as
+them, and to change nothing: ankka's word. The person gives it and may end it.
+
+Avoid: consent, delegation, grant
 
 ### running
 A service's status when the platform reports it as serving.
