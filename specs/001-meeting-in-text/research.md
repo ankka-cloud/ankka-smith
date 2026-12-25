@@ -248,6 +248,15 @@ What differs from the design, and why:
   that line. The report shows the line as the scene has it, never the code.
 - **`smith-stage invite`** prints the id of a new meeting, which `sit` and `claim` need.
 
+Decided by the person after the review, 2026-12-25, each a change to a contract:
+
+- **Every reading is asked about**, the failed and the refused too, and not only the answered
+  (`contracts/readings.md`, as FR-018 says).
+- **A later arrival sees the meeting's surface at rest** until the convener's yes, or until it shows
+  an answer they were present for (`contracts/meetings-http.md`).
+- **An utterance has at most 4,000 characters**, and a claim code is looked for in one of at most 12
+  words (`contracts/venue-http.md`).
+
 ## Design finished
 
 2026-12-25: analyze reported nothing above LOW.

@@ -12,8 +12,8 @@ What the smith does not do, and what it cannot promise.
 
 ## What can be read
 
-- **Only a service that serves an OpenAPI document has reading operations**, and only its `GET`
-  routes tagged `reading`. Of any other service the smith can say its status and nothing it holds.
+- **Only a service that serves an OpenAPI document has reading operations**, and only the ones
+  that document describes: every `GET` route, and any other marked `x-ankka-reads`. Of any other service the smith can say its status and nothing it holds.
 - **The smith reads and changes nothing.** Asked for a change, it says so.
 - **The status of a service has a time only where the platform gives one.** A service whose status
   has not changed since the platform began to keep it has none, and the smith says that.
@@ -36,6 +36,11 @@ What the smith does not do, and what it cannot promise.
 
 - **A venue that stops without saying that its seats left leaves them in the meeting**, and the
   leaves of their people stand until their own bound.
+- **What people said before somebody came can be repeated to them.** The model is shown the last 20
+  utterances its asker may read, and an answer to the meeting can hold some of them, whoever has come
+  since. An answer that was given earlier is not repeated so.
+- **A claim code is not found in a long sentence.** It is looked for in an utterance of at most 12
+  words.
 - **A leave given after its meeting ended stands until its bound**, or until the person ends it. The
   smith reads nothing with it.
 - **A question that was open when the smith was restarted is not answered.** It is said to be

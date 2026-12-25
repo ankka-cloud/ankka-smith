@@ -115,9 +115,8 @@ service/
 │   │   └── Reading.scala                # a reading, an asking, a basis
 │   ├── application/
 │   │   ├── MeetingEntity.scala          # event sourced; no words
-│   │   ├── UtteranceWords.scala         # key value; emptied when taken back
+│   │   ├── Words.scala                  # key value: what was said; a person's words can go
 │   │   ├── AnswerEntity.scala           # key value; an answer, its basis and askings
-│   │   ├── SaidWords.scala              # key value; what the smith said
 │   │   ├── MeetingRows.scala            # views: utterances, answers and what was said, by meeting
 │   │   ├── QuestionWorkflow.scala       # one per question, with the answer's limit
 │   │   ├── SmithAgent.scala             # the agent and its reading tools

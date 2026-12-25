@@ -90,7 +90,7 @@ An **asking**: `about` (subject), `of` (the reading asked about), `how` (`Reader
 ## SaidWords (key value, id: meeting and number)
 
 `words`, `to` (the meeting or a seat), `kind` (`Arrival`, `HowToClaim`, `Answer`, `AloneNotice`,
-`Arrived`, `Changes`, `Unanswered`), `at`. Removed with the meeting.
+`Arrived`, `Changes`, `Unanswered`, and `NotReleased`, which a venue is told as `unanswered`), `at`. Removed with the meeting.
 
 ## Views
 
@@ -104,11 +104,12 @@ An **asking**: `about` (subject), `of` (the reading asked about), `how` (`Reader
 
 State: which utterance to work on, why it is unanswered, whether it has ended; never words. Steps
 `judge` (only when the name was not said), `answer`, `give`, `unanswered`. The question is
-`Unanswered` when the limit of an answer passes or the smith was restarted (`NoTime`), when
+`Unanswered` when the limit of an answer, counted from the utterance, passes or the smith was restarted (`NoTime`), when
 something it needs did not work (`DidNotWork`), when the asker left and nothing read answers
-(`AskerLeft`), when nothing could be read (`NothingReadable`), and when a change was asked for
+(`AskerLeft`), when everything to be read failed (`ReadingsFailed`), when nothing could be read
+(`NothingReadable`), and when a change was asked for
 (`AsksForChange`) (FR-016, FR-038). `ReleaseWorkflow` gives an answer to the meeting on its asker's
-yes. The `Waker` timer calls both after a restart.
+yes, and tells the asker when it could not. The `Waker` timer calls both after a restart.
 
 ## The surface
 
