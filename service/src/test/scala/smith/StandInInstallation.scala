@@ -22,7 +22,7 @@ final case class Op(
     parameters: Vector[String] = Vector.empty
 )
 
-/** One thing the smith sent: under whose leave, to what. */
+/** One thing the smith sent: under whose leave, to what. Nobody's leave is the empty person. */
 final case class Sent(person: String, method: String, target: String)
 
 /**
@@ -86,6 +86,8 @@ final class StandInInstallation:
   def readings(standing: () => Vector[String])(given_ : Leaves): Readings =
     new LeaveReadings(given_):
       override def platform(leave: String, path: String): Reached =
+        // Under no leave that anybody gave: the smith's own identity, or somebody else's.
+        if !leaves.contains(leave) then sent.add(Sent("", "GET", path)): Unit
         leaves.get(leave).filter(_ => standing().contains(leave)) match
           case None         => Reached.LeaveRefused("the leave was ended")
           case Some(person) =>

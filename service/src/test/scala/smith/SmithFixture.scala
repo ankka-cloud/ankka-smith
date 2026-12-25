@@ -89,6 +89,11 @@ trait SmithFixture extends munit.FunSuite with LogCapturing:
     mind.clear()
     installation.clear()
 
+  /** Of every test: nothing at all was sent to the installation but under a person's leave. */
+  override def afterEach(context: AfterEach): Unit =
+    super.afterEach(context)
+    assertEquals(installation.requests.filter(_.person.isEmpty), Vector.empty)
+
   protected def client: ComponentClient = testKit.componentClient
   protected def port: Int               = server.boundPort.get
 

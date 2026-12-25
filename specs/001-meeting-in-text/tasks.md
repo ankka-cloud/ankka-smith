@@ -72,7 +72,7 @@ no claim is told how to claim, and nothing is read.
 - [X] T025 [US2] Write `…/main/application/LeaveEnder.scala`: a consumer of the meeting's events that ends a person's leave when they are no longer present and every leave when the meeting ends, until it succeeds
 - [X] T026 [US2] Make the smith say what it is on arriving, and tell a seat how a person claims one, in `…/main/api/VenueEndpoint.scala`, at most once a minute for a seat
 - [X] T027 [US2] Enforce "only the convener ends a meeting", and that an utterance is the convener's only from a seat they have claimed, in `…/main/domain/Meeting.scala`
-- [ ] T028 [US2] Run T020 and T021 green; then break it: take a leave given by a person other than the claim's, and keep the words of a claim code, each once, and watch `claiming.feature` go red
+- [X] T028 [US2] Run T020 and T021 green; then break it: take a leave given by a person other than the claim's, and keep the words of a claim code, each once, and watch `claiming.feature` go red
 
 **Checkpoint**: people are present, by proof.
 
@@ -98,7 +98,7 @@ are late; the answers match and each basis lists exactly the readings made.
 - [X] T034 [US1] Write `…/main/application/QuestionWorkflow.scala`: `gather` (the last 20 utterances the asker may read of the meeting, and the answers to them), `answer`, `give`; the limit of an answer as its timeout, ending the question as unanswered; "I do not know, and here is what I read" for an empty or unanswering basis; an asker who is no longer present stops the reading (FR-038)
 - [X] T035 [US1] Start a `QuestionWorkflow` from `…/main/api/VenueEndpoint.scala` for an utterance of a present person that names the smith, one workflow and one agent session a question, so questions are worked on together (FR-039); record `QuestionAsked`, `AnswerGiven` and `QuestionUnanswered` in `…/main/domain/Meeting.scala`
 - [X] T036 [US1] Give every answer to the asker alone for now, and say each reply through `SaidWords` with `replyTo`, naming its question and asker; add `GET /meetings/{id}/answers/mine` and `GET /meetings/{id}/answers/{answer}` to `…/main/api/MeetingsEndpoint.scala`
-- [ ] T037 [US1] Run T029 green; then break it: let the model's reply add a reading to the basis, and make one reading with the service's own client, each once, and watch `answering.feature` go red
+- [X] T037 [US1] Run T029 green; then break it: let the model's reply add a reading to the basis, and make one reading with the service's own client, each once, and watch `answering.feature` go red
 
 **Checkpoint**: the MVP. A claimed person is answered, privately, with a basis.
 
@@ -127,7 +127,7 @@ answer goes to the meeting, the second's to its asker, and to the meeting on the
 - [X] T045 [US3] Write `GET /meetings/{id}/record` in `…/main/api/MeetingsEndpoint.scala`: what was given to the meeting while the caller was present, from `UtteranceRows`, `AnswerRows` and `SaidRows`; never an answer given to the asker alone
 - [X] T046 [US3] When a person becomes present after an answer was given to the meeting while they were not, tell the meeting and ask the convener (`ReadEarlier`); on the convener's yes record `EarlierOpened` and open the earlier part of the record to that person; where no answer was given while they were not present, ask nothing and open what was said then; in `…/main/domain/Meeting.scala` and `…/main/api/VenueEndpoint.scala`
 - [X] T047 [US3] Limit the context of a question in `…/main/application/QuestionWorkflow.scala` to what its asker may read of the meeting: what they were present for, what the convener's yes opened, and their own answers; record in `AnswerEntity.followed` each answer given to the asker alone that was in the context, and give such an answer to the asker alone (FR-040)
-- [ ] T048 [US3] Run T038 and T039 green; then break it: skip the askings, and accept a yes that does not name the smith, each once, and watch `disclosure.feature` go red
+- [X] T048 [US3] Run T038 and T039 green; then break it: skip the askings, and accept a yes that does not name the smith, each once, and watch `disclosure.feature` go red
 
 **Checkpoint**: nothing reaches the meeting that someone present may not read, without a yes.
 
@@ -144,7 +144,7 @@ reply after the convener sets "by name and follow-ups"; another person is refuse
 - [X] T050 [P] [US4] Finish `…/main/domain/Addressing.scala`: the three ways, a candidate follow-up (the next utterance of the person last replied to, within 60 seconds), and `lastReply` in `…/main/domain/Meeting.scala`
 - [X] T051 [P] [US4] Write `…/main/application/AddressingJudge.scala`: an agent with no tool, given one utterance and the smith's last reply, that answers whether the smith is asked
 - [X] T052 [US4] Add `PUT /meetings/{id}/addressing` and the `addressing` of an invitation to `…/main/api/MeetingsEndpoint.scala`, convener only; use the way of addressing in `…/main/api/VenueEndpoint.scala` before a question starts
-- [ ] T053 [US4] Run T049 green; then break it: reply to every utterance once, and watch `addressing.feature` go red
+- [X] T053 [US4] Run T049 green; then break it: reply to every utterance once, and watch `addressing.feature` go red
 
 ---
 
@@ -184,7 +184,7 @@ the asker alone leaves it as it was.
 - [X] T065 [US6] Write `…/main/application/MeetingSurface.scala`: the vocabulary of research R-12, opening a meeting's surface at "presence" on the invitation and a person's own on their first answer, and steering through the component client
 - [X] T066 [US6] Register ankka-surface's components and mount `SurfaceEndpoint` admitting nobody in `…/main/Main.scala`; add the four surface routes of contracts/meetings-http.md to `…/main/api/MeetingsEndpoint.scala`
 - [X] T067 [US6] Steer in the step `give` of `…/main/application/QuestionWorkflow.scala`: the meeting's surface for an answer given to the meeting, by what the answer is about; the asker's own, with the smith's open question as `pending`, for one given to them alone; back to "presence" when the meeting ends
-- [ ] T068 [US6] Run T064 green; then break it: steer the meeting's surface for an answer given to the asker alone once, and watch `showing.feature` go red
+- [X] T068 [US6] Run T064 green; then break it: steer the meeting's surface for an answer given to the asker alone once, and watch `showing.feature` go red
 
 ---
 
@@ -198,7 +198,7 @@ from the record and the answer and its basis remain.
 - [X] T069 [US7] Write `…/test/features/WordsFeatures.scala`: `GherkinSuite("../features/meeting/words.feature")`; watch all 7 fail
 - [X] T070 [US7] Add `POST /meetings/{id}/words/take-back` to `…/main/api/MeetingsEndpoint.scala`: set `words` to none in every `UtteranceWords` of the caller in that meeting; a yes keeps its `YesSaid`
 - [X] T071 [US7] Add `DELETE /meetings/{id}` to `…/main/api/MeetingsEndpoint.scala`: for an ended meeting, delete every `UtteranceWords`, `SaidWords` and `AnswerEntity`, both surfaces' rows of it, then the meeting entity
-- [ ] T072 [US7] Run T069 green; then break it: put an utterance's words in a `Heard` event once, and watch `words.feature` and `…/test/domain/MeetingSuite.scala` go red
+- [X] T072 [US7] Run T069 green; then break it: put an utterance's words in a `Heard` event once, and watch `words.feature` and `…/test/domain/MeetingSuite.scala` go red
 
 ---
 
