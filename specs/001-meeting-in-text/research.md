@@ -107,7 +107,7 @@ of a yes can be taken back and the yes stays; questions are worked on together.
   meeting; run `SmithAgent` with that as context; decide how the answer is given; give it. The
   agent's session is the question's id.
 - **Why**: an agent takes one request a session at a time, and FR-039 has questions worked on
-  together. A restart leaves the workflow to its timeout, which ends the question as unanswered.
+  together. A restart ends the question as unanswered (see "Found during implementation").
 - **The context** is the last 20 utterances the asker may read, and the answers to them: what
   was given to the meeting while they were present, what the convener's yes opened to them, and their own answers given to them alone.
   When an answer given to the asker alone was in it, the new answer goes to the asker alone too,
@@ -222,13 +222,39 @@ The seven items to verify, 2026-12-25. Items 2 to 6 run in `VerifyFirstSuite`, w
 7. **Not run.** The audience of a person's token at an installation is `ankka-controlplane`, read
    in the realm ankka's kustomization imports. `service.json` names it.
 
-## Measurements
+What differs from the design, and why:
 
-None yet. SC-001 and SC-008 are measured in quickstart parts 2 and 3.
+- **A restart.** A workflow step that was running when the service stopped is run again only when
+  something next calls the workflow, so a question open at a restart stayed open for good. `Waker`,
+  a timer set before each question and each release starts, calls it every 5 seconds until it has
+  ended. A question begun before the restart is then unanswered (SC-009, `RestartSuite`).
+- **Consumers act on what the meeting decided.** `MeetingFollower` writes the smith's words and
+  starts the workflows, `LeaveEnder` ends leaves, `SurfaceSteerer` moves the surface. Each may see
+  an event twice and does the same thing both times.
+- **How an answer was given is the meeting's**, in `Given`, and not the answer's. Whether it follows
+  something private is judged when it is given: what counts is an answer given to its asker alone,
+  and also one the meeting was given before somebody now present came, who has not been let read it.
+  The second is stricter than FR-040 and follows from "Said aloud is said to everyone".
+- **`DidNotWork`** is a reason of its own for a question that is unanswered. A model that refused
+  was said to have given "no answer in time", which running the service by hand showed.
+- **Projections are read every 300 ms**, and not every 3 s, which each reply waited for more than
+  once.
+- **A leave of a claim still open when the meeting ends** is looked at then and ended. One given
+  after that stands until its own bound.
+- **The scenes for an installation are three**: `installation.yaml` asks 40 questions,
+  `arrivals.yaml` has 10 later arrivals and needs 11 people, and `unclaimed.yaml` has 20 seats
+  nobody claimed, which in the same meeting would keep every answer with its asker.
+- **A participant arrives late** when one of their lines is `{claim-code}`: they join and claim at
+  that line. The report shows the line as the scene has it, never the code.
+- **`smith-stage invite`** prints the id of a new meeting, which `sit` and `claim` need.
 
 ## Design finished
 
 2026-12-25: analyze reported nothing above LOW.
+
+Corrected 2026-12-25, during the build: `/speckit-analyze` was run in full once. After its
+remediations were applied, the second pass was mechanical cross-checks between the documents, and
+no third full report was made. The line above rests on that.
 
 ## Measurements
 

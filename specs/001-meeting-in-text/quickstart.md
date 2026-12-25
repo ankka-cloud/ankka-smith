@@ -23,15 +23,30 @@ what the stand-in refuses.
 ```bash
 (cd service && sbt Docker/publishLocal)
 (cd local && ankka local up)                     # starts the service and a desk
-uv run --project stage smith-stage venue --smith http://localhost:9000 &
-uv run --project stage smith-stage sit --name Carol
+```
+
+`ankka` is the command line at `0.23.0`: an older one has no `local leaves`. Write a `people.yaml`,
+which git ignores, with a token of `ankka local token --as carol` (it lasts an hour), run from
+`local/`:
+
+```yaml
+smith: http://localhost:9000
+venue-key: local-venue
+people:
+  carol: {token: "<the token>", leave: local}
+```
+
+```bash
+uv run --project stage smith-stage invite --as carol        # prints the meeting's id
+SMITH_VENUE_KEY=local-venue uv run --project stage smith-stage venue --smith http://localhost:9000 &
+uv run --project stage smith-stage sit --meeting <id> --name Carol
 ```
 
 In another terminal, as the person named `carol` in `local.json`:
 
 ```bash
 uv run --project stage smith-stage claim --meeting <id> --as carol
-ankka local leaves give <leave code> --as carol
+(cd local && ankka local leaves give <leave code> --as carol)
 ```
 
 Type the claim code in Carol's seat. Then ask what a service's reading operation holds.
@@ -39,7 +54,15 @@ Type the claim code in Carol's seat. Then ask what a service's reading operation
 Expected: the smith says what it is on arrival; the seat is Carol's once the code is typed; the
 code is not shown in the record ([meetings-http](contracts/meetings-http.md)). A question about
 what is running is answered with "the installation here cannot be read": the desk refuses a
-control plane read.
+control plane read. That needs a model key in `local/local.json`; with the one committed the model
+refuses, and the smith says that something it needs did not work.
+
+The twenty unclaimed seats need no model. From `local/`, which `ankka local` reads:
+
+```bash
+uv run --project ../stage smith-stage play ../stage/scenes/unclaimed.yaml --people ../people.yaml
+ankka local down --volumes
+```
 
 ## 3. On an installation
 
@@ -58,7 +81,9 @@ signed in with `ankka login` in a profile of their own, and a `people.yaml` as i
 uv run --project stage smith-stage play stage/scenes/installation.yaml --people people.yaml
 ```
 
-Expected: the report says `passed`. The scene asks 40 questions and checks:
+Then `stage/scenes/unclaimed.yaml`, and `stage/scenes/arrivals.yaml` with eleven people of `shop`.
+
+Expected: each report says `passed`. The scenes check:
 
 | Criterion | How |
 |---|---|

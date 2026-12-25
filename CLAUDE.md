@@ -3,7 +3,8 @@
 ankka-smith: a participant in a meeting that answers from an ankka installation's running systems
 and has new ones built by ankka-forge. An ankka service (`service/`, Scala), a media edge (`edge/`,
 Python), the renders of the meeting's surface (`screen/`, TypeScript) and staged participants
-(`stage/`). Nothing is built yet; the first spec is `specs/001-*`.
+(`stage/`). Built: `service/` and `stage/`, a meeting held in text (`specs/001-*`). Not built: `edge/`
+and `screen/`.
 
 Read before anything here:
 
@@ -47,6 +48,8 @@ Read before anything here:
 
 ```bash
 just check    # the living features, the glossary and the specs that name them
+just service  # every scenario against the whole service; needs Docker and uv
+just stage    # the stage's own tests
 just hooks    # the commit hooks, once per clone
 ```
 
@@ -58,4 +61,14 @@ for spec work, `feat(001): ...`. Pull request bodies follow `.github/pull_reques
 
 ## Traps
 
-None yet. Write one here, dated, the day it costs time.
+Write one here, dated, the day it costs time.
+
+- 2026-12-25: **a workflow step that was running at a restart waits for a call.** ankka runs it again
+  only when something next calls the workflow. `Waker` is the timer that does; a new workflow needs
+  one too.
+- 2026-12-25: **a consumer or view is up to 3 seconds behind by default.** `application.conf` sets
+  `pekko.persistence.r2dbc.refresh-interval` to 300 ms, and a reply passes through several.
+- 2026-12-25: **a descriptor's `env` goes inside `service`.** Beside it, `ankka` refuses the file, and
+  no test reads it: run `ankka local up` after changing one.
+- 2026-12-25: **the fixture signs everyone in.** After a change to `SmithFixture`, run every suite and
+  not only the one in hand.

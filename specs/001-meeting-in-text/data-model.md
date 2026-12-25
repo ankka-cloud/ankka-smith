@@ -61,7 +61,8 @@ installation's issuer. No event holds words.
 
 ## UtteranceWords (key value, id: meeting and utterance)
 
-`words: Option[String]`, `seat`, `subject`, `at`. Taken back: `words = None`. Removed with the
+`words: Option[String]`, `seat`, `at`, `takenBack`. Taken back: `words = None`, and a venue that
+sends the utterance again does not bring them back. Removed with the
 meeting: deleted. A `ClaimCode` utterance never has one.
 
 ## AnswerEntity (key value, id: meeting and question)
@@ -72,10 +73,12 @@ meeting: deleted. A `ClaimCode` utterance never has one.
 | `text` | what the smith answers |
 | `basis` | readings, in the order made |
 | `askings` | who was asked about, of what, how, and the answer |
-| `given` | `ToMeeting`, `ToAskerAlone`, or `ToMeetingOnYes` with who could not read it then |
 | `about` | a project, a service, or the answer itself: what the surface is steered to |
-| `followed` | the answers given to the asker alone that were in the question's context; not empty means `ToAskerAlone` |
-| `state` | `Reading`, `Given`, `Unanswered` |
+| `context` | the questions whose answers the model was shown with this one |
+
+How it was given is in the meeting's `answers`: `ToMeeting`, `ToAskerAlone`, or `ToMeetingOnYes`
+with who could not read it then. Whether an answer in `context` is private to somebody is judged
+when this one is given, and one that is keeps this one with its asker.
 
 A **reading**: `kind` (`Platform` or `Operation`), `what` (the path, and for an operation its
 service and name), `as` (subject), `leave`, `at`, `outcome` (`Answered`, `Refused`, `Failed`).
@@ -99,9 +102,13 @@ An **asking**: `about` (subject), `of` (the reading asked about), `how` (`Reader
 
 ## QuestionWorkflow (id: meeting and question)
 
-State: `meeting`, `question`, `asker`, `leave`, `step`. Steps `gather`, `answer`, `disclose`,
-`give`. Timeout: the limit of an answer; on timeout, and when the asker is no longer present with
-nothing read that answers, the question is `Unanswered` (FR-016, FR-038).
+State: which utterance to work on, why it is unanswered, whether it has ended; never words. Steps
+`judge` (only when the name was not said), `answer`, `give`, `unanswered`. The question is
+`Unanswered` when the limit of an answer passes or the smith was restarted (`NoTime`), when
+something it needs did not work (`DidNotWork`), when the asker left and nothing read answers
+(`AskerLeft`), when nothing could be read (`NothingReadable`), and when a change was asked for
+(`AsksForChange`) (FR-016, FR-038). `ReleaseWorkflow` gives an answer to the meeting on its asker's
+yes. The `Waker` timer calls both after a restart.
 
 ## The surface
 
