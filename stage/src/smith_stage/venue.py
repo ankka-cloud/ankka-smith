@@ -3,6 +3,8 @@
 import asyncio
 import contextlib
 import json
+import secrets
+import sys
 import uuid
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
@@ -32,6 +34,8 @@ class Heard:
 class Seat:
     id: str
     name: str
+    key: str = field(default_factory=secrets.token_urlsafe, repr=False)
+    """What it takes to speak from the seat. Its id is known to everybody present."""
     inbox: asyncio.Queue[Heard] = field(default_factory=asyncio.Queue)
 
 
@@ -113,6 +117,8 @@ class Venue:
                     self._give(said)
             except httpx.HTTPError:
                 pass
+            except (ValueError, KeyError, TypeError) as e:
+                print(f"what the smith said could not be read: {e!r}", file=sys.stderr)
             await asyncio.sleep(AGAIN)
 
     async def _said(self) -> AsyncIterator[dict[str, Any]]:

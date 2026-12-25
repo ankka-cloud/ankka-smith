@@ -102,8 +102,8 @@ async def sit(venue: str, meeting: str, name: str) -> None:
     ):
         answer.raise_for_status()
         heard = (json.loads(d[5:]) async for d in answer.aiter_lines() if d.startswith("data:"))
-        seat = (await anext(heard))["seat"]
-        both = {asyncio.create_task(listened(heard)), asyncio.create_task(typed(http, seat))}
+        mine = await anext(heard)
+        both = {asyncio.create_task(listened(heard)), asyncio.create_task(typed(http, mine))}
         done, still = await asyncio.wait(both, return_when=asyncio.FIRST_COMPLETED)
         for task in still:
             task.cancel()
@@ -117,7 +117,7 @@ async def listened(heard: AsyncIterator[dict[str, Any]]) -> None:
         print(f"{said['speaker']}: {said['words']}", flush=True)
 
 
-async def typed(http: httpx.AsyncClient, seat: str) -> None:
+async def typed(http: httpx.AsyncClient, mine: dict[str, Any]) -> None:
     """What is typed is said, until there is no more to read."""
     loop, lines = asyncio.get_running_loop(), asyncio.Queue[str]()
 
@@ -131,7 +131,11 @@ async def typed(http: httpx.AsyncClient, seat: str) -> None:
     threading.Thread(target=reads, daemon=True).start()
     while line := await lines.get():
         if line.strip():
-            said = await http.post(f"/seats/{seat}/say", content=line.strip())
+            said = await http.post(
+                f"/seats/{mine['seat']}/say",
+                content=line.strip(),
+                headers={"authorization": f"Bearer {mine['key']}"},
+            )
             said.raise_for_status()
 
 

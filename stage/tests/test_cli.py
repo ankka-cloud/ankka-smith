@@ -122,6 +122,12 @@ def test_people_at_terminals_hear_each_other_and_the_smith(tmp_path):
             assert dev.stdout.readline() == "Carol: are they running?\n"
             assert dev.stdout.readline() == "the smith: orders is running.\n"
             assert carol.stdout.readline() == "the smith: orders is running.\n"
+            # A seat's id is known to everybody in the meeting, and is not enough to speak from it.
+            for seat in smith.seats:
+                path = f"{here}/meetings/m-1/seats/{seat}/say"
+                assert httpx.post(path, content="Smith, yes").status_code == 403
+                wrong = {"authorization": "Bearer not-its-key"}
+                assert httpx.post(path, content="Smith, yes", headers=wrong).status_code == 403
             # A seat whose connection is gone has left the meeting.
             dev.kill()
             until(lambda: list(smith.seats.values()) == ["Carol"])

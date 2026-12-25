@@ -3,6 +3,7 @@
 import asyncio
 import contextlib
 import json
+import secrets
 from collections.abc import AsyncIterator
 
 import httpx
@@ -37,7 +38,7 @@ def application(smith: str, key: str) -> Starlette:
 
         async def events() -> AsyncIterator[str]:
             try:
-                yield f"data: {json.dumps({'seat': seat.id})}\n\n"
+                yield f"data: {json.dumps({'seat': seat.id, 'key': seat.key})}\n\n"
                 while True:
                     try:
                         heard = await asyncio.wait_for(seat.inbox.get(), STILL_HERE)
@@ -57,7 +58,13 @@ def application(smith: str, key: str) -> Starlette:
         seat = here.seats.get(request.path_params["seat"]) if here else None
         if not here or not seat:
             return JSONResponse({"error": "this seat is not in the meeting"}, 404)
-        await here.say(seat, (await request.body()).decode())
+        sent = request.headers.get("authorization", "")
+        if not secrets.compare_digest(sent.encode(), f"Bearer {seat.key}".encode()):
+            return JSONResponse({"error": "only the seat itself speaks from it"}, 403)
+        try:
+            await here.say(seat, (await request.body()).decode())
+        except httpx.HTTPStatusError as e:
+            return JSONResponse({"error": "the smith refused"}, e.response.status_code)
         return Response(status_code=202)
 
     @contextlib.asynccontextmanager
