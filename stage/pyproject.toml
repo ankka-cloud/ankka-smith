@@ -14,7 +14,7 @@ dependencies = [
 smith-stage = "smith_stage.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=9.0", "ruff>=0.14"]
+dev = ["pytest>=9.0", "pytest-xdist>=3.8", "ruff>=0.14"]
 
 [build-system]
 requires = ["hatchling"]
@@ -32,3 +32,5 @@ select = ["E", "F", "I", "UP", "B", "ASYNC", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# They wait for cues, each on a smith of its own, so they run beside each other.
+addopts = "-n 6"

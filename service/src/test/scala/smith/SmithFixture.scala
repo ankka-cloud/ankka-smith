@@ -2,7 +2,7 @@ package smith
 
 import ankka.agent.{AgentRuntime, Json}
 import ankka.auth.oidc.{Issuer, Oidc, OidcConfig}
-import ankka.http.HttpServer
+import ankka.http.{Acl, HttpServer}
 import ankka.runtime.{ProjectionRuntime, TimerRuntime}
 import ankka.sdk.ComponentClient
 import ankka.testkit.{AnkkaTestKit, LogCapturing}
@@ -59,15 +59,21 @@ trait SmithFixture extends munit.FunSuite with LogCapturing:
     () => timers.timerScheduler
   )
 
+  /**
+   * The issuer the kit signs people in with, whose address there is only once the kit has started:
+   * a token of `testKit.leaves.personToken` is verified as any person's is.
+   */
+  private lazy val verified =
+    val (url, keys) = (testKit.leaves.issuer, s"${testKit.leaves.issuer}/.well-known/jwks.json")
+    Oidc.authenticate(OidcConfig(Vector(Issuer("ankka", url, keys, "local")))) match
+      case Acl.Authenticate(person) => person
+      case other                    => throw IllegalStateException(s"not an issuer: $other")
+
   private lazy val server = HttpServer.at("127.0.0.1", 0)(
     Service.endpoints(
       wiring,
       venueKey,
-      Oidc.authenticate(
-        OidcConfig(
-          Vector(Issuer("installation", "https://id.test", "https://id.test/keys", "smith"))
-        )
-      )
+      Acl.Authenticate(request => verified(request))
     )*
   )
 

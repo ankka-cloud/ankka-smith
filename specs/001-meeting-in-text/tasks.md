@@ -157,17 +157,17 @@ model, gives the same report; a false expectation fails it, naming the line.
 
 ### Tests
 
-- [ ] T054 [P] [US5] Write `stage/tests/test_scene.py`: a scene file is parsed and checked as contracts/scene.md says, and each malformed one is refused with its reason
-- [ ] T055 [US5] Write `…/test/SceneSuite.scala`: `GherkinSuite("../features/stage/scene.feature")` whose steps write a scene and a people file to a temporary directory, start `uv run --project ../stage smith-stage play` against the service the kit started, answer leaves through an address that calls `testKit.leaves.give`, and read the report; watch all 9 fail
+- [X] T054 [P] [US5] Write `stage/tests/test_scene.py`: a scene file is parsed and checked as contracts/scene.md says, and each malformed one is refused with its reason
+- [X] T055 [US5] Write `…/test/SceneSuite.scala`: `GherkinSuite("../features/stage/scene.feature")` whose steps write a scene and a people file to a temporary directory, start `uv run --project ../stage smith-stage play` against the service the kit started, answer leaves through an address that calls `testKit.leaves.give`, and read the report; watch all 9 fail
 
 ### Implementation
 
-- [ ] T056 [P] [US5] Write `stage/src/smith_stage/scene.py`: the scene and people files of contracts/scene.md, checked before anything is played
-- [ ] T057 [P] [US5] Write `stage/src/smith_stage/venue.py`: the text venue, holding seats and giving each what the smith says to the meeting or to that seat from the moment it joined, over contracts/venue-http.md, reopening `said` with `after`
-- [ ] T058 [P] [US5] Write `stage/src/smith_stage/person.py`: start a claim with a person's token, answer the leave's code as that person by `control-plane`, `local` or `kit`, read the claim code, read that person's own answers
-- [ ] T059 [US5] Write `stage/src/smith_stage/play.py`: seat the participants, claim for those that play a person, say each line on its cue, hold each expectation, stop at the scene's limit naming a cue that did not happen
-- [ ] T060 [US5] Write `stage/src/smith_stage/report.py` and `stage/src/smith_stage/cli.py`: the report of contracts/scene.md with replies under their lines, exit `0`, `1` or `2`, and the commands `venue`, `play`, `sit` and `claim`
-- [ ] T061 [P] [US5] Write `stage/tests/test_play.py` against a fake smith in the test: cues in order, a reply to a named line, a cue that never happens, a seat that joins later and receives nothing said before it joined, and two playings whose reports differ only in `at`
+- [X] T056 [P] [US5] Write `stage/src/smith_stage/scene.py`: the scene and people files of contracts/scene.md, checked before anything is played
+- [X] T057 [P] [US5] Write `stage/src/smith_stage/venue.py`: the text venue, holding seats and giving each what the smith says to the meeting or to that seat from the moment it joined, over contracts/venue-http.md, reopening `said` with `after`
+- [X] T058 [P] [US5] Write `stage/src/smith_stage/person.py`: start a claim with a person's token, answer the leave's code as that person by `control-plane`, `local` or `kit`, read the claim code, read that person's own answers
+- [X] T059 [US5] Write `stage/src/smith_stage/play.py`: seat the participants, claim for those that play a person, say each line on its cue, hold each expectation, stop at the scene's limit naming a cue that did not happen
+- [X] T060 [US5] Write `stage/src/smith_stage/report.py` and `stage/src/smith_stage/cli.py`: the report of contracts/scene.md with replies under their lines, exit `0`, `1` or `2`, and the commands `venue`, `play`, `sit` and `claim`
+- [X] T061 [P] [US5] Write `stage/tests/test_play.py` against a fake smith in the test: cues in order, a reply to a named line, a cue that never happens, a seat that joins later and receives nothing said before it joined, and two playings whose reports differ only in `at`
 - [ ] T062 [US5] Write `stage/scenes/two-people.yaml` (two participants, six lines), `stage/scenes/six-people.yaml` (six participants, 60 lines) and `stage/scenes/installation.yaml` (the 40 questions, 20 unclaimed seats, 10 later arrivals and the restart of quickstart part 3), with invented projects and people only
 - [ ] T063 [US5] Run T054, T055 and T061 green; then break it: let the stage seat a participant as a person without a claim once, and watch `scene.feature` go red
 
