@@ -52,7 +52,8 @@ final case class Question(
     utterance: String,
     asker: String,
     asked: Instant,
-    state: QuestionState = QuestionState.Asked
+    state: QuestionState = QuestionState.Asked,
+    why: Option[Why] = None
 )
 
 enum How:
@@ -370,8 +371,7 @@ final case class Meeting(
     claims.find(c => c.codeHash.exists(hash => said.exists(ClaimCode.hash(c.id, _) == hash)))
 
   private def proveClaim(claim: Claim, seat: Seat, at: Instant): Vector[MeetingEvent] =
-    if ranOut(claim, at) then Vector(ClaimRanOut(claim.id, at)) ++ tellHow(seat, None, at)
-    else if claim.state != ClaimState.CodeGiven then
+    if claim.state != ClaimState.CodeGiven then
       if seat.subject.isEmpty then tellHow(seat, None, at) else Vector.empty
     else if seat.subject.isDefined then Vector(ClaimRefused(claim.id, None, at))
     else
@@ -403,7 +403,7 @@ final case class Meeting(
     seat(said.seat).filter(_.here) match
       case _ if utterance(said.utterance).isDefined => decide()
       case None       => Left(Refusal.NotNow("this seat is not in the meeting"))
-      case Some(from) => Right(then_(lapse(manner, at))(_.hear(said, from, manner, at)))
+      case Some(from) => Right(then_(tidy(manner, at))(_.hear(said, from, manner, at)))
   }
 
   private def hear(said: Said, from: Seat, manner: Manner, at: Instant): Vector[MeetingEvent] =
@@ -488,6 +488,10 @@ final case class Meeting(
         then_(Vector(AskLapsed(ask.id, at)))(_.nextAsk(who, at))
       }
     }
+
+  /** What time alone has done: claim codes not said, and questions of the smith's not answered. */
+  def tidy(manner: Manner, at: Instant): Vector[MeetingEvent] =
+    then_(runOut(at))(_.lapse(manner, at))
 
   // ── Answers ────────────────────────────────────────────────────────────────
 
@@ -665,7 +669,11 @@ final case class Meeting(
     case QuestionAsked(id, utteranceId, at) =>
       val asker = utterance(utteranceId).flatMap(_.subject).getOrElse("")
       copy(questions = questions :+ Question(id, utteranceId, asker, at))
-    case QuestionUnanswered(id, _, at) => settled(id, QuestionState.Unanswered).replied(id, at)
+    case QuestionUnanswered(id, why, at) =>
+      val ended = settled(id, QuestionState.Unanswered).replied(id, at)
+      ended.copy(questions =
+        ended.questions.map(q => if q.id == id then q.copy(why = Some(why)) else q)
+      )
     case AnswerGiven(id, how, couldNotRead, unidentified, yes, at) =>
       settled(id, QuestionState.Answered)
         .copy(
