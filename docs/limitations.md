@@ -39,8 +39,8 @@ What the smith does not do, and what it cannot promise.
 - **What people said before somebody came can be repeated to them.** The model is shown the last 20
   utterances its asker may read, and an answer to the meeting can hold some of them, whoever has come
   since. An answer that was given earlier is not repeated so.
-- **A claim code is not found in a long sentence.** It is looked for in an utterance of at most 12
-  words.
+- **A claim code said in a long sentence is lost.** In an utterance of more than 12 words it claims
+  nothing and its claim is refused, so that nobody else can use it. The person starts another claim.
 - **A leave given after its meeting ended stands until its bound**, or until the person ends it. The
   smith reads nothing with it.
 - **A question that was open when the smith was restarted is not answered.** It is said to be

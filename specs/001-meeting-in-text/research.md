@@ -254,8 +254,9 @@ Decided by the person after the review, 2026-12-25, each a change to a contract:
   (`contracts/readings.md`, as FR-018 says).
 - **A later arrival sees the meeting's surface at rest** until the convener's yes, or until it shows
   an answer they were present for (`contracts/meetings-http.md`).
-- **An utterance has at most 4,000 characters**, and a claim code is looked for in one of at most 12
-  words (`contracts/venue-http.md`).
+- **An utterance has at most 4,000 characters**, and a claim code claims a seat only in one of at
+  most 12 words. In a longer one its claim is refused and its words are not kept, decided after the
+  second round, which found the code still good (`contracts/venue-http.md`).
 
 ## Design finished
 
