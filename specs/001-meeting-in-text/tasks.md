@@ -195,7 +195,7 @@ the asker alone leaves it as it was.
 **Independent Test**: a person asks, is answered and takes back their words; the words are gone
 from the record and the answer and its basis remain.
 
-- [ ] T069 [US7] Write `…/test/features/WordsFeatures.scala`: `GherkinSuite("../features/meeting/words.feature")`; watch all 7 fail
+- [X] T069 [US7] Write `…/test/features/WordsFeatures.scala`: `GherkinSuite("../features/meeting/words.feature")`; watch all 7 fail
 - [X] T070 [US7] Add `POST /meetings/{id}/words/take-back` to `…/main/api/MeetingsEndpoint.scala`: set `words` to none in every `UtteranceWords` of the caller in that meeting; a yes keeps its `YesSaid`
 - [X] T071 [US7] Add `DELETE /meetings/{id}` to `…/main/api/MeetingsEndpoint.scala`: for an ended meeting, delete every `UtteranceWords`, `SaidWords` and `AnswerEntity`, both surfaces' rows of it, then the meeting entity
 - [ ] T072 [US7] Run T069 green; then break it: put an utterance's words in a `Heard` event once, and watch `words.feature` and `…/test/domain/MeetingSuite.scala` go red
