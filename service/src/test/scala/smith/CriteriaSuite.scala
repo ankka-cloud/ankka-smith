@@ -33,6 +33,15 @@ class CriteriaSuite extends SmithFixture:
   private def answersRead(name: String, meeting: String): Vector[String] =
     record(name, meeting).flatMap(_("answer")).flatMap(_("answer")).flatMap(_.asString)
 
+  test("a model that refuses is not said to be one that took too long") {
+    val meeting = begun()
+    mind.on("anybody there")(_ => sys.error("401: invalid x-api-key"))
+    val question = asks(meeting, "carol", "Smith, is anybody there?")
+    settled(meeting, question): Unit
+    val told = soon("the smith said so")(said(meeting).find(_.kind == "unanswered"))
+    assertEquals(told.words, "Something I need to answer did not work. Ask me again.")
+  }
+
   test("SC-005: 20 unclaimed seats with a person's name are told how to claim, and read nothing") {
     val meeting = begun()
     val seats   = (1 to 20).map(n => s"copy-$n")

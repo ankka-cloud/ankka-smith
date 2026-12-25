@@ -124,6 +124,9 @@ enum Why:
   /** Nothing in time, or the smith was restarted. */
   case NoTime
 
+  /** Something the smith needs to answer did not work, the model among it. */
+  case DidNotWork
+
   /** The asker left and nothing read answers it. */
   case AskerLeft
 

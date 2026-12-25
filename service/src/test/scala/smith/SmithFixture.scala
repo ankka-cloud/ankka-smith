@@ -2,7 +2,7 @@ package smith
 
 import ankka.agent.{AgentRuntime, Json}
 import ankka.auth.oidc.{Issuer, Oidc, OidcConfig}
-import ankka.http.{Acl, HttpServer}
+import ankka.http.{Acl, AuthDecision, HttpServer, RequestContext, TokenAuthenticator}
 import ankka.runtime.{ProjectionRuntime, TimerRuntime}
 import ankka.sdk.ComponentClient
 import ankka.testkit.{AnkkaTestKit, LogCapturing}
@@ -63,17 +63,20 @@ trait SmithFixture extends munit.FunSuite with LogCapturing:
    * The issuer the kit signs people in with, whose address there is only once the kit has started:
    * a token of `testKit.leaves.personToken` is verified as any person's is.
    */
-  private lazy val verified =
-    val (url, keys) = (testKit.leaves.issuer, s"${testKit.leaves.issuer}/.well-known/jwks.json")
-    Oidc.authenticate(OidcConfig(Vector(Issuer("ankka", url, keys, "local")))) match
-      case Acl.Authenticate(person) => person
-      case other                    => throw IllegalStateException(s"not an issuer: $other")
+  private object people extends TokenAuthenticator:
+    private lazy val issuer =
+      val (url, keys) = (testKit.leaves.issuer, s"${testKit.leaves.issuer}/.well-known/jwks.json")
+      Oidc.authenticate(OidcConfig(Vector(Issuer("ankka", url, keys, "local")))) match
+        case Acl.Authenticate(tokens: TokenAuthenticator) => tokens
+        case other => throw IllegalStateException(s"not an issuer: $other")
+    def authorizationServers: Vector[String]         = issuer.authorizationServers
+    def apply(context: RequestContext): AuthDecision = issuer(context)
 
   private lazy val server = HttpServer.at("127.0.0.1", 0)(
     Service.endpoints(
       wiring,
       venueKey,
-      Acl.Authenticate(request => verified(request))
+      Acl.Authenticate(people)
     )*
   )
 
@@ -127,7 +130,7 @@ trait SmithFixture extends munit.FunSuite with LogCapturing:
     Answered(answer.statusCode, answer.body)
 
   protected def person(name: String): Option[(String, String)] =
-    Some(testKit.asPerson(subject(name)))
+    Some("authorization" -> s"Bearer ${testKit.leaves.personToken(subject(name))}")
 
   protected def as(
       name: String,

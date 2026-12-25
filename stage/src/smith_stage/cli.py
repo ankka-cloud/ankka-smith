@@ -2,9 +2,11 @@
 
 import argparse
 import asyncio
+import contextlib
 import json
 import os
 import sys
+import threading
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
@@ -117,9 +119,20 @@ async def listened(heard: AsyncIterator[dict[str, Any]]) -> None:
 
 async def typed(http: httpx.AsyncClient, seat: str) -> None:
     """What is typed is said, until there is no more to read."""
-    while line := await asyncio.to_thread(sys.stdin.readline):
+    loop, lines = asyncio.get_running_loop(), asyncio.Queue[str]()
+
+    def reads() -> None:
+        with contextlib.suppress(RuntimeError):  # the loop has ended, and the seat with it
+            while line := sys.stdin.readline():
+                loop.call_soon_threadsafe(lines.put_nowait, line)
+            loop.call_soon_threadsafe(lines.put_nowait, "")
+
+    # A daemon, so that a venue that ends is not waited out by a read of the terminal.
+    threading.Thread(target=reads, daemon=True).start()
+    while line := await lines.get():
         if line.strip():
-            await http.post(f"/seats/{seat}/say", content=line.strip())
+            said = await http.post(f"/seats/{seat}/say", content=line.strip())
+            said.raise_for_status()
 
 
 def somebody(asked: argparse.Namespace) -> tuple[Acting, People]:

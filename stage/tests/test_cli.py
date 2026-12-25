@@ -128,6 +128,11 @@ def test_people_at_terminals_hear_each_other_and_the_smith(tmp_path):
             carol.stdin.close()
             assert carol.wait(10) == 0
             until(lambda: not smith.seats)
+            # A seat whose venue ends does not wait for a line to be typed.
+            seats.append(sits("Eve"))
+            until(lambda: len(smith.seats) == 1)
+            venue.kill()
+            assert seats[-1].wait(10) != 0
         finally:
             for process in (*seats, venue):
                 process.kill()

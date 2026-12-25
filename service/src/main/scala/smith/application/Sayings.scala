@@ -61,7 +61,8 @@ object Sayings:
           case Some(Why.NothingReadable) =>
             val who = meeting.question(about).fold("you")(q => meeting.nameOf(q.asker))
             s"I can read nothing as $who that answers the question."
-          case _ => "There was no answer in time."
+          case Some(Why.DidNotWork) => "Something I need to answer did not work. Ask me again."
+          case _                    => "There was no answer in time."
 
   private def sayYes(name: String): String =
     s"Say \"${name.capitalize}, yes\" or \"${name.capitalize}, no\"."

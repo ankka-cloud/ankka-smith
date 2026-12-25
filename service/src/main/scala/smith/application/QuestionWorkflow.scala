@@ -6,8 +6,11 @@ import ankka.core.Serializers.given
 import ankka.sdk.*
 import smith.application.Calls.*
 import smith.domain.*
+import org.slf4j.LoggerFactory
 
+import java.util.concurrent.TimeoutException
 import scala.concurrent.duration.DurationInt
+import scala.util.control.NonFatal
 
 /** An utterance to work on. It names what was said and holds none of it: this is journalled. */
 final case class ToWorkOn(meeting: String, utterance: String, question: String, judge: Judging)
@@ -80,6 +83,13 @@ final class QuestionWorkflow(
   def quietStep(): StepEffect = end
 
   def answerStep(): StepEffect =
+    try answered()
+    catch
+      case NonFatal(e) if !e.isInstanceOf[TimeoutException] =>
+        QuestionWorkflow.log.warn("{} of {} could not be answered", on.question, on.meeting, e)
+        unanswered(Why.DidNotWork)
+
+  private def answered(): StepEffect =
     val meeting  = client.meeting(on.meeting)
     val question = meeting.question(on.question).getOrElse(sys.error("the question was not asked"))
     val before   = Record.context(meeting, on.question)
@@ -144,6 +154,8 @@ final class QuestionWorkflow(
     end
 
 object QuestionWorkflow:
+
+  private val log = LoggerFactory.getLogger(classOf[QuestionWorkflow])
 
   /**
    * What is said: the model's words, or that the smith does not know with what it read. What could
