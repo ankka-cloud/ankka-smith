@@ -114,7 +114,7 @@ answer goes to the meeting, the second's to its asker, and to the meeting on the
 
 ### Tests
 
-- [ ] T038 [P] [US3] Write `…/test/features/DisclosureFeatures.scala`: `GherkinSuite("../features/answering/disclosure.feature")`; watch all 13 fail
+- [X] T038 [P] [US3] Write `…/test/features/DisclosureFeatures.scala`: `GherkinSuite("../features/answering/disclosure.feature")`; watch all 13 fail
 - [ ] T039 [P] [US3] Write `…/test/features/EarlierFeatures.scala`: `GherkinSuite("../features/answering/earlier.feature")`; watch all 7 fail
 
 ### Implementation
