@@ -1,0 +1,20 @@
+{
+  "name": "smith",
+  "service": {
+    "image": "smith:latest",
+    "runtime": "0.23.0",
+    "actsForPeople": true
+  },
+  "env": [
+    { "name": "SMITH_NAME", "value": "smith" },
+    { "name": "SMITH_MODEL", "value": "claude-sonnet-5-6" },
+    { "name": "SMITH_ANSWER_LIMIT", "value": "60s" },
+    { "name": "SMITH_ASK_LIMIT", "value": "5m" },
+    { "name": "SMITH_VENUE_KEY", "secretKeyRef": { "name": "smith", "key": "venue-key" } },
+    { "name": "ANTHROPIC_API_KEY", "secretKeyRef": { "name": "smith", "key": "anthropic-api-key" } },
+    { "name": "ANKKA_AUTH_ISSUERS", "value": "installation" },
+    { "name": "ANKKA_AUTH_INSTALLATION_ISSUER", "value": "https://auth.example.test/realms/ankka" },
+    { "name": "ANKKA_AUTH_INSTALLATION_JWKS_URL", "value": "https://auth.example.test/realms/ankka/protocol/openid-connect/certs" },
+    { "name": "ANKKA_AUTH_INSTALLATION_AUDIENCE", "value": "ankka-controlplane" }
+  ]
+}
