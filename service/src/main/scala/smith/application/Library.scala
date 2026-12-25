@@ -73,19 +73,17 @@ final class Library(client: ComponentClient, views: ViewClient):
       system: ActorSystem
   ): Source[SmithWords, NotUsed] =
     given ExecutionContext = system.dispatcher
+    // By its number, which is a key: a query would go over every meeting's rows, and a stream asks
+    // five times a second.
     Source
       .unfoldAsync(from) { last =>
-        views
-          .forView(SaidRows)
-          .orderedAsync(
-            sql"payload::jsonb->>'meeting' = $meeting AND (payload::jsonb->>'number')::int > $last",
-            sql"(payload::jsonb->>'number')::int",
-            100
-          )
-          .flatMap { rows =>
-            val next = rows.zipWithIndex.takeWhile((row, i) => row.number == last + 1 + i).map(_._1)
-            if next.nonEmpty then Future.successful(Some(next.last.number -> next))
-            else after(200.millis)(Future.successful(Some(last -> Vector.empty)))
+        client
+          .forKeyValueEntity(Numbered(meeting, last + 1))
+          .call(SaidWords.get)
+          .invokeAsync()
+          .flatMap {
+            case Some(next) => Future.successful(Some(next.number -> Vector(next)))
+            case None       => after(200.millis)(Future.successful(Some(last -> Vector.empty)))
           }
       }
       .mapConcat(identity)

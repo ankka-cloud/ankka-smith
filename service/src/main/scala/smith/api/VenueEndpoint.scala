@@ -2,7 +2,7 @@ package smith.api
 
 import ankka.agent.Json
 import ankka.core.Codecs
-import ankka.http.{Acl, EndpointClients, HttpEndpoint, SseEvent}
+import ankka.http.{Acl, EndpointClients, HttpEndpoint, HttpProblem, SseEvent}
 import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
 import smith.application.*
 import smith.application.Calls.*
@@ -50,6 +50,8 @@ final class VenueEndpoint(clients: EndpointClients, wiring: Wiring, key: String)
   }
 
   postBody("/meetings/{id}/utterances") { (id: String, body: UtteranceBody) =>
+    if body.words.length > VenueEndpoint.Most then
+      throw HttpProblem.badRequest(s"an utterance has at most ${VenueEndpoint.Most} characters")
     val said  = Said(body.utterance, body.seat, body.at, body.words)
     val heard = client.act(id, Act.Hear(said, wiring.manner, now)).utterance
     // The words of a claim code are kept nowhere.
@@ -71,6 +73,9 @@ final class VenueEndpoint(clients: EndpointClients, wiring: Wiring, key: String)
 final case class Heard_(utterance: String)
 
 object VenueEndpoint:
+  /** The longest utterance, in characters. */
+  val Most = 4000
+
   given JsonValueCodec[SeatBody]      = Codecs.make[SeatBody]
   given JsonValueCodec[UtteranceBody] = Codecs.make[UtteranceBody]
   given JsonValueCodec[VenueMeeting]  = Codecs.make[VenueMeeting]

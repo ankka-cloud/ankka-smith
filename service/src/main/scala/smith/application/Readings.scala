@@ -122,7 +122,9 @@ final class Reader(readings: Readings, clock: Clock):
       case Some(op) if op.reads =>
         val (path, rest) = filled(op, parameters)
         val what         = s"${op.method} ${op.path}"
-        if path.contains('{') then
+        if parameters.exists((k, v) => op.path.contains(s"{$k}") && Reader.climbs(v)) then
+          unsent(as, leave, project, service, what, s"$what does not take that parameter.")
+        else if path.contains('{') then
           unsent(as, leave, project, service, what, s"$what needs every parameter in its path.")
         else
           val isGet = op.method == "GET"
@@ -160,6 +162,10 @@ final class Reader(readings: Readings, clock: Clock):
         (theirs, said)
       case _ => (None, MayRead.CannotSay)
     Asking(about, of.what, of.askBy, under, may, clock.instant())
+
+  /** An asking that did not come back. */
+  def unasked(of: Reading, about: String): Asking =
+    Asking(about, of.what, of.askBy, None, MayRead.CannotSay, clock.instant())
 
   private def platform(
       as: String,
@@ -232,6 +238,9 @@ object Reader:
   private def cut(content: String): String =
     if content.length <= Most then content
     else content.take(Most) + "\n[cut: the rest was not given]"
+
+  /** Whether a value in a path would name another path: encoding leaves dots as they are. */
+  private def climbs(value: String): Boolean = value == "." || value == ".."
 
   private def part(text: String): String = URLEncoder.encode(text, UTF_8).replace("+", "%20")
 

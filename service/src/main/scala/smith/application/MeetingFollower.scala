@@ -39,7 +39,7 @@ final class MeetingFollower(
         meeting,
         saying,
         wiring.name,
-        saying.about.flatMap(client.answer(meeting.id, _).text)
+        saying.about.map(client.answer(meeting.id, _))
       )
       client
         .forKeyValueEntity(Numbered(meeting.id, saying.number))
@@ -65,13 +65,8 @@ final class MeetingFollower(
       how       <- judge
       utterance <- meeting.utterance(event.utterance)
     do
-      // Its words are kept just after it is heard. Until they are, this is delivered again.
-      val kept = client
-        .forKeyValueEntity(Numbered(meeting.id, utterance.number))
-        .call(UtteranceWords.get)
-        .invoke()
-      if kept.words.isEmpty && !kept.takenBack then
-        throw IllegalStateException("the words of this utterance are not kept yet")
+      // Its words are kept just after it is heard. The work waits for them, and not this, which
+      // would hold up every meeting read with this one.
       val question = Meeting.questionOf(utterance)
       waker.watch(s"${meeting.id}/$question", release = false)
       client

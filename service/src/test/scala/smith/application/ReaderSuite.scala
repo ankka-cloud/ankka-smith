@@ -62,6 +62,13 @@ class ReaderSuite extends munit.FunSuite:
     assertEquals(read("get_order")._1, Vector.empty, "a path is not sent with a hole in it")
   }
 
+  test("a parameter cannot make the path another one") {
+    for value <- Vector(".", "..") do
+      val (sent, reading) = read("get_order", "id" -> value)
+      assertEquals(sent, Vector.empty, value)
+      assertEquals(reading.outcome, ReadingOutcome.Refused)
+  }
+
   test("who else may read is asked as the contract says, or cannot be said") {
     def how(name: String) = read(name)._2.askBy
     assertEquals(how("get_late"), AskBy.Head)

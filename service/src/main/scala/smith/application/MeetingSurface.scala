@@ -100,10 +100,7 @@ final class SurfaceSteerer(context: ConsumerContext) extends Consumer[MeetingEve
     }
 
   private def shown(meeting: String, question: String, about: About, at: Instant): Move =
-    val (shape, anchor) = about match
-      case About.Project(project)    => ("estate", Anchor("project", project))
-      case About.Service(project, s) => ("service", Anchor("service", s"$project/$s"))
-      case About.TheAnswer           => ("answer", SurfaceSteerer.anchor(meeting, question))
+    val (shape, anchor) = SurfaceSteerer.shows(meeting, question, about)
     Move(shape = Some(shape), anchor = Some(anchor), at = at)
 
   private def open(id: String, owner: String, at: Instant): Unit =
@@ -121,6 +118,35 @@ final class SurfaceSteerer(context: ConsumerContext) extends Consumer[MeetingEve
 object SurfaceSteerer:
 
   def anchor(meeting: String, question: String): Anchor = Anchor("answer", s"$meeting/$question")
+
+  /** The shape and the anchor an answer is shown by. */
+  def shows(meeting: String, question: String, about: About): (String, Anchor) = about match
+    case About.Project(project)    => ("estate", Anchor("project", project))
+    case About.Service(project, s) => ("service", Anchor("service", s"$project/$s"))
+    case About.TheAnswer           => ("answer", anchor(meeting, question))
+
+  /**
+   * A meeting's surface as one person may see it: at rest where what it is about comes only from
+   * answers they were not present for and have not been let read. It then has the version before,
+   * so that what it hides is newer than it once they may see it.
+   */
+  def seenBy(client: ComponentClient, meeting: Meeting, subject: String)(all: Surface): Surface =
+    def showsWhatTheyRead = meeting.answers.reverseIterator
+      .filter(a => a.toMeeting && meeting.mayRead(subject, a.at))
+      .exists { a =>
+        val about = client.answer(meeting.id, a.question).about
+        all.anchor.contains(shows(meeting.id, a.question, about)._2)
+      }
+    if all.anchor.isEmpty || showsWhatTheyRead then all
+    else
+      all.copy(
+        shape = "presence",
+        anchor = None,
+        modifiers = Map.empty,
+        pending = None,
+        rail = Nil,
+        version = all.version - 1
+      )
 
   def read(client: ComponentClient, id: String): Option[Surface] =
     try Some(client.forEventSourcedEntity(EntityId(id)).call(MeetingSurface.get).invoke())

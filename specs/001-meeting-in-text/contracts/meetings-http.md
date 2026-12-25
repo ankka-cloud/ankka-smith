@@ -21,6 +21,11 @@ what to do.
 | `GET /meetings/{id}/surface`, `…/surface/stream?after=` | a person who is present | the meeting's `Surface`; the stream as ankka-surface's `row` events | `404` |
 | `GET /meetings/{id}/surface/mine`, `…/stream?after=` | the caller | the caller's own `Surface` | |
 
+The meeting's surface is at rest, shape `presence` and about nothing, for a person who was not
+present for the answer it shows and has not been let read it, unless an answer they may read was
+about the same thing. Its `version` is then one less than the surface's, so that a stream reopened
+with it misses nothing. A person's stream ends when they are no longer present.
+
 Nothing here steers a surface. ankka-surface's own routes are mounted and admit nobody: a move
 is answered `403`.
 

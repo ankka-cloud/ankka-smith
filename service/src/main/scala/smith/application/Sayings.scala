@@ -11,9 +11,9 @@ object Sayings:
     case SayingKind.Answer      => "answer"
     case SayingKind.AloneNotice => "alone-notice"
     // The question to the convener is part of telling the meeting that somebody arrived.
-    case SayingKind.Arrived | SayingKind.MayRead => "arrived"
-    case SayingKind.Changes                      => "changes"
-    case SayingKind.Unanswered                   => "unanswered"
+    case SayingKind.Arrived | SayingKind.MayRead        => "arrived"
+    case SayingKind.Changes                             => "changes"
+    case SayingKind.Unanswered | SayingKind.NotReleased => "unanswered"
 
   private def howToClaim(meeting: Meeting): String =
     s"To claim a seat, sign in to the installation and start a claim in the meeting ${meeting.id}, " +
@@ -25,7 +25,7 @@ object Sayings:
   private def quoted(names: Vector[String]): String =
     names.map(n => s"\"$n\"").mkString(", ")
 
-  def words(meeting: Meeting, saying: Saying, name: String, answer: => Option[String]): String =
+  def words(meeting: Meeting, saying: Saying, name: String, answer: => Option[Answer]): String =
     val about = saying.about.getOrElse("")
     saying.kind match
       case SayingKind.Arrival =>
@@ -34,7 +34,7 @@ object Sayings:
           howToClaim(meeting)
       case SayingKind.HowToClaim =>
         "Nobody has claimed this seat, so I read nothing for it. " + howToClaim(meeting)
-      case SayingKind.Answer      => answer.getOrElse("The answer has been removed.")
+      case SayingKind.Answer => answer.flatMap(_.text).getOrElse("The answer has been removed.")
       case SayingKind.AloneNotice =>
         val asker  = meeting.question(about).fold("the asker")(q => meeting.nameOf(q.asker))
         val alone  = meeting.answers.find(_.question == about)
@@ -61,14 +61,21 @@ object Sayings:
           case Some(Why.NothingReadable) =>
             val who = meeting.question(about).fold("you")(q => meeting.nameOf(q.asker))
             s"I can read nothing as $who that answers the question."
+          case Some(Why.ReadingsFailed) =>
+            val failed = answer.fold(Vector.empty)(_.basis.failed.map(_.what).distinct)
+            s"I could not read ${failed.mkString(", ")}, so I have no answer."
           case Some(Why.DidNotWork) => "Something I need to answer did not work. Ask me again."
           case _                    => "There was no answer in time."
+
+      case SayingKind.NotReleased =>
+        s"I could not give the meeting your answer. Should I try again? ${sayYes(name)}"
 
   private def sayYes(name: String): String =
     s"Say \"${name.capitalize}, yes\" or \"${name.capitalize}, no\"."
 
   /** The smith's question to an asker, which only they read. */
   def giveToMeeting(meeting: Meeting, ask: Ask, name: String): String =
+    val open   = meeting.openAsk(ask.of).exists(_.id == ask.id)
     val people = ask.couldNotRead.toVector.sorted.map(meeting.nameOf)
     val seats  = unidentified(meeting, ask.unidentified)
     val who    =
@@ -80,5 +87,10 @@ object Sayings:
     val followed = Option.when(people.isEmpty && seats.isEmpty)(
       "This answer follows one that not everyone present may read."
     )
-    (Vector(who, unknown, followed).flatten :+
-      s"Should I give it to the meeting? ${sayYes(name)}").mkString(" ")
+    // A yes is to the open question alone, so no other says how to say one.
+    val next = ask.state match
+      case _ if open     => Some(s"Should I give it to the meeting? ${sayYes(name)}")
+      case AskState.Open =>
+        Some("I ask whether to give it to the meeting once my question before it is answered.")
+      case _ => None
+    Vector(who, unknown, followed, next).flatten.mkString(" ")

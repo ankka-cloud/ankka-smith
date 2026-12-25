@@ -5,12 +5,16 @@ import ankka.http.{Acl, EndpointClients, HttpEndpoint, HttpProblem, Respond, asS
 import ankka.sdk.{LeaveOutcome, LeaveTerms, LeavesUnavailable, WatchEvent}
 import ankka.surface.Surface
 import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
+import org.apache.pekko.stream.scaladsl.Source
 import smith.application.*
 import smith.application.Calls.*
 import smith.domain.*
 
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.Executors
+import scala.concurrent.duration.DurationInt
+import scala.concurrent.{ExecutionContext, Future}
 
 final case class InviteBody(venue: String, addressing: Option[String] = None)
 final case class AddressingBody(addressing: String)
@@ -284,10 +288,47 @@ final class MeetingsEndpoint(clients: EndpointClients, wiring: Wiring, val acl: 
     val _ = attended(id)
     MeetingSurface.ofPerson(me)
 
-  get("/{id}/surface")((id: String) => shown(present(id)))
+  get("/{id}/surface") { (id: String) =>
+    val all = shown(present(id))
+    // The meeting is read after its surface, so it has every answer the surface could show.
+    SurfaceSteerer.seenBy(client, client.meeting(id), me)(all)
+  }
   get("/{id}/surface/mine")((id: String) => shown(own(id)))
-  sseEvents("/{id}/surface/stream")((id: String) => stream(present(id)))
+  sseEvents("/{id}/surface/stream")((id: String) => meetingStream(present(id)))
   sseEvents("/{id}/surface/mine/stream")((id: String) => stream(own(id)))
+
+  /**
+   * The meeting's surface as this person may see it, for as long as they are present. What they may
+   * see can change with no change of the surface, so it is looked at again every second.
+   */
+  private def meetingStream(id: String) =
+    val after  = query.optional[Long]("after").getOrElse(-1L)
+    val viewer = me
+    val _      = shown(id)
+    clients.viewClient
+      .forView(MeetingSurfaceRows)
+      .watchRow(id)
+      .collect { case WatchEvent.Row(_, row) => Option(row) }
+      .merge(Source.tick(1.second, 1.second, None), eagerComplete = true)
+      .scan(Option.empty[Surface])((last, next) => next.orElse(last))
+      .mapAsync(1) { last =>
+        Future {
+          val meeting = client.meeting(id)
+          Option.when(meeting.presence.isPresent(viewer))(
+            last.map(SurfaceSteerer.seenBy(client, meeting, viewer))
+          )
+        }(using threads)
+      }
+      .takeWhile(_.isDefined)
+      .mapConcat(_.flatten)
+      .filter(_.version > after)
+      .statefulMap(() => Option.empty[Surface])(
+        (sent, next) => (Some(next), Option.when(!sent.contains(next))(next)),
+        _ => None
+      )
+      .mapConcat(identity)
+      .map(row => WatchEvent.Row(id, row): WatchEvent[Surface])
+      .asSse
 
   private def stream(surface: String) =
     val after = query.optional[Long]("after").getOrElse(-1L)
@@ -302,6 +343,9 @@ final class MeetingsEndpoint(clients: EndpointClients, wiring: Wiring, val acl: 
       .asSse
 
 object MeetingsEndpoint:
+  private val threads: ExecutionContext =
+    ExecutionContext.fromExecutor(Executors.newVirtualThreadPerTaskExecutor())
+
   given JsonValueCodec[InviteBody]       = Codecs.make[InviteBody]
   given JsonValueCodec[AddressingBody]   = Codecs.make[AddressingBody]
   given JsonValueCodec[InvitedView]      = Codecs.make[InvitedView]

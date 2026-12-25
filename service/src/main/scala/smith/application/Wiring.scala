@@ -4,7 +4,7 @@ import ankka.sdk.{ComponentClient, Leaves, TimerScheduler}
 import smith.domain.*
 
 import java.time.{Clock, Duration as JavaDuration}
-import scala.concurrent.duration.FiniteDuration
+import scala.concurrent.duration.{DurationInt, FiniteDuration}
 
 /** What the components are given that is not ankka's: the settings, the clock and the readings. */
 final case class Wiring(
@@ -16,6 +16,9 @@ final case class Wiring(
     timers: () => TimerScheduler
 ):
   val manner: Manner = Manner(name, JavaDuration.ofMillis(askLimit.toMillis))
+
+  /** How long askings may take, of the time a question has. */
+  val askingsWithin: FiniteDuration = (answerLimit / 4).min(10.seconds)
 
   /** Its name as it says it of itself. */
   val spoken: String = name.capitalize

@@ -1,6 +1,7 @@
 package smith
 
 import ankka.agent.Json
+import smith.application.Act
 import smith.application.Calls.*
 import smith.domain.*
 
@@ -40,6 +41,110 @@ class CriteriaSuite extends SmithFixture:
     settled(meeting, question): Unit
     val told = soon("the smith said so")(said(meeting).find(_.kind == "unanswered"))
     assertEquals(told.words, "Something I need to answer did not work. Ask me again.")
+  }
+
+  test("a reading that failed is not told to somebody who may not make it") {
+    val meeting = begun()
+    installation.doesNotAnswer("runs")
+    mind.on(
+      "how is all of it",
+      "service" -> args("project" -> "shop", "name" -> "orders"),
+      "service" -> args("project" -> "payroll", "name" -> "runs")
+    )(ScriptedMind.statuses(_))
+    val question = asks(meeting, "carol", "Smith, how is all of it?")
+    assertEquals(howGiven(meeting, question), Some(How.ToAskerAlone))
+    assert(answerAs("Carol", meeting, question).ok.text("text").contains("could not read"))
+    assert(!toMeeting(meeting).exists(_.words.contains("payroll")))
+    assertEquals(answerAs("Dev", meeting, question).status, 404)
+  }
+
+  test("a question that every reading failed for names what could not be read") {
+    val meeting = begun()
+    installation.doesNotAnswer("orders")
+    mind.on("how is it", "service" -> args("project" -> "shop", "name" -> "orders"))(
+      ScriptedMind.statuses(_)
+    )
+    asks(meeting, "carol", "Smith, how is it?")
+    val told = soon("the smith said so")(said(meeting).find(_.kind == "unanswered"))
+    assertEquals(told.seat, Some("carol"))
+    assertEquals(told.words, "I could not read GET /services/shop/orders, so I have no answer.")
+  }
+
+  private def anchor(surface: Json) = surface("anchor").flatMap(_("id")).flatMap(_.asString)
+
+  test("the surface shows a later arrival nothing of an answer they were not there for") {
+    installation.project("payroll", "runs")
+    installation.mayRead("carol", "payroll")
+    val meeting = invite("Carol")
+    sit(meeting, "Carol", "carol")
+    asks(meeting, "carol", running("payroll"))
+    val path = s"/meetings/$meeting/surface"
+    soon("it is shown")(anchor(as("Carol", "GET", path).ok.json).filter(_ == "payroll"))
+    sit(meeting, "Eve", "eve")
+    val seen = as("Eve", "GET", path).ok
+    assertEquals((seen.text("shape"), anchor(seen.json)), ("presence", None))
+    assertEquals(anchor(as("Carol", "GET", path).ok.json), Some("payroll"))
+
+    // Her stream shows as little until the convener's yes, and ends when she leaves.
+    val name    = person("Eve").get
+    val request = HttpRequest
+      .newBuilder(URI.create(s"http://127.0.0.1:$port$path/stream"))
+      .header(name._1, name._2)
+    val streamed = HttpClient
+      .newHttpClient()
+      .sendAsync(request.build(), HttpResponse.BodyHandlers.ofLines())
+      .thenApply(_.body)
+    val lines = streamed.get(10, java.util.concurrent.TimeUnit.SECONDS).iterator
+    val first = lines.asScala.find(_.startsWith("data:")).get
+    assert(first.contains("presence") && !first.contains("payroll"), first)
+    says(meeting, "carol", "Smith, yes")._2.ok
+    soon("the yes is kept")(client.meeting(meeting).earlier.get("eve"))
+    val next = lines.asScala.find(l => l.startsWith("data:") && l.contains("anchor")).get
+    assert(next.contains("payroll"), next)
+    leaves(meeting, "eve").ok
+    val ended = java.util.concurrent.CompletableFuture.supplyAsync(() => lines.asScala.size)
+    ended.get(10, java.util.concurrent.TimeUnit.SECONDS): Unit
+  }
+
+  test("an utterance whose words were never kept holds up no other question") {
+    val meeting = begun()
+    val lost    = Said("u-lost", "carol", clock.instant(), "Smith, what was it?")
+    client.act(meeting, Act.Hear(lost, Manner("smith", java.time.Duration.ofMinutes(5)), lost.at))
+    val question = questionOf(meeting, "u-lost")
+    val next     = asks(meeting, "dev", running("shop"))
+    assertEquals(howGiven(meeting, next), Some(How.ToMeeting))
+    assertEquals(settled(meeting, question).state, QuestionState.Unanswered)
+  }
+
+  test("of two private answers only the one a yes would give says so") {
+    val meeting = begun()
+    val first   = asks(meeting, "carol", running("payroll"))
+    val second  = asks(meeting, "carol", running("payroll"))
+    val asked   = Vector(first, second).map { q =>
+      answerAs("Carol", meeting, q).ok.json("ask").flatMap(_("words")).flatMap(_.asString).get
+    }
+    assert(asked.head.contains("Smith, yes"), asked)
+    assert(!asked.last.contains("Smith, yes"), asked)
+  }
+
+  test("askings that do not come back in time keep the answer with its asker, and lose nothing") {
+    val meeting = begun()
+    val hold    = java.util.concurrent.CountDownLatch(1)
+    installation.before("/projects/shop/readers/dev")(
+      hold.await(15, java.util.concurrent.TimeUnit.SECONDS): Unit
+    )
+    try
+      val question = asks(meeting, "carol", running("shop"))
+      assertEquals(howGiven(meeting, question), Some(How.ToAskerAlone))
+      val asked = client.answer(meeting, question).askings
+      assertEquals(asked.map(a => (a.about, a.mayRead)), Vector(("dev", MayRead.CannotSay)))
+    finally hold.countDown()
+  }
+
+  test("an utterance that is too long is refused") {
+    val meeting = begun()
+    assertEquals(says(meeting, "carol", "a" * 4001)._2.status, 400)
+    assertEquals(says(meeting, "carol", "a" * 4000)._2.status, 202)
   }
 
   test("SC-005: 20 unclaimed seats with a person's name are told how to claim, and read nothing") {
