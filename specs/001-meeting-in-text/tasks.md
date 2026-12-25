@@ -61,7 +61,7 @@ no claim is told how to claim, and nothing is read.
 
 ### Tests
 
-- [ ] T020 [P] [US2] Write `…/test/features/AttendingFeatures.scala`: `GherkinSuite("../features/meeting/attending.feature")` and its steps; watch all 7 fail
+- [X] T020 [P] [US2] Write `…/test/features/AttendingFeatures.scala`: `GherkinSuite("../features/meeting/attending.feature")` and its steps; watch all 7 fail
 - [ ] T021 [P] [US2] Write `…/test/features/ClaimingFeatures.scala`: `GherkinSuite("../features/meeting/claiming.feature")` and its steps; watch all 11 fail
 
 ### Implementation
