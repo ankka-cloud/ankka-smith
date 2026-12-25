@@ -21,12 +21,12 @@ there is no asker until a seat is claimed.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `service/` from ankka's template at `0.23.0`: `service/build.sbt` (Scala `3.9.0`, `ankka-sdk`, `ankka-runtime`, `ankka-http`, `ankka-agent`, `ankka-auth-oidc`, `ankka-telemetry-otlp`, `ankka-testkit`, `ankka-surface` `0.2.0`, munit; `Test / fork := true`, tests one at a time, `-Wunused:all`), `service/project/build.properties`, `service/project/plugins.sbt`, and `…/main/Main.scala` that starts with no component
-- [ ] T002 Write `service/service.json` with `"actsForPeople": true`, `runtime` `0.23.0`, and `SMITH_VENUE_KEY` and `ANTHROPIC_API_KEY` from project secrets
-- [ ] T003 [P] Create `stage/pyproject.toml` (`uv`, Python `3.13`, `httpx`, `starlette`, `uvicorn`, `pyyaml`; `ruff` and `pytest` for development; the script `smith-stage`) and an empty `stage/src/smith_stage/__init__.py`
-- [ ] T004 [P] Add the jobs `service` (`sbt -batch scalafmtCheckAll scalafmtSbtCheck test`, with `-Werror`, JDK 21, `uv` installed for the scene suite) and `stage` (`uv run ruff check`, `uv run pytest`) to `.github/workflows/ci.yml`, each filtered to its paths and `features/`
-- [ ] T005 [P] Add the recipes `service` and `stage` to `Justfile`, one command each, and make `check` stay the features alone
-- [ ] T006 [P] Read ankka's `build/local-projects.md` at `0.23.0` and create the layout `ankka local up` asks for under `local/`: `local/context-map.json`, `local/services/smith/service.json` and `local/local.json` naming the people "carol", "dev" and "eve"; write `service/README.md` saying how to run it on one machine
+- [X] T001 Create `service/` from ankka's template at `0.23.0`: `service/build.sbt` (Scala `3.9.0`, `ankka-sdk`, `ankka-runtime`, `ankka-http`, `ankka-agent`, `ankka-auth-oidc`, `ankka-telemetry-otlp`, `ankka-testkit`, `ankka-surface` `0.2.0`, munit; `Test / fork := true`, tests one at a time, `-Wunused:all`), `service/project/build.properties`, `service/project/plugins.sbt`, and `…/main/Main.scala` that starts with no component
+- [X] T002 Write `service/service.json` with `"actsForPeople": true`, `runtime` `0.23.0`, and `SMITH_VENUE_KEY` and `ANTHROPIC_API_KEY` from project secrets
+- [X] T003 [P] Create `stage/pyproject.toml` (`uv`, Python `3.13`, `httpx`, `starlette`, `uvicorn`, `pyyaml`; `ruff` and `pytest` for development; the script `smith-stage`) and an empty `stage/src/smith_stage/__init__.py`
+- [X] T004 [P] Add the jobs `service` (`sbt -batch scalafmtCheckAll scalafmtSbtCheck test`, with `-Werror`, JDK 21, `uv` installed for the scene suite) and `stage` (`uv run ruff check`, `uv run pytest`) to `.github/workflows/ci.yml`, each filtered to its paths and `features/`
+- [X] T005 [P] Add the recipes `service` and `stage` to `Justfile`, one command each, and make `check` stay the features alone
+- [X] T006 [P] Read ankka's `build/local-projects.md` at `0.23.0` and create the layout `ankka local up` asks for under `local/`: `local/context-map.json`, `local/services/smith/service.json` and `local/local.json` naming the people "carol", "dev" and "eve"; write `service/README.md` saying how to run it on one machine
 
 ---
 

@@ -1,0 +1,50 @@
+# The smith, an ankka service
+
+Scala `3.9.0` on JDK 21, sbt, ankka `0.23.0`. `src/main/scala/smith/` holds `domain/` (the rules,
+with no ankka import), `application/` (entities, views, workflows, agents) and `api/` (what a
+signed-in person calls, and what a venue calls). The contracts are in
+`../specs/001-meeting-in-text/contracts/`.
+
+## Test it
+
+```bash
+sbt test        # every scenario of ../features against the whole service; needs Docker and uv
+```
+
+## Run it on one machine
+
+Needs Docker with Compose v2 and the `ankka` command line at `0.23.0` or later: earlier ones start
+no desk, so nobody can be signed in and no leave can be given.
+
+```bash
+(cd service && sbt Docker/publishLocal)
+(cd local && ankka local up)
+```
+
+`local/` is the project `ankka local up` reads. `local/local.json` names three people, "carol",
+"dev" and "eve", and the values this machine gives the service. Put a model key in place of
+`replace-on-your-machine` to be answered, and do not commit it.
+
+A question about what is running is not answered there: one machine has no control plane, and the
+desk refuses the reading.
+
+## Deploy it
+
+`service.json` is the descriptor. Before applying it:
+
+- make the project secret `smith` with the entries `venue-key` and `anthropic-api-key`;
+- write the installation's own issuer, its keys' address and its audience in the four
+  `ANKKA_AUTH_…` variables. The smith admits only people that issuer signed in.
+
+The installation must admit acting for people.
+
+## Settings
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SMITH_NAME` | `smith` | the name that addresses it |
+| `SMITH_ANSWER_LIMIT` | `60s` | the limit of an answer |
+| `SMITH_ASK_LIMIT` | `5m` | how long a question the smith asked stays open |
+| `SMITH_MODEL` | `claude-sonnet-5-6` | the model that answers |
+| `SMITH_VENUE_KEY` | none, required | what admits a venue |
+| `ANTHROPIC_API_KEY` | none, required | the model provider's key |

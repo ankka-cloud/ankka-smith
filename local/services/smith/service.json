@@ -1,0 +1,14 @@
+{
+  "name": "smith",
+  "service": {
+    "image": "smith:latest",
+    "runtime": "0.23.0",
+    "port": 9000,
+    "actsForPeople": true
+  },
+  "env": [
+    { "name": "SMITH_NAME", "value": "smith" },
+    { "name": "SMITH_VENUE_KEY", "secretKeyRef": { "name": "smith", "key": "venue-key" } },
+    { "name": "ANTHROPIC_API_KEY", "secretKeyRef": { "name": "smith", "key": "anthropic-api-key" } }
+  ]
+}
