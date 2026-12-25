@@ -6,7 +6,7 @@ import json
 import secrets
 import sys
 import uuid
-from collections.abc import AsyncIterator, Callable
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -112,25 +112,24 @@ class Venue:
     async def _follow(self) -> None:
         """What the smith says, reopened from the last number received whenever it ends."""
         while True:
-            try:
-                async for said in self._said():
-                    self._give(said)
-            except httpx.HTTPError:
-                pass
-            except (ValueError, KeyError, TypeError) as e:
-                print(f"what the smith said could not be read: {e!r}", file=sys.stderr)
+            with contextlib.suppress(httpx.HTTPError):
+                await self._said()
             await asyncio.sleep(AGAIN)
 
-    async def _said(self) -> AsyncIterator[dict[str, Any]]:
+    async def _said(self) -> None:
         quiet = httpx.Timeout(10, read=60)
         after = {"after": self.last}
         async with self._http.stream("GET", "/said", params=after, timeout=quiet) as answer:
             answer.raise_for_status()
             async for line in answer.aiter_lines():
                 if line.startswith("data:") and (data := line.removeprefix("data:").strip()):
-                    said = json.loads(data)
-                    if "number" in said:
-                        yield said
+                    try:
+                        said = json.loads(data)
+                        if "number" in said:
+                            self._give(said)
+                    except (ValueError, KeyError, TypeError) as e:
+                        # One that cannot be read is passed over: those after it are still to come.
+                        print(f"what the smith said could not be read: {e!r}", file=sys.stderr)
 
     def _give(self, said: dict[str, Any]) -> None:
         if said["number"] <= self.last:

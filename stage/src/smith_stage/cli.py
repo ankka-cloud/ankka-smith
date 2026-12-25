@@ -136,7 +136,10 @@ async def typed(http: httpx.AsyncClient, mine: dict[str, Any]) -> None:
                 content=line.strip(),
                 headers={"authorization": f"Bearer {mine['key']}"},
             )
-            said.raise_for_status()
+            if said.status_code == 400:
+                print("(the smith did not take that: it is too long)", file=sys.stderr)
+            else:
+                said.raise_for_status()
 
 
 def somebody(asked: argparse.Namespace) -> tuple[Acting, People]:

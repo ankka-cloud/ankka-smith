@@ -8,7 +8,7 @@ from fake_smith import KEY, FakeSmith, Running
 
 from smith_stage.play import play
 from smith_stage.scene import parse, parse_people
-from smith_stage.venue import Venue
+from smith_stage.venue import Seat, Venue
 
 RUNNING = ("to-the-meeting", "orders and stock are running.", ["GET /services/shop"], 0.1)
 LATE = ("to-the-meeting", "3 orders are late.", ["shop/orders GET /late"], 0.8)
@@ -288,3 +288,37 @@ def test_what_the_smith_says_is_reopened_from_where_it_ended(smith):
     with Running(smith) as address:
         assert asyncio.run(meeting(address)) == ["one", "two", "three"]
     assert smith.asked_after == [0, 2]
+
+
+def test_an_event_that_cannot_be_read_is_passed_over(monkeypatch):
+    """The one after it still arrives, on the same stream."""
+    from contextlib import asynccontextmanager
+
+    opened = []
+
+    class Stream:
+        def raise_for_status(self):
+            pass
+
+        async def aiter_lines(self):
+            yield "data: {not json"
+            yield 'data: {"number": 1}'
+            yield 'data: {"number": 2, "to": "meeting", "words": "Good."}'
+            await asyncio.sleep(60)
+
+    @asynccontextmanager
+    async def stream(*_, **__):
+        opened.append(1)
+        yield Stream()
+
+    async def played():
+        here = Venue("http://unused", "key", "m-1")
+        monkeypatch.setattr(here._http, "stream", stream)
+        seat = here.seats["s-1"] = Seat("s-1", "Carol")
+        following = asyncio.create_task(here._follow())
+        heard = await asyncio.wait_for(seat.inbox.get(), 5)
+        following.cancel()
+        return heard
+
+    heard = asyncio.run(played())
+    assert (heard.words, opened) == ("Good.", [1])
