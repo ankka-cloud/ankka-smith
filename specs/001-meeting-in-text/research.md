@@ -212,3 +212,7 @@ Nothing yet.
 ## Measurements
 
 None yet. SC-001 and SC-008 are measured in quickstart parts 2 and 3.
+
+## Design finished
+
+2026-12-25: analyze reported nothing above LOW.

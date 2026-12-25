@@ -26,7 +26,7 @@ there is no asker until a seat is claimed.
 - [ ] T003 [P] Create `stage/pyproject.toml` (`uv`, Python `3.13`, `httpx`, `starlette`, `uvicorn`, `pyyaml`; `ruff` and `pytest` for development; the script `smith-stage`) and an empty `stage/src/smith_stage/__init__.py`
 - [ ] T004 [P] Add the jobs `service` (`sbt -batch scalafmtCheckAll scalafmtSbtCheck test`, with `-Werror`, JDK 21, `uv` installed for the scene suite) and `stage` (`uv run ruff check`, `uv run pytest`) to `.github/workflows/ci.yml`, each filtered to its paths and `features/`
 - [ ] T005 [P] Add the recipes `service` and `stage` to `Justfile`, one command each, and make `check` stay the features alone
-- [ ] T006 [P] Add `service/local.json` naming the people "carol", "dev" and "eve" for `ankka local`, and `service/README.md` saying how to run it on one machine
+- [ ] T006 [P] Read ankka's `build/local-projects.md` at `0.23.0` and create the layout `ankka local up` asks for under `local/`: `local/context-map.json`, `local/services/smith/service.json` and `local/local.json` naming the people "carol", "dev" and "eve"; write `service/README.md` saying how to run it on one machine
 
 ---
 
@@ -206,7 +206,7 @@ from the record and the answer and its basis remain.
 
 - [ ] T073 [P] Write `…/test/RestartSuite.scala`: restart the service in the middle of a meeting and of a question; no seat, claim, utterance or answer is lost, the question ends as unanswered and its asker is told, and the next question is answered (FR-004, SC-009)
 - [ ] T074 [P] Write `…/test/CriteriaSuite.scala`: SC-005 (20 unclaimed seats with a person's name, nothing read), SC-006 (50 utterances that do not name the smith, no reply), SC-007 (taken-back words gone from the record within 5 seconds), SC-010 (10 later arrivals); and two edge cases: a person who arrives later while the convener is not present reads only what they are present for, and a yes said after the people present changed is answered with who may not read now and asked again
-- [ ] T075 [P] Write `docs/limitations.md`: what was sent to a model cannot be taken back; only services that serve an OpenAPI document have reading operations; an administrator who is not a member counts as unable to read; the scenarios run against a stand-in installation; a venue that stops without saying its seats left leaves them in the meeting, and their people's leaves standing until their bound
+- [ ] T075 [P] Write `docs/limitations.md`: what was sent to a model cannot be taken back; only services that serve an OpenAPI document have reading operations; after an answer given to a person alone, their next answers stay with them alone until it is 20 utterances back or they say yes; an administrator who is not a member counts as unable to read; the scenarios run against a stand-in installation; a venue that stops without saying its seats left leaves them in the meeting, and their people's leaves standing until their bound
 - [ ] T076 [P] Update `README.md` and `CLAUDE.md`: what is built, the commands `just service` and `just stage`, and any trap found, dated
 - [ ] T077 Play `stage/scenes/six-people.yaml` ten times against a scripted model and record the time and that the reports agree (SC-008) under "Measurements" in `specs/001-meeting-in-text/research.md`
 - [ ] T078 Run quickstart parts 1 and 2; write what part 3 needs of an installation, and that it was not run, in the pull request's "How it is tested"

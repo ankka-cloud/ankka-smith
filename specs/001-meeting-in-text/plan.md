@@ -147,6 +147,8 @@ stage/
 ├── scenes/                              # invented projects and people only
 └── tests/
 
+local/                                   # what `ankka local up` reads: the project on one machine
+
 features/                                # the living features, read by both
 ```
 

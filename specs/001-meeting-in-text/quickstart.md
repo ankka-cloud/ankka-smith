@@ -21,8 +21,8 @@ what the stand-in refuses.
 ## 2. On one machine, by hand
 
 ```bash
-cd service && sbt Docker/publishLocal
-ankka local up                                   # starts the service and a desk
+(cd service && sbt Docker/publishLocal)
+(cd local && ankka local up)                     # starts the service and a desk
 uv run --project stage smith-stage venue --smith http://localhost:9000 &
 uv run --project stage smith-stage sit --name Carol
 ```
