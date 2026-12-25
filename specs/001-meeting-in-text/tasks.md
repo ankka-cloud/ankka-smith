@@ -87,7 +87,7 @@ are late; the answers match and each basis lists exactly the readings made.
 
 ### Tests
 
-- [ ] T029 [US1] Write `…/test/features/AnsweringFeatures.scala`: `GherkinSuite("../features/answering/answering.feature")` and its steps, scripting the model's tool calls with `TestModelProvider`; watch all 12 fail
+- [X] T029 [US1] Write `…/test/features/AnsweringFeatures.scala`: `GherkinSuite("../features/answering/answering.feature")` and its steps, scripting the model's tool calls with `TestModelProvider`; watch all 12 fail
 
 ### Implementation
 
