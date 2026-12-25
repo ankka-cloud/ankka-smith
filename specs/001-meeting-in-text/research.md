@@ -1,119 +1,212 @@
 # Research: a meeting held in text
 
-Read on 2026-12-24, before the plan. The plan is not written: R-01 stops it. This file keeps what
-was found so that the plan starts from it when the design resumes
-(`/speckit-design --from plan`). Entries marked *proposed* are this file's leaning, not a decision;
-the plan confirms or replaces each.
-
-What was read: ankka's `docs/` at `v0.22.0-10-ge97e5c1` (10 commits past `v0.22.0`);
-ankka-surface's `specs/001-surface/contracts/surface-http.md` and `DECISIONS.md` at `v0.2.0`;
-ankka-brain's `conventions.md` and `voice.md` at `main`.
+What was read: ankka's `docs/` at `v0.23.0` (2026-12-25), and at `v0.22.0-10-ge97e5c1` the day
+before; ankka-surface's `specs/001-surface/contracts/surface-http.md`, `DECISIONS.md` and README
+at `v0.2.0`; ankka-brain's `conventions.md` and `voice.md` at `main`.
 
 ## Decided by the person
 
-### R-01 Reading as a person waits for ankka
+### R-01 A leave of the installation's, and nothing kept of a person's sign-in
 
-- **Decision**: nothing that reads as a person is built until ankka can give a service a token for
-  a person that names the service as the one acting. The request is
-  `notes/ankka-requests/acting-for-a-person.md`.
-- **Why**: at `0.22.0` the only ways are forwarding a 5-minute access token or keeping the
-  person's own refresh token, which is their whole sign-in and names no actor.
-- **Rejected**: the smith as a client of the installation's sign-in, keeping a refresh token per
-  person per meeting; the device grant to the same end.
+- **Decision**: the smith reads as a person only under a leave that person gave it
+  (`build/acting-for-a-person.md`). The design waited a day for ankka `0.23.0` to have one.
+- **Why**: a leave is read only, bounded, named for the meeting, ended by either side, and names
+  the smith beside the person in whatever answers it. Keeping a person's refresh token is their
+  whole sign-in and names no actor.
+- **Rejected**: the smith as a client of the installation's sign-in; the device grant.
 
-### R-02 "Since when" is the time of the last change
+### R-02 "Since when" is the platform's `since`
 
-- **Decision**: the smith reads `GET /services/{projectId}/{name}/history` and says when the
-  service was last changed. It never says "running since".
-- **Why**: status carries `lifecycle`, `generation`, `readyInstances`, `desiredInstances`,
-  `detail`, `confirmed`, `paused`, `suspended`, and no time.
+- **Decision**: the smith says `since` from `GET /services/{projectId}/{name}`. Where it is
+  absent, it says the platform reports no time.
+- **Rejected**: the time of the last change in the service's history, chosen while `0.22.0` had no
+  `since`.
 
-## Found, and what it means for the plan
+### R-03 Asking whether another person may read
 
-### R-03 Who may read a project
+- **Decision**: of the platform, `GET /projects/{projectId}/readers/{subject}` under the asker's
+  leave. Of a service's operation, `HEAD` on its route under that other person's own leave: the
+  platform runs the access rule and the handler and returns the status and no body.
+- **Why**: both return nothing the reading holds. The person called the `HEAD` an asking.
+- **Limits**: only a `GET` route answers `HEAD`. A reading operation of another method, and one
+  whose description says it answers for its caller, cannot be asked about, and its answer goes to
+  the asker alone. `readers` answers membership alone; a platform administrator who is not a
+  member reads `false`, which sends the answer to the asker alone.
 
-A person's role is per organization, `owner` or `member`; every member reads every project of the
-organization, its logs and history included. `platform-admin` reads everything. A non-member is
-answered `404`, and membership is checked on every request. "May read the project" in the features
-is membership of the project's organization. Two projects one person may read and another may not
-are in two organizations.
+### R-04 The other answers of clarify
 
-### R-04 What the platform reports
+Under `## Clarifications` in the spec: a later arrival reads what came before on the convener's
+yes; the asker's yes gives the meeting an answer; an asker who leaves stops the reading; the words
+of a yes can be taken back and the yes stays; questions are worked on together.
 
-`GET /organizations`, `GET /projects?organization=`, `GET /services/{projectId}`,
-`GET /services/{projectId}/{name}` and its `/history`, with a person's bearer token. History holds
-the last 50 changes and their actor. Descriptors are readable by members and hold literal variable
-values, so the smith does not read `/descriptor`. `GET /auth/whoami` claims pending invitations
-for the caller, so the smith never calls it. The documented address is `https://api.<base
-domain>`; whether a deployed service may use the in-cluster address is not documented.
+## Decided here
 
-### R-05 Reading operations (*proposed*)
+### R-05 A claim asks for the leave, and the claim code follows it
 
-No mark says a route only reads. A route's description carries a summary and tags, and the
-document is served at `GET /_ankka/openapi.json` when the service opts in with `withOpenApi(acl)`
-(Scala, Java and Kotlin only). Proposed: a reading operation is a `GET` route tagged `reading`; one
-tagged `reading-for-its-reader` answers for its caller. Anything else is not used. A service in
-another SDK cannot say either at `0.22.0`.
+- **Decision**: `POST /meetings/{id}/claims`, signed in, asks ankka for a leave with the meeting
+  as its reference and answers the leave's code and address. When the claim is read again and the
+  leave's outcome is `Given`, the smith compares `person.subject` with the claim's own subject, as
+  the documentation requires; only then does it give the claim code. Any other person's leave
+  under that code refuses the claim and is ended at once.
+- **Why**: anyone shown a leave's code may answer it. The claim code goes the other way: from the
+  smith to a signed-in person, and from that person's seat back to the smith. A seat that asked
+  the smith for a code to show someone could be used to make that someone give leave to a seat
+  that is not theirs.
+- **Rejected**: one code for both, shown to a seat. The person takes two steps, give the leave and
+  say the code, and the first is the installation's own page or `ankka leaves give`.
 
-### R-06 Whether another person may read (*proposed*)
+### R-06 The rules that start something are the entity's, not the model's
 
-No route answers it. Proposed: for what the platform reports, read
-`GET /organizations/{organizationId}/members` as the asker and look for each person present; for a
-reading operation, take the admission its description records: open, or a bearer token, means
-every signed-in person may; `x-ankka-admission: not-open` means the smith cannot tell. Where it
-cannot tell, the answer goes to the asker alone (FR-037). Whether a `member` may read the members
-list is to be verified.
+- **Decision**: a claim code is matched by its hash in `MeetingEntity`. A yes is an utterance from
+  the person asked, that names the smith and whose first other word is "yes" (or "no"), while a
+  question of the smith's to that person is open. The smith's question says exactly what to say.
+  A person has one open question at a time; a second waits. A question lapses after 5 minutes as
+  if answered no.
+- **Why**: "speech is content". A model that decided what counts as a yes could be talked into
+  one. The smith's name is a setting, `SMITH_NAME`, "smith" by default, matched as a whole word
+  without regard to case.
+- **Rejected**: the addressing judge deciding a yes.
 
-### R-07 Words that can be taken back (*proposed*)
+### R-07 Whether the smith is asked
 
-`Personal[A]` erases by data subject, destroys a key and removes no bytes, and refuses new
-personal writes for that subject afterwards: a person who took back their words could not speak
-again. A key value entity's `deleteEntity()` replaces the value with the empty state. Proposed: the
-meeting's events hold an utterance's seat, person and time; its words are in a key value entity of
-their own, emptied when taken back. An agent session keeps what it was sent, so the agent runs
-with `MemoryProvider.none` and is given the kept words each time. What was sent to a model
-provider is out of reach, and the limitations page says so.
+- **Decision**: "by name" is the same whole-word match. A follow-up is the next utterance of the
+  person the smith last replied to, within 60 seconds, that `AddressingJudge` says goes on from
+  that reply. "By judgement" asks `AddressingJudge` of every utterance from a present person.
+  An utterance from an unidentified seat that names the smith is replied to with how to claim a
+  seat, under every way of addressing, at most once a minute for a seat.
+- **Why**: the judge decides only whether to reply. It is given the utterance and the smith's last
+  reply, and no tool.
 
-### R-08 The surface (*proposed*)
+### R-08 A reading operation
 
-ankka-surface is a library: `cloud.ankka:ankka-surface_3`, mounted in the consumer's own service,
-with a `Vocabulary` the consumer declares. It was built against ankka `0.21.0`. `owner` is a
-string the library does not check, so a meeting can hold one. The mounted endpoint takes one ACL
-for every route. Proposed: mount it closed to everything but the service itself, so a person's
-move is refused, and serve a meeting's surface and a person's own through the smith's routes. An
-exposed service's response, a stream included, is ended by the gateway at 15 seconds; a renderer
-reconnects.
+- **Decision**: a reading operation is a route in the service's `GET /_ankka/openapi.json`,
+  read under the asker's leave, whose method is `GET` or that carries `x-ankka-reads: true`.
+  `x-ankka-answers-for-caller: true` sends its answer to the asker alone. A service with no
+  document, or one the asker may not read, has no reading operations. The tool that reads refuses
+  any other route before sending, and the platform refuses it again under a read-only leave.
+- **Why**: FR-012. The document is the description the platform derives; only Scala, Java and
+  Kotlin services serve one at `0.23.0`, and the limitations page says so.
 
-### R-09 The agent and its tests (*proposed*)
+### R-09 Words apart from events
 
-`Agent` with `FunctionTool`s, at most three parameters each; one request per session at a time, so
-each question has a session of its own (FR-039). `TestModelProvider` scripts a model's replies and
-tool calls and fails when the script runs out. `GherkinSuite("features")` runs the feature files as
-munit tests. `AnkkaTestKit` starts the whole service on Docker Postgres; `ScriptedService` stands
-in for another service. The test kit has no signed-in person (asked in R-01's request).
+- **Decision**: `MeetingEntity`'s events hold ids, seats, subjects, times, hashes and kinds.
+  An utterance's words are `UtteranceWords`, a key value entity keyed by meeting and utterance;
+  taking back updates it to a state with no words; removing the meeting deletes it. What the smith
+  said is `SaidWords`; an answer, its basis and its askings are `AnswerEntity`. Removing a meeting
+  deletes all three kinds and then the meeting entity.
+- **Why**: `Personal[A]` erases by data subject and then refuses that subject's new writes, so a
+  person who took back their words could not speak again in the meeting. A key value entity's
+  value is replaced.
+- **Left as it is**: what was sent to the model provider cannot be taken back. The agent runs with
+  `MemoryProvider.none`, so nothing is kept in a session, and the limitations say the rest.
 
-### R-10 The text venue (*proposed*)
+### R-10 One workflow and one agent session a question
 
-The spec has the stage supply it. Proposed: a small program in `stage/` that holds seats, relays
-what each says to the service over the contract a later edge will use, and delivers what the smith
-says to the meeting. An answer to the asker alone never passes through it.
+- **Decision**: `QuestionWorkflow`, with the question as its id and the limit of an answer as its
+  timeout (`SMITH_ANSWER_LIMIT`, 60 seconds). Its steps: gather what the asker may read of the
+  meeting; run `SmithAgent` with that as context; decide how the answer is given; give it. The
+  agent's session is the question's id.
+- **Why**: an agent takes one request a session at a time, and FR-039 has questions worked on
+  together. A restart leaves the workflow to its timeout, which ends the question as unanswered.
+- **The context** is what the asker may read: what was given to the meeting while they were
+  present, what the convener's yes opened to them, and their own answers given to them alone.
 
-### R-11 What counts as a yes (*proposed*)
+### R-11 The tools write the basis
 
-Deciding that an utterance is a yes is not given to the model. Proposed: a yes is an utterance
-from the person asked, that names the smith and whose first other word is "yes", while a question
-of the smith's to that person is open; the question says exactly what to say.
+- **Decision**: `SmithAgent`'s tools are `projects`, `services_of(project)`,
+  `service(project, name)`, `operations_of(project, service)` and
+  `read(project, service, operation, parameters)`. Each calls the `Readings` port with the
+  asker's leave, writes the reading to `AnswerEntity` with what was read, as whom, when and
+  whether it failed, and only then returns to the model. What a tool returns is marked as content
+  read from a system.
+- **Why**: FR-014 and FR-015. The model cannot add to the basis or leave a reading out of it.
+- **The model**: `AnthropicProvider.fromEnv()`, the model named by `SMITH_MODEL`,
+  `claude-sonnet-5-6` unless set, for the 10 seconds of SC-001. With `SMITH_MODEL=scripted`,
+  `Main` registers the scripted provider a test gives it, and refuses to start that way with a
+  model key present.
 
-### R-12 The build
+### R-12 The surface, mounted closed
 
-Scala `3.9.0`, JDK 21, sbt, munit, `"cloud.ankka" %% "ankka-sdk"`, `ankka-runtime`, `ankka-http`,
-`ankka-agent`, `ankka-auth-oidc`, `ankka-testkit`, from `https://maven.ankka.cloud`. Tests are
-serialised and need Docker. The conventions give no tooling for Python or TypeScript.
+- **Decision**: ankka-surface's components are registered, and `SurfaceEndpoint` is mounted with
+  an ACL that admits nobody. The smith steers through the component client. A meeting's surface
+  has the meeting's id and the meeting as its owner; a person's own has `person/<subject>`. The
+  vocabulary: shapes "presence", "estate", "service", "answer", home "presence"; anchors
+  "project", "service", "answer". People read a surface through `MeetingsEndpoint`, which checks
+  presence.
+- **Why**: the library's endpoint takes one ACL for every route, and a person's move must be
+  refused (FR-023). The library does not check that an owner is a person.
+- **Verify**: `0.2.0` was built against ankka `0.21.0`.
 
-## Verify when the design resumes
+### R-13 The text venue and the stage
 
-- The released shape of a leave and its token, against `notes/ankka-requests/acting-for-a-person.md`.
-- Whether ankka-surface has a release built against the ankka release the smith pins.
-- Whether a `member` reads `GET /organizations/{organizationId}/members`.
-- What a route under `Authenticate` answers to another project's service presenting a person's
-  token.
+- **Decision**: `stage/` is one Python program. `smith-stage venue` holds seats, sends what each
+  says to `VenueEndpoint`, and gives each seat what the smith says to the meeting or to that seat,
+  from the moment the seat joined and nothing before. `smith-stage play` plays a scene through a
+  venue it starts. `smith-stage sit` is a person's seat at a terminal. A venue is admitted by a
+  key, a project secret, `SMITH_VENUE_KEY`.
+- **Why**: the spec has the stage supply the venue, and the contract is the one a later edge
+  speaks. A venue is trusted to say which seat said what, as any venue is; it is trusted with
+  nothing else, and never carries an answer given to the asker alone.
+- **A staged person** has a token of that person's, from whoever runs the scene, and answers the
+  leave's code as that person: with the control plane's `POST /leaves/answer/{code}/give`, with
+  `ankka local leaves give`, or in a test with the kit's `leaves.give`, through an address the
+  suite gives the stage.
+
+### R-14 How the scenarios run, and what the kit cannot stand in for
+
+- **Decision**: each feature file has a `GherkinSuite` in `service/src/test`, driving the whole
+  service started by `AnkkaTestKit`: people by `testKit.asPerson`, leaves by `testKit.leaves`, the
+  model by `TestModelProvider`, the services "orders" and "stock" by `ScriptedService`.
+  `features/stage/scene.feature` is run by a suite that starts `smith-stage` as a process against
+  that service.
+- **The stand-in**: on one machine nothing answers a control plane read under a leave: the desk
+  refuses it. So `Readings` has two implementations. `LeaveReadings` is the only one `Main` wires.
+  The tests' `StandInInstallation` answers the same paths from what a scenario's Given says, keyed
+  by the leave's person, and refuses as the control plane does. The scenarios therefore prove the
+  smith's rules, and not that the platform holds them.
+- **What covers the rest**: the scene `stage/scenes/installation.yaml`, played on an installation
+  (quickstart, part 3), which checks SC-002 and SC-004 against `GET /leaves/{leaveId}/reads`.
+- **Asked of ankka**: a control plane the test kit can script, added to `notes/ankka-requests.md`.
+
+### R-15 Reading the meeting
+
+- **Decision**: views over the key value entities, by meeting: utterances, answers and what the
+  smith said. `GET /meetings/{id}/record` filters them by when the caller was present, and by the
+  convener's yes. A taken-back utterance is a row with no words.
+- **Verify**: that a view row follows an update of a key value entity to a wordless state within
+  the 5 seconds of SC-007.
+
+### R-16 Streams reconnect
+
+The gateway ends a response at 15 seconds for an exposed service. Every stream the service serves
+takes `after`, the number of the last thing received, and a client reopens it. A stream opened
+under a leave ends with its token; the smith opens none.
+
+### R-17 The build
+
+`service/` follows ankka's template: sbt, `Test / fork := true`, tests one at a time, compile
+free of warnings and `-Werror` in CI. `stage/` uses `uv`, `ruff` and `pytest`; the family's
+conventions give no rule for Python. CI gains two jobs, each on its own paths.
+
+## Verify at implementation
+
+1. A `GET` to the control plane through `leaves.acting(leave).controlPlane` returns `since`, and
+   `readers` answers a member of named projects as the documentation says.
+2. `HEAD` under a leave on a `ScriptedService` and on a real route: `2xx` when admitted, `403`
+   when not, no body.
+3. ankka-surface `0.2.0` resolves and runs against ankka `0.23.0`; if not, build it with
+   `-Dankka.version=0.23.0` and ask its repository for a release.
+4. A view row follows a key value entity's update within 5 seconds, and its deletion.
+5. `testKit.leaves.give(code, person)` produces `LeaveOutcome.Given` with that person's subject,
+   and `asPerson` and a leave's person use the same subject.
+6. `refusesActing` on `MeetingsEndpoint` refuses a service acting for a person with `403`.
+7. `Oidc.authenticate()` admits the installation's issuer with the audience the console's tokens
+   carry, so a person's own token from `ankka` is admitted by the smith.
+
+## Found during implementation
+
+Nothing yet.
+
+## Measurements
+
+None yet. SC-001 and SC-008 are measured in quickstart parts 2 and 3.

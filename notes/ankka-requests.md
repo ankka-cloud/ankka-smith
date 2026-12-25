@@ -47,3 +47,11 @@ to the smith. **Needed by**: spec 001, for a service in another project than the
 Starting an ankka-forge instance needs an organization, a project, a deploy token and project
 secrets, made as a person present who may make them. **Needed by**: the feature that drives
 ankka-forge, not spec 001. **Meanwhile**: not designed.
+
+### A control plane a test can script
+On one machine nothing answers a control plane read under a leave: the desk refuses it, and the
+test kit answers for a person's leave and not for the control plane. The smith's scenarios
+therefore run against a stand-in of its own (spec 001, research R-14). **Asked**: a test kit, and
+a desk, that answer the control plane's read routes from what a test or `local.json` says: its
+organizations, projects, members and services. **Meanwhile**: the stand-in, and a scene played on
+an installation.
