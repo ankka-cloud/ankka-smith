@@ -66,7 +66,7 @@ no claim is told how to claim, and nothing is read.
 
 ### Implementation
 
-- [ ] T022 [P] [US2] Write `…/main/domain/ClaimCode.scala`: 3 words of a 2,048-word list from a secure random source, its hash, its 5 minutes, with `…/test/domain/ClaimCodeSuite.scala`
+- [X] T022 [P] [US2] Write `…/main/domain/ClaimCode.scala`: 3 words of a 2,048-word list from a secure random source, its hash, its 5 minutes, with `…/test/domain/ClaimCodeSuite.scala`
 - [ ] T023 [US2] Add the claim rules to `…/main/domain/Meeting.scala`: `ClaimStarted`, `LeaveGiven`, `ClaimCodeGiven`, `ClaimProved`, `ClaimRefused`, `ClaimRanOut`; a code said from a seat is matched by hash before anything else and its words are never kept; earlier utterances of the seat take the subject; a returning seat is new
 - [ ] T024 [US2] Add `POST /meetings/{id}/claims` and `GET /meetings/{id}/claims/{claim}` to `…/main/api/MeetingsEndpoint.scala`: ask for the leave, compare the outcome's subject with the claim's, end a leave given by anyone else, give the claim code once
 - [ ] T025 [US2] Write `…/main/application/LeaveEnder.scala`: a consumer of the meeting's events that ends a person's leave when they are no longer present and every leave when the meeting ends, until it succeeds
@@ -91,7 +91,7 @@ are late; the answers match and each basis lists exactly the readings made.
 
 ### Implementation
 
-- [ ] T030 [P] [US1] Write `…/main/domain/Addressing.scala` with the whole-word match of `SMITH_NAME` only (the other ways come in story 4), with `…/test/domain/AddressingSuite.scala`
+- [X] T030 [P] [US1] Write `…/main/domain/Addressing.scala` with the whole-word match of `SMITH_NAME` only (the other ways come in story 4), with `…/test/domain/AddressingSuite.scala`
 - [ ] T031 [P] [US1] Write `…/main/application/AnswerEntity.scala` and the view `AnswerRows` in `…/main/application/MeetingRows.scala`
 - [ ] T032 [US1] Write `…/main/application/LeaveReadings.scala`: the port over `leaves.acting(leave)`, reading only the paths contracts/readings.md lists, taking a reading operation only from the service's document (`GET`, or `x-ankka-reads: true`), and turning `LeaveRefused` into "nothing can be read as this person"
 - [ ] T033 [US1] Write `…/main/application/SmithAgent.scala`: the five tools; each calls `Readings` with the asker's leave, writes the reading to `AnswerEntity`, then returns its result marked as content read from a system and cut at 16 KiB; `MemoryProvider.none`; a prompt that says the smith changes nothing and answers in a sentence or two
