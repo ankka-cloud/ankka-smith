@@ -202,3 +202,136 @@ answering; disclosure and earlier answers; the stage; the surface; taking words 
   scenarios. Findings marked "Run" or "Confirmed", and the context probe, come from temporary tests
   in that copy, since removed or left out of the worktree. The other findings are from reading.
 - **Not run:** anything against a real model, a real installation or a deployed service.
+
+## Second round
+
+Review of the fixes, `6b5bbc5...HEAD` (3994d84 to 4086ce3), with a fresh context.
+
+**Verdict:** Request changes
+
+**What it does:** Answers the first report. A seat is spoken from with a key, every reading is held
+against the people present, a later arrival is shown a surface at rest, one limit runs from the
+utterance, askings run side by side, and an utterance and a claim code's sentence have a limit.
+
+**Should it exist:** yes. The fixes are small, and sit where the rule they repair already was. The
+three decisions in `research.md` are built as they are written. One has a consequence that breaks a
+requirement, which is the blocking finding.
+
+**Read:** The whole diff. In full around it: `Meeting.scala` from its events on, `Record`,
+`Disclosure`, `Reading`, `Presence`, `Disclosing`, both workflows, `MeetingFollower`,
+`MeetingSurface`, `Library`, `Sayings`, `AnswerEntity`, `Words`, `Waker`, both endpoints, the stage's
+venue and server, the test fixture. In part: `Readings.scala`, `Wiring.scala`, `cli.py`, `spec.md`
+(FR-005 to FR-039 and the edge cases). Outside the repository: ankka-surface's `Surface.scala` and
+its stream contract. Not read again: the rest of the first round's change.
+
+**Size:** 35 files, +701 -94, of which 204 lines are the first report. It can be reviewed whole.
+
+### Blocking
+
+- `service/src/main/scala/smith/domain/Meeting.scala:376` — issue (blocking): a claim code said in
+  more than 12 words is kept, shown to everybody and still good, so somebody else can claim a seat as
+  that person. Run: Eve said "Hi everyone, this is Eve here, and my claim code is …" with her code.
+  The utterance was kept as an ordinary one and her seat stayed unclaimed. Mallory then said the three
+  words from another seat, and that seat became Eve's. Mallory can now ask with Eve's permissions,
+  for as long as the seat is there. FR-006 says a code must not be kept as an utterance's words, and
+  the spec's edge case says a code everybody sees "has already been used by then"; both were true
+  before this change. `docs/limitations.md:42` says the code is not found, and not that it stays
+  good. This does not question the limit of 12 words, which was decided: a long sentence can go on
+  claiming nothing.
+  Suggestion: look for the code in a longer utterance too, and where one is there refuse the claim
+  and keep none of the words, so the person starts another. A guess in a long utterance then wins
+  nothing. Test it with the sentence above.
+  Resolved: the code is found in an utterance of any length; in one over 12 words its claim is refused, its leave ended and its words not kept, as the person decided, ca4c298
+
+### Should fix
+
+- `service/src/main/scala/smith/domain/Meeting.scala:588` with
+  `service/src/main/scala/smith/application/Sayings.scala:71` — issue (non-blocking): "I could not
+  give the meeting your answer. Should I try again?" can take a yes that gives another answer. Run:
+  Carol had private answers q-3 and q-4 waiting and said yes to q-3, which opened q-4. q-3 could not
+  be given, and she was told to say "Smith, yes" to try again. Her yes went to q-4, a private answer
+  she was not asked about in that sentence. It needs a failed release and a second answer waiting, so
+  it is rare, but what it gives away cannot be taken back. It is the defect the first round found in
+  `MeetingsEndpoint.scala:268`, in a new sentence. Suggestion: ask for the yes only where the new ask
+  is the open one, name the question it is about, and otherwise say that it will be asked again.
+  Resolved: it asks for the yes only where that answer is the open one. It does not name the question, because the venue carries the sentence and is not told what was asked, ca4c298
+- `service/src/main/scala/smith/application/QuestionWorkflow.scala:174` — issue (non-blocking,
+  if-minor): giving can still pass the limit of FR-016. From reading, not run: at the default limit
+  the askings may take 10 seconds, and `settle` makes them again when somebody comes or goes. Two slow
+  rounds use up the step's 20 seconds. The step is then tried twice more, so a question can end about
+  a minute late, and a finished answer be lost as "There was no answer in time." Suggestion: give all
+  rounds of `settle` one deadline, and give to the asker alone when it passes.
+  Resolved: every round of askings shares one deadline, after which the answer goes to its asker alone. No test makes two slow rounds, ca4c298
+- `service/src/main/scala/smith/application/Readings.scala:243` — issue (non-blocking, if-minor): an
+  empty parameter still makes the path another one. Run: `get_order` with an empty `id` sent
+  `/orders/` and was recorded as an answered `GET /orders/{id}`. Many services answer that path with
+  the whole list, so the basis would name a reading that was not made. The test above it is called "a
+  parameter cannot make the path another one". Suggestion: refuse an empty value as `.` and `..` are.
+  Resolved: an empty value is refused as `.` and `..` are, ca4c298
+
+### Nits
+
+- `stage/src/smith_stage/venue.py:120` — nitpick (non-blocking): an event that is not JSON is read
+  again for ever. `last` does not move past it, so the stream is reopened at the same place. Run: with
+  one bad event before a good one, the same line was printed every half second and the good event never
+  arrived. Suggestion: skip the one bad event inside `_said` and go on reading the same stream.
+  Resolved: the one event is passed over on the same stream, 9f27f8d
+- `stage/src/smith_stage/cli.py:139` — nitpick (non-blocking): a refusal ends `smith-stage sit`, and
+  the seat with it. The new `400` for a long utterance makes that easier to reach: one pasted text
+  costs the person their claimed seat. Printing the refusal and reading on would do.
+  Resolved: a `400` is printed and the seat goes on, 9f27f8d
+
+### Praise
+
+- `service/src/main/scala/smith/application/MeetingSurface.scala:133` — praise: what a person may see
+  is worked out when they look, from the same rule as the record, so there is no gap between an
+  arrival and an event being handled. Reading the meeting after the surface closes the other race.
+- `service/src/test/scala/smith/CriteriaSuite.scala:75` — praise: one test takes the late arrival
+  through the read, the stream, the convener's yes and leaving. It went red when I took the rule out.
+
+### Out of scope
+
+- note: the two nits left in the first round are still there, as it says.
+
+### Whether each resolution holds
+
+| First round | Holds |
+|---|---|
+| Blocking 1, failed readings (`Disclosure.scala`) | Yes. `CriteriaSuite` covers it over HTTP |
+| Blocking 2, the surface for a late arrival | Yes, the read and the stream |
+| Blocking 3, speaking from another's seat | Yes. The id alone, or a wrong key, is a `403` |
+| Blocking 4, words that were never kept | Yes. The follower waits for nothing |
+| The default way of addressing | Yes. Its scenario went red with the default changed |
+| Every reading failed | Yes |
+| One limit from the utterance | In part: working an answer out, yes; giving it, no (above) |
+| Askings side by side | Yes for one round; see giving, above |
+| The context of a question | Yes |
+| Two private answers, one yes | In part: `giveToMeeting` is right; the new `NotReleased` sentence has the same defect (above) |
+| A release that fails | In part: the asker is told, with the sentence above. No test makes the step fail over, as its resolution says |
+| The surface's stream after leaving | Yes |
+| The `said` stream's query | Yes |
+| The length of an utterance | Both limits are there as decided; the second leaves a code good (blocking) |
+| `docs/limitations.md`, what can be read | Yes |
+| Nit: a refusal out of `say` | Yes |
+| Nit: a malformed event | No: it is said, but following does not go on (above) |
+| Nit: names in the plan and data model | Yes |
+| Question: `..` in a path | Yes for `.` and `..`; an empty value is left (above) |
+| Question: earlier utterances | Yes. The limitations page says it |
+
+The three decisions: every reading is asked about, as written. A later arrival sees the surface at
+rest, as written, with the exception the contract gives for an answer about the same thing. The two
+limits are as written.
+
+### Checks applied
+
+- **General checklist:** correctness, design, errors, concurrency, security, performance, tests, API,
+  documentation, commits. Skipped: data and migrations, dependencies (neither is touched). The
+  skill's reference files were not opened.
+- **Language skills:** `pr-review-scala`, `pr-review-python`, all groups that the diff touches.
+- **Project rules:** `CLAUDE.md`. There is no `REVIEW.md`.
+- **Left to tooling:** scalafmt, `-Wunused:all`, ruff.
+- **Run, in copies of `HEAD` outside the worktree:** the service suite with the format checks, 195
+  passed; the stage, 68 passed, `ruff check` clean; the feature checker, 0 findings in 90 scenarios.
+  Findings marked "Run" come from temporary tests there. Two behaviours were broken on purpose, the
+  surface's rule and the default way of addressing, and their tests went red.
+- **Not run:** a real model, a real installation, a deployed service.
