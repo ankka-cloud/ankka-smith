@@ -37,7 +37,7 @@ there is no asker until a seat is claimed.
 - [X] T007 Verify the seven items of research.md "Verify at implementation" in `…/test/VerifyFirstSuite.scala` against the test kit, and write what each found under "Found during implementation" in `specs/001-meeting-in-text/research.md`; stop and report if item 3 or 5 fails
 - [X] T008 [P] Write `…/main/domain/Reading.scala`: `Reading`, `Asking`, `Basis`, their outcomes, as in data-model.md, with their codecs
 - [X] T009 [P] Write `…/main/domain/Presence.scala`: intervals by subject, who is present at a moment, whether a seat is unidentified, with `…/test/domain/PresenceSuite.scala`
-- [ ] T010 Write `…/main/domain/Meeting.scala`: the state and events of data-model.md and the rules for `Invited`, `SeatJoined`, `SeatLeft`, `Ended`; no words in any event; with `…/test/domain/MeetingSuite.scala`
+- [X] T010 Write `…/main/domain/Meeting.scala`: the state and events of data-model.md and the rules for `Invited`, `SeatJoined`, `SeatLeft`, `Ended`; no words in any event; with `…/test/domain/MeetingSuite.scala`
 - [ ] T011 Write `…/main/application/MeetingEntity.scala` over `Meeting.scala`, with serializers and manifests for every event and command
 - [ ] T012 [P] Write `…/main/application/UtteranceWords.scala` and `…/main/application/SaidWords.scala`, key value entities as in data-model.md
 - [ ] T013 [P] Write `…/main/application/MeetingRows.scala`: the views `UtteranceRows` and `SaidRows`
