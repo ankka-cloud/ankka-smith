@@ -5,7 +5,7 @@ import smith.application.Calls.*
 import smith.domain.*
 
 import java.util.concurrent.{Executors, Semaphore}
-import scala.concurrent.duration.{DurationInt, FiniteDuration}
+import scala.concurrent.duration.{Deadline, DurationInt, FiniteDuration}
 import scala.concurrent.{Await, ExecutionContext, Future}
 import scala.util.Try
 
@@ -16,7 +16,7 @@ final class Disclosing(client: ComponentClient, reader: Reader, within: FiniteDu
    * Everybody else present, about every reading that was made. They are made side by side, and one
    * that has not come back in time says nothing, which keeps the answer with its asker.
    */
-  def askings(meeting: Meeting, answer: Answer): Vector[Asking] =
+  def askings(meeting: Meeting, answer: Answer, until: Deadline): Vector[Asking] =
     val readings = answer.basis.readings.distinctBy(r => (r.what, r.path))
     val few      = Semaphore(Disclosing.AtOnce)
     val made     =
@@ -31,24 +31,24 @@ final class Disclosing(client: ComponentClient, reader: Reader, within: FiniteDu
           finally few.release()
         }(using Disclosing.threads)
         (asked, reader.unasked(reading, person))
-    val until = within.fromNow
     made.map { (asked, unasked) =>
       Try(Await.result(asked, until.timeLeft.max(0.seconds))).getOrElse(unasked)
     }
 
   /**
    * Decides with who is in the meeting now. Where somebody comes or goes before it is given, the
-   * askings are made again of who is there then.
+   * askings are made again of who is there then, in the time that is left for all of them.
    */
   def settle(
       meetingId: String,
       question: String
   )(give: (Meeting, Audience, Disclosure) => Act): Unit =
+    val until = within.fromNow
     val again = Iterator.continually {
       val meeting  = client.meeting(meetingId)
       val answer   = client.answer(meetingId, question)
       val audience = meeting.audience(answer.asker)
-      val asked    = askings(meeting, answer)
+      val asked    = askings(meeting, answer, until)
       client
         .forKeyValueEntity(AnswerEntity.id(meetingId, question))
         .call(AnswerEntity.asked)

@@ -127,6 +127,26 @@ class CriteriaSuite extends SmithFixture:
     assert(!asked.last.contains("Smith, yes"), asked)
   }
 
+  test("an answer that could not be given takes no yes while another is asked about") {
+    val meeting = begun()
+    val first   = asks(meeting, "carol", running("payroll"))
+    val second  = asks(meeting, "carol", running("payroll"))
+    // Her yes to the first, and then a release that came to nothing, as its workflow ends one.
+    val ask = client.meeting(meeting).openAsk("carol").get
+    installation.before("/projects/payroll/readers/dev")(
+      client.act(meeting, Act.NotReleased(ask.id, clock.instant())): Unit
+    )
+    says(meeting, "carol", "Smith, yes")._2.ok
+    val told = soon("she is told")(said(meeting).find(_.words.startsWith("I could not give")))
+    assertEquals(told.seat, Some("carol"))
+    assert(!told.words.contains("yes"), told.words)
+    assertEquals(
+      client.meeting(meeting).openAsk("carol").map(_.kind),
+      Some(AskKind.GiveToMeeting(second))
+    )
+    assertEquals(howGiven(meeting, first), Some(How.ToAskerAlone))
+  }
+
   test("askings that do not come back in time keep the answer with its asker, and lose nothing") {
     val meeting = begun()
     val hold    = java.util.concurrent.CountDownLatch(1)

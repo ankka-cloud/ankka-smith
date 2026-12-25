@@ -68,14 +68,16 @@ object Sayings:
           case _                    => "There was no answer in time."
 
       case SayingKind.NotReleased =>
-        s"I could not give the meeting your answer. Should I try again? ${sayYes(name)}"
+        // Whether it is asked now or waits: a yes said now is to the question that is open.
+        val next  = meeting.asks.findLast(_.kind == AskKind.GiveToMeeting(about))
+        val then_ = next.flatMap(mayGive(meeting, _, name))
+        ("I could not give the meeting your answer." +: then_.toVector).mkString(" ")
 
   private def sayYes(name: String): String =
     s"Say \"${name.capitalize}, yes\" or \"${name.capitalize}, no\"."
 
   /** The smith's question to an asker, which only they read. */
   def giveToMeeting(meeting: Meeting, ask: Ask, name: String): String =
-    val open   = meeting.openAsk(ask.of).exists(_.id == ask.id)
     val people = ask.couldNotRead.toVector.sorted.map(meeting.nameOf)
     val seats  = unidentified(meeting, ask.unidentified)
     val who    =
@@ -87,10 +89,12 @@ object Sayings:
     val followed = Option.when(people.isEmpty && seats.isEmpty)(
       "This answer follows one that not everyone present may read."
     )
-    // A yes is to the open question alone, so no other says how to say one.
-    val next = ask.state match
-      case _ if open     => Some(s"Should I give it to the meeting? ${sayYes(name)}")
-      case AskState.Open =>
-        Some("I ask whether to give it to the meeting once my question before it is answered.")
-      case _ => None
-    Vector(who, unknown, followed, next).flatten.mkString(" ")
+    Vector(who, unknown, followed, mayGive(meeting, ask, name)).flatten.mkString(" ")
+
+  /** A yes is to the open question alone, so no other says how to say one. */
+  private def mayGive(meeting: Meeting, ask: Ask, name: String): Option[String] = ask.state match
+    case AskState.Open if meeting.openAsk(ask.of).exists(_.id == ask.id) =>
+      Some(s"Should I give it to the meeting? ${sayYes(name)}")
+    case AskState.Open =>
+      Some("I ask whether to give it to the meeting once my question before it is answered.")
+    case _ => None

@@ -340,14 +340,21 @@ class MeetingSuite extends munit.FunSuite:
     assertEquals(play.does(_.unanswered(question, Why.NoTime, play.now)), Vector.empty)
   }
 
-  test("a claim code is looked for only in an utterance as short as one that says it") {
+  test("a claim code said in a long utterance claims nothing, and is good for nobody after it") {
     val play = held()
-    play.join("Dev")
-    val (_, code) = play.codeFor("dev")
-    play.says("Dev", ("word " * 10) + code)
-    assertEquals(play.meeting.seat("Dev").flatMap(_.subject), None)
-    play.says("Dev", s"my code is $code")
-    assertEquals(play.meeting.seat("Dev").flatMap(_.subject), Some("dev"))
+    play.join("Eve")
+    play.join("Mallory")
+    val (claim, code) = play.codeFor("eve")
+    play.says("Eve", s"Hi everyone, this is Eve here, and my claim code is $code")
+    assertEquals(play.lastUtterance.kind, UtteranceKind.ClaimCode, "its words are not kept")
+    assertEquals(play.meeting.claim(claim).map(_.state), Some(ClaimState.Refused))
+    assert(play.meeting.toEnd.contains(s"leave-$claim"), "its leave is ended")
+    play.says("Mallory", code)
+    play.says("Eve", code)
+    assertEquals(play.meeting.seats.flatMap(_.subject), Vector.empty)
+    // The next claim is said as a claim is.
+    play.says("Eve", s"my code is ${play.codeFor("eve")._2}")
+    assertEquals(play.meeting.seat("Eve").flatMap(_.subject), Some("eve"))
   }
 
   test("an asker whose yes came to nothing is told, and can say yes again") {

@@ -239,8 +239,8 @@ object Reader:
     if content.length <= Most then content
     else content.take(Most) + "\n[cut: the rest was not given]"
 
-  /** Whether a value in a path would name another path: encoding leaves dots as they are. */
-  private def climbs(value: String): Boolean = value == "." || value == ".."
+  /** Whether a value in a path would name another path: one of dots, which stay, or of nothing. */
+  private def climbs(value: String): Boolean = Set("", ".", "..").contains(value)
 
   private def part(text: String): String = URLEncoder.encode(text, UTF_8).replace("+", "%20")
 

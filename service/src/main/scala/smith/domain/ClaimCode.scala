@@ -34,7 +34,7 @@ object ClaimCode:
     HexFormat.of.formatHex(digest.digest(Spoken.words(code).mkString(" ").getBytes(UTF_8)))
 
   /**
-   * The most words an utterance that says a code has: "my claim code is" and the code, and more.
+   * The most words of an utterance that claims a seat: "my claim code is" and the code, and more.
    */
   val SaidWithin = 12
 

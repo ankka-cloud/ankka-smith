@@ -372,16 +372,24 @@ final case class Meeting(
     claim.state == ClaimState.CodeGiven &&
       claim.codeGiven.exists(given_ => !at.isBefore(given_.plus(ClaimCode.Lives)))
 
-  /** In a short utterance only: a long one is many guesses at a code. */
   private def claimSaid(words: String): Option[Claim] =
-    val said =
-      if Spoken.words(words).sizeIs > ClaimCode.SaidWithin then Vector.empty
-      else ClaimCode.candidates(words)
+    val said = ClaimCode.candidates(words)
     claims.find(c => c.codeHash.exists(hash => said.exists(ClaimCode.hash(c.id, _) == hash)))
 
-  private def proveClaim(claim: Claim, seat: Seat, at: Instant): Vector[MeetingEvent] =
-    if claim.state != ClaimState.CodeGiven then
-      if seat.subject.isEmpty then tellHow(seat, None, at) else Vector.empty
+  /**
+   * A long utterance is many guesses at a code, so a code in one claims nothing. Everybody has
+   * heard it by then: its claim is refused, so that nobody else can say it.
+   */
+  private def proveClaim(
+      claim: Claim,
+      seat: Seat,
+      words: String,
+      at: Instant
+  ): Vector[MeetingEvent] =
+    def told = if seat.subject.isEmpty then tellHow(seat, None, at) else Vector.empty
+    if claim.state != ClaimState.CodeGiven then told
+    else if Spoken.words(words).sizeIs > ClaimCode.SaidWithin then
+      ClaimRefused(claim.id, None, at) +: told
     else if seat.subject.isDefined then Vector(ClaimRefused(claim.id, None, at))
     else
       val proved = Vector(ClaimProved(claim.id, seat.id, at))
@@ -424,7 +432,7 @@ final case class Meeting(
     val answer = Addressing.answer(said.words, manner.name)
     claimSaid(said.words) match
       case Some(claim) =>
-        then_(Vector(heard(UtteranceKind.ClaimCode)))(_.proveClaim(claim, from, at))
+        then_(Vector(heard(UtteranceKind.ClaimCode)))(_.proveClaim(claim, from, said.words, at))
       case None =>
         (open, answer) match
           case (Some(ask), Some(yes)) =>

@@ -63,7 +63,7 @@ class ReaderSuite extends munit.FunSuite:
   }
 
   test("a parameter cannot make the path another one") {
-    for value <- Vector(".", "..") do
+    for value <- Vector(".", "..", "") do
       val (sent, reading) = read("get_order", "id" -> value)
       assertEquals(sent, Vector.empty, value)
       assertEquals(reading.outcome, ReadingOutcome.Refused)

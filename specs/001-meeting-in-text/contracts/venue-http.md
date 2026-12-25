@@ -30,7 +30,8 @@ is the utterance it replies to, where there is one. `kind` is one of `arrival`, 
 A venue gives a seat what was said from the moment it joined and nothing before. It ends a seat
 whose connection is gone.
 
-A claim code is looked for only in an utterance of at most 12 words.
+A claim code claims its seat only when it is said in an utterance of at most 12 words. Said in a longer
+one it claims nothing, its claim is refused, and the person starts another.
 
 A seat's id is not a secret: a person present reads the ids of all. A venue lets nobody speak from a
 seat by its id alone.
