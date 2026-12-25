@@ -140,7 +140,7 @@ answer goes to the meeting, the second's to its asker, and to the meeting on the
 **Independent Test**: a follow-up without the smith's name gets no reply under "by name" and a
 reply after the convener sets "by name and follow-ups"; another person is refused.
 
-- [ ] T049 [US4] Write `…/test/features/AddressingFeatures.scala`: `GherkinSuite("../features/meeting/addressing.feature")`, scripting the judge; watch all 6 fail
+- [X] T049 [US4] Write `…/test/features/AddressingFeatures.scala`: `GherkinSuite("../features/meeting/addressing.feature")`, scripting the judge; watch all 6 fail
 - [X] T050 [P] [US4] Finish `…/main/domain/Addressing.scala`: the three ways, a candidate follow-up (the next utterance of the person last replied to, within 60 seconds), and `lastReply` in `…/main/domain/Meeting.scala`
 - [X] T051 [P] [US4] Write `…/main/application/AddressingJudge.scala`: an agent with no tool, given one utterance and the smith's last reply, that answers whether the smith is asked
 - [X] T052 [US4] Add `PUT /meetings/{id}/addressing` and the `addressing` of an invitation to `…/main/api/MeetingsEndpoint.scala`, convener only; use the way of addressing in `…/main/api/VenueEndpoint.scala` before a question starts
