@@ -1,0 +1,47 @@
+# Two people, one of whom may read payroll as well as shop, and six lines.
+scene: two people
+limit: 60s
+participants:
+  carol: {plays: carol, convenes: true}
+  dev:   {plays: dev}
+lines:
+  - id: l1
+    from: carol
+    cue: start
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      basis: ["GET /services/shop"]
+      surface: {shape: estate, about: {project: shop}}
+  - id: l2
+    from: dev
+    cue: reply
+    says: "thank you, that is what I hoped"
+    expect:
+      replies: false
+  - id: l3
+    from: dev
+    cue: {after: 0.2}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      says: "I can read nothing as dev"
+      names-none-of: [running]
+  - id: l4
+    from: carol
+    cue: {reply-to: l3}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      given: to-the-asker-alone
+      basis: ["GET /services/payroll"]
+      meeting-names-none-of: [payroll]
+      surface: {shape: estate, about: {project: shop}}
+  - id: l5
+    from: carol
+    cue: {reply-to: l4}
+    says: "yes, that is good to know"
+    expect:
+      replies: false
+  - id: l6
+    from: carol
+    cue: {after: 0.2}
+    says: "Smith, yes"

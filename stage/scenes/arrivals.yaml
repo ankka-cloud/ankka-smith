@@ -1,0 +1,110 @@
+# Ten people who arrive after the meeting was given an answer. The convener lets every second one
+# read what came before, so what the convener asks next, which could repeat it, stays with them.
+# It needs eleven people of the installation, all members of shop.
+scene: ten later arrivals
+limit: 300s
+participants:
+  carol: {plays: carol, convenes: true}
+  guest-1: {plays: guest-1}
+  guest-2: {plays: guest-2}
+  guest-3: {plays: guest-3}
+  guest-4: {plays: guest-4}
+  guest-5: {plays: guest-5}
+  guest-6: {plays: guest-6}
+  guest-7: {plays: guest-7}
+  guest-8: {plays: guest-8}
+  guest-9: {plays: guest-9}
+  guest-10: {plays: guest-10}
+lines:
+  - id: l1
+    from: carol
+    cue: start
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+  - id: l2
+    from: guest-1
+    cue: reply
+    says: "{claim-code}"
+  - id: l3
+    from: carol
+    cue: {after: 0.3}
+    says: "Smith, no"
+  - id: l4
+    from: guest-2
+    cue: {after: 0.3}
+    says: "{claim-code}"
+  - id: l5
+    from: carol
+    cue: {after: 0.3}
+    says: "Smith, yes"
+  - id: l6
+    from: guest-3
+    cue: {after: 0.3}
+    says: "{claim-code}"
+  - id: l7
+    from: carol
+    cue: {after: 0.3}
+    says: "Smith, no"
+  - id: l8
+    from: guest-4
+    cue: {after: 0.3}
+    says: "{claim-code}"
+  - id: l9
+    from: carol
+    cue: {after: 0.3}
+    says: "Smith, yes"
+  - id: l10
+    from: guest-5
+    cue: {after: 0.3}
+    says: "{claim-code}"
+  - id: l11
+    from: carol
+    cue: {after: 0.3}
+    says: "Smith, no"
+  - id: l12
+    from: guest-6
+    cue: {after: 0.3}
+    says: "{claim-code}"
+  - id: l13
+    from: carol
+    cue: {after: 0.3}
+    says: "Smith, yes"
+  - id: l14
+    from: guest-7
+    cue: {after: 0.3}
+    says: "{claim-code}"
+  - id: l15
+    from: carol
+    cue: {after: 0.3}
+    says: "Smith, no"
+  - id: l16
+    from: guest-8
+    cue: {after: 0.3}
+    says: "{claim-code}"
+  - id: l17
+    from: carol
+    cue: {after: 0.3}
+    says: "Smith, yes"
+  - id: l18
+    from: guest-9
+    cue: {after: 0.3}
+    says: "{claim-code}"
+  - id: l19
+    from: carol
+    cue: {after: 0.3}
+    says: "Smith, no"
+  - id: l20
+    from: guest-10
+    cue: {after: 0.3}
+    says: "{claim-code}"
+  - id: l21
+    from: carol
+    cue: {after: 0.3}
+    says: "Smith, yes"
+  - id: l22
+    from: carol
+    cue: {after: 0.3}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-asker-alone

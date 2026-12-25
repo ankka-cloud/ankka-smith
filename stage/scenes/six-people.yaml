@@ -1,0 +1,389 @@
+# Six people and sixty lines: talk, questions, somebody who arrives late and is let read what
+# came before, and answers that stay with the convener.
+scene: six people
+limit: 170s
+participants:
+  carol: {plays: carol, convenes: true}
+  dev: {plays: dev}
+  eve: {plays: eve}
+  fay: {plays: fay}
+  gil: {plays: gil}
+  hana: {plays: hana}
+lines:
+  - id: l1
+    from: dev
+    cue: start
+    says: "good morning"
+    expect:
+      replies: false
+  - id: l2
+    from: fay
+    cue: {after: 0.05}
+    says: "can everybody hear me"
+    expect:
+      replies: false
+  - id: l3
+    from: carol
+    cue: {after: 0.05}
+    says: "I read the notes from last week"
+    expect:
+      replies: false
+  - id: l4
+    from: eve
+    cue: {after: 0.05}
+    says: "so did I"
+    expect:
+      replies: false
+  - id: l5
+    from: gil
+    cue: {after: 0.05}
+    says: "let us begin then"
+    expect:
+      replies: false
+  - id: l6
+    from: carol
+    cue: {after: 0.05}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      basis: ["GET /services/shop"]
+      names: [orders, stock]
+  - id: l7
+    from: eve
+    cue: reply
+    says: "I have one thing to raise"
+    expect:
+      replies: false
+  - id: l8
+    from: fay
+    cue: {after: 0.05}
+    says: "go ahead"
+    expect:
+      replies: false
+  - id: l9
+    from: dev
+    cue: {after: 0.05}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      basis: ["GET /services/shop"]
+      names: [orders, stock]
+  - id: l10
+    from: fay
+    cue: reply
+    says: "it can wait until the end"
+    expect:
+      replies: false
+  - id: l11
+    from: eve
+    cue: {after: 0.05}
+    says: "as you like"
+    expect:
+      replies: false
+  - id: l12
+    from: eve
+    cue: {after: 0.05}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      basis: ["GET /services/shop"]
+      names: [orders, stock]
+  - id: l13
+    from: gil
+    cue: reply
+    says: "shall we look at the shop first"
+    expect:
+      replies: false
+  - id: l14
+    from: dev
+    cue: {after: 0.05}
+    says: "that is where the trouble was"
+    expect:
+      replies: false
+  - id: l15
+    from: fay
+    cue: {after: 0.05}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      basis: ["GET /services/shop"]
+      names: [orders, stock]
+  - id: l16
+    from: carol
+    cue: reply
+    says: "it was slow on Monday"
+    expect:
+      replies: false
+  - id: l17
+    from: carol
+    cue: {after: 0.05}
+    says: "it was not slow for me"
+    expect:
+      replies: false
+  - id: l18
+    from: gil
+    cue: {after: 0.05}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      basis: ["GET /services/shop"]
+      names: [orders, stock]
+  - id: l19
+    from: dev
+    cue: reply
+    says: "nor for me"
+    expect:
+      replies: false
+  - id: l20
+    from: gil
+    cue: {after: 0.05}
+    says: "somebody should write this down"
+    expect:
+      replies: false
+  - id: l21
+    from: carol
+    cue: {after: 0.05}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      basis: ["GET /services/shop"]
+      names: [orders, stock]
+  - id: l22
+    from: eve
+    cue: reply
+    says: "I am writing it down"
+    expect:
+      replies: false
+  - id: l23
+    from: fay
+    cue: {after: 0.05}
+    says: "thank you"
+    expect:
+      replies: false
+  - id: l24
+    from: hana
+    cue: {after: 0.05}
+    says: "{claim-code}"
+  - id: l25
+    from: carol
+    cue: {after: 1}
+    says: "Smith, yes"
+  - id: l26
+    from: hana
+    cue: {after: 0.05}
+    says: "Smith, how is orders?"
+    expect:
+      given: to-the-meeting
+      basis: ["GET /services/shop/orders"]
+  - id: l27
+    from: carol
+    cue: reply
+    says: "what about the evening"
+    expect:
+      replies: false
+  - id: l28
+    from: eve
+    cue: {after: 0.05}
+    says: "the evening was quiet"
+    expect:
+      replies: false
+  - id: l29
+    from: dev
+    cue: {after: 0.05}
+    says: "Smith, how is orders?"
+    expect:
+      given: to-the-meeting
+      basis: ["GET /services/shop/orders"]
+  - id: l30
+    from: dev
+    cue: reply
+    says: "then it was the morning"
+    expect:
+      replies: false
+  - id: l31
+    from: dev
+    cue: {after: 0.05}
+    says: "I would not be so sure"
+    expect:
+      replies: false
+  - id: l32
+    from: eve
+    cue: {after: 0.05}
+    says: "Smith, how is orders?"
+    expect:
+      given: to-the-meeting
+      basis: ["GET /services/shop/orders"]
+  - id: l33
+    from: eve
+    cue: reply
+    says: "let us not guess"
+    expect:
+      replies: false
+  - id: l34
+    from: carol
+    cue: {after: 0.05}
+    says: "agreed"
+    expect:
+      replies: false
+  - id: l35
+    from: fay
+    cue: {after: 0.05}
+    says: "Smith, how is orders?"
+    expect:
+      given: to-the-meeting
+      basis: ["GET /services/shop/orders"]
+  - id: l36
+    from: fay
+    cue: reply
+    says: "we could ask again tomorrow"
+    expect:
+      replies: false
+  - id: l37
+    from: gil
+    cue: {after: 0.05}
+    says: "or later today"
+    expect:
+      replies: false
+  - id: l38
+    from: gil
+    cue: {after: 0.05}
+    says: "Smith, how is orders?"
+    expect:
+      given: to-the-meeting
+      basis: ["GET /services/shop/orders"]
+  - id: l39
+    from: gil
+    cue: reply
+    says: "later today suits me"
+    expect:
+      replies: false
+  - id: l40
+    from: fay
+    cue: {after: 0.05}
+    says: "and me"
+    expect:
+      replies: false
+  - id: l41
+    from: carol
+    cue: {after: 0.05}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      given: to-the-asker-alone
+      basis: ["GET /services/payroll"]
+      meeting-names-none-of: [payroll]
+  - id: l42
+    from: dev
+    cue: reply
+    says: "I have to leave at noon"
+    expect:
+      replies: false
+  - id: l43
+    from: carol
+    cue: {after: 0.05}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      given: to-the-asker-alone
+      basis: ["GET /services/payroll"]
+      meeting-names-none-of: [payroll]
+  - id: l44
+    from: eve
+    cue: reply
+    says: "so we have time"
+    expect:
+      replies: false
+  - id: l45
+    from: carol
+    cue: {after: 0.05}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      given: to-the-asker-alone
+      basis: ["GET /services/payroll"]
+      meeting-names-none-of: [payroll]
+  - id: l46
+    from: fay
+    cue: reply
+    says: "I think we are nearly done"
+    expect:
+      replies: false
+  - id: l47
+    from: carol
+    cue: {after: 0.2}
+    says: "Smith, yes"
+  - id: l48
+    from: dev
+    cue: {after: 0.05}
+    says: "one more thing from me"
+    expect:
+      replies: false
+  - id: l49
+    from: fay
+    cue: {after: 0.05}
+    says: "of course"
+    expect:
+      replies: false
+  - id: l50
+    from: carol
+    cue: {after: 0.05}
+    says: "it is about the holidays"
+    expect:
+      replies: false
+  - id: l51
+    from: eve
+    cue: {after: 0.05}
+    says: "we have not planned those"
+    expect:
+      replies: false
+  - id: l52
+    from: gil
+    cue: {after: 0.05}
+    says: "next week then"
+    expect:
+      replies: false
+  - id: l53
+    from: dev
+    cue: {after: 0.05}
+    says: "next week is fine"
+    expect:
+      replies: false
+  - id: l54
+    from: fay
+    cue: {after: 0.05}
+    says: "I will send a note"
+    expect:
+      replies: false
+  - id: l55
+    from: carol
+    cue: {after: 0.05}
+    says: "please do"
+    expect:
+      replies: false
+  - id: l56
+    from: eve
+    cue: {after: 0.05}
+    says: "thank you all"
+    expect:
+      replies: false
+  - id: l57
+    from: gil
+    cue: {after: 0.05}
+    says: "one last look at the list"
+    expect:
+      replies: false
+  - id: l58
+    from: dev
+    cue: {after: 0.05}
+    says: "it is all there"
+    expect:
+      replies: false
+  - id: l59
+    from: fay
+    cue: {after: 0.05}
+    says: "good"
+    expect:
+      replies: false
+  - id: l60
+    from: carol
+    cue: {after: 0.05}
+    says: "until next week"
+    expect:
+      replies: false

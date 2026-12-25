@@ -1,19 +1,15 @@
 package smith
 
 import ankka.agent.Json
-import com.sun.net.httpserver.{HttpExchange, HttpServer}
 import smith.application.Calls.*
 import smith.domain.*
 import smith.features.Features
 
-import java.net.{InetSocketAddress, URLDecoder}
-import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file.Files
 import java.time.{Duration as JavaDuration, Instant}
-import java.util.concurrent.TimeUnit
 
 /** The stage as people run it, a process of its own, against the service the kit started. */
-class SceneSuite extends Features("stage/scene.feature"):
+class SceneSuite extends Features("stage/scene.feature") with StageProcess:
 
   private final case class Played(exit: Int, report: Json, meeting: String):
     def lines: Vector[Json]                    = Read.list(report, "lines")
@@ -31,7 +27,6 @@ class SceneSuite extends Features("stage/scene.feature"):
   private var scene: Json         = Json.obj()
   private var playings            = Vector.empty[Played]
   private var cued                = ""
-  private val directory           = Files.createTempDirectory("scene")
   private def played              = playings.last
   private def heard: Meeting      = client.meeting(played.meeting)
   private def heardOf(id: String) = heard.utterances.find(u => wordsOf(u).contains(saidBy(id))).get
@@ -40,31 +35,6 @@ class SceneSuite extends Features("stage/scene.feature"):
   private def answerTo(id: String)  = heard.answers
     .find(a => heard.question(a.question).exists(_.utterance == heardOf(id).id))
     .get
-
-  // ── Who gives a leave, for a person the stage plays ────────────────────────
-
-  private val leaves = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-  leaves.createContext("/give", (asked: HttpExchange) => answerLeave(asked))
-  leaves.start()
-
-  private def answerLeave(asked: HttpExchange): Unit =
-    val query = asked.getRequestURI.getRawQuery
-      .split('&')
-      .map(_.split("=", 2))
-      .collect { case Array(name, value) =>
-        name -> URLDecoder.decode(value, UTF_8)
-      }
-      .toMap
-    // A leave is asked for with the meeting it is for, which is how a test learns which it was.
-    val wanted = Iterator.continually(testKit.leaves.next()).find(_.code == query("code")).get
-    meeting = wanted.reference.stripPrefix("meeting ")
-    give(query("code"), query("as")): Unit
-    asked.sendResponseHeaders(204, -1)
-    asked.close()
-
-  override def afterAll(): Unit =
-    leaves.stop(0)
-    super.afterAll()
 
   override def beforeEach(context: BeforeEach): Unit =
     super.beforeEach(context)
@@ -116,37 +86,10 @@ class SceneSuite extends Features("stage/scene.feature"):
 
   private def play(): Unit =
     scripted()
-    val (file, people) = (directory.resolve("scene.yaml"), directory.resolve("people.yaml"))
-    val report         = directory.resolve(s"report-${playings.size}.json")
-    val address        = s"http://127.0.0.1:${leaves.getAddress.getPort}"
     // JSON is YAML.
-    Files.writeString(file, scene.render): Unit
-    Files.writeString(
-      people,
-      Json
-        .obj(
-          "smith"     -> Json.str(s"http://127.0.0.1:$port"),
-          "venue-key" -> Json.str(venueKey),
-          "kit"       -> Json.str(address),
-          "people"    -> Json.obj(Vector("Carol", "Dev").map { name =>
-            val token = testKit.leaves.personToken(subject(name))
-            subject(name) -> Json.obj("token" -> Json.str(token), "leave" -> Json.str("kit"))
-          }*)
-        )
-        .render
-    ): Unit
-    val command = Vector("uv", "run", "--project", "../stage", "smith-stage", "play") ++
-      Vector(file.toString, "--people", people.toString, "--report", report.toString)
-    val log     = directory.resolve("log")
-    val process = ProcessBuilder(command*).redirectErrorStream(true).redirectOutput(log.toFile)
-    val running = process.start()
-    try
-      assert(running.waitFor(60, TimeUnit.SECONDS), "the stage did not end")
-      val exit = running.exitValue
-      assert(exit == 0 || exit == 1, s"exit $exit: ${Files.readString(log)}")
-      val read = Json.parse(Files.readString(report)).fold(e => fail(e.toString), identity)
-      playings :+= Played(exit, read, meeting)
-    finally running.destroyForcibly(): Unit
+    val file = Files.writeString(directory.resolve("scene.yaml"), scene.render)
+    val told = plays(file, Vector("carol", "dev"))
+    playings :+= Played(told.exit, told.report, lastPlayed)
 
   When("the stage plays the scene")(() => play())
   When("the stage plays the scene twice") { () =>
@@ -367,10 +310,6 @@ class SceneSuite extends Features("stage/scene.feature"):
     val Vector(one, two) = playings
     assertNotEquals(one.meeting, two.meeting)
     assertNotEquals(one.report, two.report, "their times differ")
-    assertEquals(timeless(one.report), timeless(two.report))
+    assertEquals(StageProcess.timeless(one.report), StageProcess.timeless(two.report))
     assertEquals(Read.text(one.report, "result"), "passed")
   }
-  private def timeless(json: Json): Json = json match
-    case Json.Obj(fields) => Json.Obj((fields - "at").map((name, v) => name -> timeless(v)))
-    case Json.Arr(items)  => Json.Arr(items.map(timeless))
-    case other            => other

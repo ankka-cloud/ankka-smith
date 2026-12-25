@@ -5,7 +5,9 @@ import asyncio
 import json
 import os
 import sys
+from collections.abc import AsyncIterator
 from pathlib import Path
+from typing import Any
 
 import httpx
 
@@ -22,7 +24,7 @@ def main(argv: list[str] | None = None) -> None:
     try:
         sys.exit(asked.run(asked))
     except (SceneRefused, Refused, httpx.HTTPError, OSError) as e:
-        print(f"smith-stage: {e or type(e).__name__}", file=sys.stderr)
+        print(f"smith-stage: {str(e) or type(e).__name__}", file=sys.stderr)
         sys.exit(2)
     except KeyboardInterrupt:
         sys.exit(130)
@@ -91,20 +93,26 @@ def run_sit(asked: argparse.Namespace) -> int:
 
 
 async def sit(venue: str, meeting: str, name: str) -> None:
+    """Until there is no more to say, or the venue ends."""
     async with (
         httpx.AsyncClient(base_url=f"{venue}/meetings/{meeting}", timeout=None) as http,
         http.stream("GET", "/sit", params={"name": name}) as answer,
     ):
         answer.raise_for_status()
-        async for line in answer.aiter_lines():
-            if not line.startswith("data:"):
-                continue
-            heard = json.loads(line.removeprefix("data:"))
-            if "seat" in heard:
-                typing = asyncio.create_task(typed(http, heard["seat"]))
-                typing.add_done_callback(lambda _: asyncio.ensure_future(answer.aclose()))
-            else:
-                print(f"{heard['speaker']}: {heard['words']}", flush=True)
+        heard = (json.loads(d[5:]) async for d in answer.aiter_lines() if d.startswith("data:"))
+        seat = (await anext(heard))["seat"]
+        both = {asyncio.create_task(listened(heard)), asyncio.create_task(typed(http, seat))}
+        done, still = await asyncio.wait(both, return_when=asyncio.FIRST_COMPLETED)
+        for task in still:
+            task.cancel()
+        await asyncio.gather(*still, return_exceptions=True)
+        for task in done:
+            task.result()
+
+
+async def listened(heard: AsyncIterator[dict[str, Any]]) -> None:
+    async for said in heard:
+        print(f"{said['speaker']}: {said['words']}", flush=True)
 
 
 async def typed(http: httpx.AsyncClient, seat: str) -> None:

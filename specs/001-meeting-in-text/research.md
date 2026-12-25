@@ -229,3 +229,14 @@ None yet. SC-001 and SC-008 are measured in quickstart parts 2 and 3.
 ## Design finished
 
 2026-12-25: analyze reported nothing above LOW.
+
+## Measurements
+
+2026-12-25, one machine (10 cores, 32 GB), a scripted model:
+
+| What | Result |
+|---|---|
+| SC-008: `stage/scenes/six-people.yaml`, ten playings, five at a time | 19.3 s to 21.1 s each, against 180 s; ten reports the same but for their times |
+| An answer about what is running, from the words to the venue, with no model to wait for | under 4 s, held by `CriteriaSuite`; SC-001 gives it 10 s with a model |
+
+Repeat the first with `SMITH_PLAYINGS=10 sbt "testOnly smith.ScenesSuite"` in `service/`.

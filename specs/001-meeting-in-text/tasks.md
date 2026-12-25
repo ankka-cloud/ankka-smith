@@ -168,8 +168,8 @@ model, gives the same report; a false expectation fails it, naming the line.
 - [X] T059 [US5] Write `stage/src/smith_stage/play.py`: seat the participants, claim for those that play a person, say each line on its cue, hold each expectation, stop at the scene's limit naming a cue that did not happen
 - [X] T060 [US5] Write `stage/src/smith_stage/report.py` and `stage/src/smith_stage/cli.py`: the report of contracts/scene.md with replies under their lines, exit `0`, `1` or `2`, and the commands `venue`, `play`, `sit` and `claim`
 - [X] T061 [P] [US5] Write `stage/tests/test_play.py` against a fake smith in the test: cues in order, a reply to a named line, a cue that never happens, a seat that joins later and receives nothing said before it joined, and two playings whose reports differ only in `at`
-- [ ] T062 [US5] Write `stage/scenes/two-people.yaml` (two participants, six lines), `stage/scenes/six-people.yaml` (six participants, 60 lines) and `stage/scenes/installation.yaml` (the 40 questions, 20 unclaimed seats, 10 later arrivals and the restart of quickstart part 3), with invented projects and people only
-- [ ] T063 [US5] Run T054, T055 and T061 green; then break it: let the stage seat a participant as a person without a claim once, and watch `scene.feature` go red
+- [X] T062 [US5] Write `stage/scenes/two-people.yaml` (two participants, six lines), `stage/scenes/six-people.yaml` (six participants, 60 lines) and `stage/scenes/installation.yaml` (the 40 questions, 20 unclaimed seats, 10 later arrivals and the restart of quickstart part 3), with invented projects and people only
+- [X] T063 [US5] Run T054, T055 and T061 green; then break it: let the stage seat a participant as a person without a claim once, and watch `scene.feature` go red
 
 ---
 
@@ -208,7 +208,7 @@ from the record and the answer and its basis remain.
 - [X] T074 [P] Write `…/test/CriteriaSuite.scala`: SC-005 (20 unclaimed seats with a person's name, nothing read), SC-006 (50 utterances that do not name the smith, no reply), SC-007 (taken-back words gone from the record within 5 seconds), SC-010 (10 later arrivals); and two edge cases: a person who arrives later while the convener is not present reads only what they are present for, and a yes said after the people present changed is answered with who may not read now and asked again
 - [ ] T075 [P] Write `docs/limitations.md`: what was sent to a model cannot be taken back; only services that serve an OpenAPI document have reading operations; after an answer given to a person alone, their next answers stay with them alone until it is 20 utterances back or they say yes; an administrator who is not a member counts as unable to read; the scenarios run against a stand-in installation; a venue that stops without saying its seats left leaves them in the meeting, and their people's leaves standing until their bound
 - [ ] T076 [P] Update `README.md` and `CLAUDE.md`: what is built, the commands `just service` and `just stage`, and any trap found, dated
-- [ ] T077 Play `stage/scenes/six-people.yaml` ten times against a scripted model and record the time and that the reports agree (SC-008) under "Measurements" in `specs/001-meeting-in-text/research.md`
+- [X] T077 Play `stage/scenes/six-people.yaml` ten times against a scripted model and record the time and that the reports agree (SC-008) under "Measurements" in `specs/001-meeting-in-text/research.md`
 - [ ] T078 Run quickstart parts 1 and 2; write what part 3 needs of an installation, and that it was not run, in the pull request's "How it is tested"
 
 ---
