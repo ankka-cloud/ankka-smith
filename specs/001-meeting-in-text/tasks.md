@@ -180,7 +180,7 @@ model, gives the same report; a false expectation fails it, naming the line.
 **Independent Test**: ask about a project, then a service; the surface shows each. An answer to
 the asker alone leaves it as it was.
 
-- [ ] T064 [US6] Write `…/test/features/ShowingFeatures.scala`: `GherkinSuite("../features/showing/showing.feature")`; watch all 6 fail
+- [X] T064 [US6] Write `…/test/features/ShowingFeatures.scala`: `GherkinSuite("../features/showing/showing.feature")`; watch all 6 fail
 - [X] T065 [US6] Write `…/main/application/MeetingSurface.scala`: the vocabulary of research R-12, opening a meeting's surface at "presence" on the invitation and a person's own on their first answer, and steering through the component client
 - [X] T066 [US6] Register ankka-surface's components and mount `SurfaceEndpoint` admitting nobody in `…/main/Main.scala`; add the four surface routes of contracts/meetings-http.md to `…/main/api/MeetingsEndpoint.scala`
 - [X] T067 [US6] Steer in the step `give` of `…/main/application/QuestionWorkflow.scala`: the meeting's surface for an answer given to the meeting, by what the answer is about; the asker's own, with the smith's open question as `pending`, for one given to them alone; back to "presence" when the meeting ends
