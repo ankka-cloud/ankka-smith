@@ -41,6 +41,11 @@ object Record:
   def context(meeting: Meeting, question: String): Vector[(Utterance, Option[String])] =
     meeting.question(question).fold(Vector.empty) { q =>
       val before = meeting.utterances.takeWhile(_.id != q.utterance)
+      // An answer given since is not one it was asked in the light of.
+      val given_ =
+        meeting
+          .utterance(q.utterance)
+          .fold(Vector.empty)(u => meeting.answers.filter(_.seq < u.seq))
       before
         .filter(u => u.kind == UtteranceKind.Said && reads(meeting, q.asker)(u))
         .takeRight(ContextLength)
@@ -48,7 +53,7 @@ object Record:
           val answer = meeting.questions
             .find(_.utterance == u.id)
             .map(_.id)
-            .filter(mayReadAnswer(meeting, _, q.asker))
+            .filter(id => given_.exists(_.question == id) && mayReadAnswer(meeting, id, q.asker))
           (u, answer)
         }
     }

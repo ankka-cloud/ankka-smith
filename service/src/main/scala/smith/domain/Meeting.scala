@@ -102,7 +102,7 @@ final case class Ask(
 final case class Earlier(upTo: Instant, yes: Option[Yes] = None)
 
 enum SayingKind:
-  case Arrival, HowToClaim, Answer, AloneNotice, Arrived, MayRead, Changes, Unanswered
+  case Arrival, HowToClaim, Answer, AloneNotice, Arrived, MayRead, Changes, Unanswered, NotReleased
 
 /**
  * That the smith said something, and to whom. Its words follow from what it is about, so they are
@@ -126,6 +126,9 @@ enum Why:
 
   /** Something the smith needs to answer did not work, the model among it. */
   case DidNotWork
+
+  /** Everything that was to be read failed. */
+  case ReadingsFailed
 
   /** The asker left and nothing read answers it. */
   case AskerLeft
@@ -369,8 +372,11 @@ final case class Meeting(
     claim.state == ClaimState.CodeGiven &&
       claim.codeGiven.exists(given_ => !at.isBefore(given_.plus(ClaimCode.Lives)))
 
+  /** In a short utterance only: a long one is many guesses at a code. */
   private def claimSaid(words: String): Option[Claim] =
-    val said = ClaimCode.candidates(words)
+    val said =
+      if Spoken.words(words).sizeIs > ClaimCode.SaidWithin then Vector.empty
+      else ClaimCode.candidates(words)
     claims.find(c => c.codeHash.exists(hash => said.exists(ClaimCode.hash(c.id, _) == hash)))
 
   private def proveClaim(claim: Claim, seat: Seat, at: Instant): Vector[MeetingEvent] =
@@ -574,6 +580,22 @@ final case class Meeting(
               )
           )
         )
+
+  /**
+   * An asker said yes and the answer could not be given: they are told, and may say yes again. It
+   * decides nothing where the answer was given after all, or they are not here to be told.
+   */
+  def notReleased(askId: String, at: Instant): Decided =
+    val still = for
+      ask <- ask(askId) if attended && ask.yes.isDefined
+      q   <- ask.kind match
+        case AskKind.GiveToMeeting(id) => question(id)
+        case _                         => None
+      if !answer(q.id).exists(_.toMeeting) && !asks.exists(isLaterOf(ask, q.id))
+      seat <- seatOf(q)
+    yield SmithSaid(Some(seat.id), SayingKind.NotReleased, Some(q.id), None, at) +:
+      asking(ask.of, ask.kind, ask.couldNotRead, ask.unidentified, at)
+    Right(still.getOrElse(Vector.empty))
 
   private def isLaterOf(ask: Ask, question: String)(other: Ask): Boolean =
     other.kind == AskKind.GiveToMeeting(question) && asks.indexOf(other) > asks.indexOf(ask)

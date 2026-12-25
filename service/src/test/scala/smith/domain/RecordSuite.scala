@@ -13,7 +13,7 @@ class RecordSuite extends munit.FunSuite:
     Utterance(
       s"u-$n",
       n,
-      n.toLong,
+      n * 10L,
       s"s-$who",
       Some(who),
       at(when),
@@ -37,8 +37,8 @@ class RecordSuite extends munit.FunSuite:
       Question("q-3", "u-3", "carol", at(110))
     ),
     answers = Vector(
-      answered("q-1", 20, 11, How.ToMeeting),
-      answered("q-2", 40, 12, How.ToAskerAlone)
+      answered("q-1", 20, 15, How.ToMeeting),
+      answered("q-2", 40, 25, How.ToAskerAlone)
     )
   )
 
@@ -50,7 +50,7 @@ class RecordSuite extends munit.FunSuite:
   }
 
   test("a person reads only what was given while they were present") {
-    assertEquals(Record.of(meeting, "eve").map(_.seq), Vector(3L))
+    assertEquals(Record.of(meeting, "eve").map(_.seq), Vector(30L))
     assertEquals(Record.of(meeting, "nobody"), Vector.empty)
   }
 
@@ -63,7 +63,7 @@ class RecordSuite extends munit.FunSuite:
   }
 
   test("a later part of the record starts after the number it is asked from") {
-    assertEquals(Record.of(meeting, "carol", after = 2).map(_.seq), Vector(3L, 11L))
+    assertEquals(Record.of(meeting, "carol", after = 10).map(_.seq), Vector(15L, 20L, 30L))
   }
 
   test("a question is understood from what its asker may read, and their own answers") {
@@ -107,4 +107,14 @@ class RecordSuite extends munit.FunSuite:
       open.tidy(manner, at(300)),
       Vector(MeetingEvent.ClaimRanOut("c-1", at(300)), MeetingEvent.AskLapsed("a-1", at(300)))
     )
+  }
+
+  test("a question is not understood from an answer given after it was asked") {
+    // u-2 was asked before the answer to q-1 was given, and u-3 after it.
+    val late = meeting.copy(answers = Vector(answered("q-1", 35, 25, How.ToMeeting)))
+    val last =
+      late.copy(utterances = late.utterances.init :+ spoken(4, "carol", 110).copy(id = "u-3"))
+    def seen(q: String) = Record.context(last, q).flatMap(_._2)
+    assertEquals(seen("q-2"), Vector.empty)
+    assertEquals(seen("q-3"), Vector("q-1"))
   }

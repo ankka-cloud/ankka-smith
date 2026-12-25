@@ -14,8 +14,9 @@ object Disclosure:
 
   /**
    * To the meeting only when nobody is unidentified, every asking about everybody else present is a
-   * yes, and no answer given to the asker alone was in front of the model. A person nothing was
-   * asked about is taken as one who may not read.
+   * yes, of the readings that failed too because an answer names them, and no answer given to the
+   * asker alone was in front of the model. A person nothing was asked about is taken as one who may
+   * not read.
    */
   def of(
       audience: Audience,
@@ -24,7 +25,7 @@ object Disclosure:
       followedPrivate: Boolean
   ): Disclosure =
     val couldNotRead = audience.others.filterNot { person =>
-      basis.answered.forall(reading =>
+      basis.readings.forall(reading =>
         askings.exists(a =>
           a.about == person && a.of == reading.what && a.mayRead == MayRead.Yes
         ) &&

@@ -339,3 +339,29 @@ class MeetingSuite extends munit.FunSuite:
     assertEquals(play.give(question, Disclosure.ToMeeting), Vector.empty)
     assertEquals(play.does(_.unanswered(question, Why.NoTime, play.now)), Vector.empty)
   }
+
+  test("a claim code is looked for only in an utterance as short as one that says it") {
+    val play = held()
+    play.join("Dev")
+    val (_, code) = play.codeFor("dev")
+    play.says("Dev", ("word " * 10) + code)
+    assertEquals(play.meeting.seat("Dev").flatMap(_.subject), None)
+    play.says("Dev", s"my code is $code")
+    assertEquals(play.meeting.seat("Dev").flatMap(_.subject), Some("dev"))
+  }
+
+  test("an asker whose yes came to nothing is told, and can say yes again") {
+    val play     = withTwo()
+    val question = play.asks("Dev")
+    play.give(question, Disclosure.ToAskerAlone(Set("carol")))
+    play.says("Dev", "Smith, yes")
+    val first = play.meeting.asks.last
+    play.does(_.notReleased(first.id, play.now))
+    val told = play.meeting.said.last
+    assertEquals((told.seat, told.kind), (Some("Dev"), SayingKind.NotReleased))
+    assertEquals(play.meeting.openAsk("dev").map(_.kind), Some(first.kind))
+    // The first is followed by another, so telling again about it decides nothing.
+    assertEquals(play.does(_.notReleased(first.id, play.now)), Vector.empty)
+    play.says("Dev", "Smith, yes")
+    assertEquals(play.meeting.asks.last.state, AskState.SaidYes)
+  }

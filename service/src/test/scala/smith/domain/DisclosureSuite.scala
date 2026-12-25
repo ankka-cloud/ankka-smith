@@ -38,12 +38,14 @@ class DisclosureSuite extends munit.FunSuite:
     assertEquals(of(dev, Vector(shop), Vector.empty), Disclosure.ToAskerAlone(Set("dev")))
   }
 
-  test("a reading that failed says nothing, so nobody is asked about it") {
+  test("a reading that failed was still made, so everybody else must be able to make it") {
     val failed = reading("GET /services/shop/stock", ReadingOutcome.Failed)
     assertEquals(
       of(dev, Vector(shop, failed), Vector(asking("dev", shop.what, MayRead.Yes))),
-      Disclosure.ToMeeting
+      Disclosure.ToAskerAlone(Set("dev"))
     )
+    val both = Vector(shop, failed).map(r => asking("dev", r.what, MayRead.Yes))
+    assertEquals(of(dev, Vector(shop, failed), both), Disclosure.ToMeeting)
   }
 
   test("an unidentified seat, and an answer that followed a private one, keep it with the asker") {
