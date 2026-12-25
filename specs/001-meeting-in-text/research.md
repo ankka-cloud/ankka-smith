@@ -207,7 +207,20 @@ conventions give no rule for Python. CI gains two jobs, each on its own paths.
 
 ## Found during implementation
 
-Nothing yet.
+The seven items to verify, 2026-12-25. Items 2 to 6 run in `VerifyFirstSuite`, which stays.
+
+1. **Not run.** The test kit's desk refuses a control plane read, as R-14 expects, and the suite
+   holds that. That `since` is in a service's status, and what `readers` answers, was read in
+   ankka's `docs/reference/control-plane-api.md` at `v0.23.0`.
+2. `HEAD` under a leave: `200` where a `ScriptedService` admits, `403` where it does not. On a real
+   route, `200` and `403` with no body.
+3. ankka-surface `0.2.0` runs on ankka `0.23.0`: a surface opens, moves, and its row follows. sbt
+   refuses the version by itself, so `build.sbt` says it is meant.
+4. A view's row followed a key value entity's update and its deletion, each within 5 seconds.
+5. A given leave names the person by the subject `asPerson` signs them in with.
+6. A route that refuses acting services answers one `403`.
+7. **Not run.** The audience of a person's token at an installation is `ankka-controlplane`, read
+   in the realm ankka's kustomization imports. `service.json` names it.
 
 ## Measurements
 
