@@ -8,9 +8,9 @@ code.
 
 ## ankka-forge
 
-Asked of its `main` of 2026-12-20. Answered by its spec 003, on `main` at `48b1650` and in no release
-yet. What the smith is designed against is
-`specs/003-acting-for-a-person/contracts/core-api.md` there, which differs from what was asked.
+Asked of its `main` of 2026-12-20. Answered by its spec 003, which `v0.2.0` releases. What the smith
+is designed against is `specs/003-acting-for-a-person/contracts/core-api.md` there, which differs
+from what was asked.
 
 ### Take a person's token, not only a browser's session
 The core's `/api` needs a cookie session and a CSRF header, so only a person at its page can be a
@@ -24,14 +24,13 @@ the smith comes by one is left to the smith.
 
 **Open: the smith has no such token.** A token under a leave of ankka's is signed by the control
 plane, allows reading only and carries no roles, so the core refuses it. Spec 001 decided that
-nothing is built on a person's own sign-in kept by the smith. The feature that drives ankka-forge
-cannot be designed until one of these gives way:
-
-- the person signs in to a client of the smith's own when they confirm, and the smith uses that
-  token until it expires, about 5 minutes, and keeps none: enough to confirm, and not to follow a
-  change of up to 45 minutes;
-- the same, with the sign-in kept for as long as the change runs, which reverses that decision;
-- a leave of ankka's that allows more than reading, which the core also admits: asked of both.
+nothing is built on a person's own sign-in kept by the smith, and that stands (decided 2026-12-26):
+the smith waits for a leave that allows changes at services it names, which the core also admits.
+**Asked** of ankka in [ankka-requests/changing-for-a-person.md](ankka-requests/changing-for-a-person.md),
+and of ankka-forge in
+[ankka-forge-requests/a-builder-under-a-leave.md](ankka-forge-requests/a-builder-under-a-leave.md).
+Both can be designed at once; ankka's is released first. The feature that drives ankka-forge waits
+for both.
 
 ### Record who acted, and on what words
 A change records who confirmed it. When a person confirms by saying yes in a meeting, the record
