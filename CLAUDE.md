@@ -70,5 +70,8 @@ Write one here, dated, the day it costs time.
   `pekko.persistence.r2dbc.refresh-interval` to 300 ms, and a reply passes through several.
 - 2026-12-25: **a descriptor's `env` goes inside `service`.** Beside it, `ankka` refuses the file, and
   no test reads it: run `ankka local up` after changing one.
+- 2026-12-26: **a workflow's leaves, services and secrets work only on its step's own thread.** ankka
+  refuses them on a thread the step started, and `Disclosing` once took that for "cannot say": every
+  answer went to the asker alone, on an installation only. `StandInInstallation` now refuses it too.
 - 2026-12-25: **the fixture signs everyone in.** After a change to `SmithFixture`, run every suite and
   not only the one in hand.

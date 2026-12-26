@@ -40,8 +40,9 @@ cut at 16 KiB with a note that it was cut. It is kept nowhere else.
 
 Made when an answer is ready, of every person present other than the asker, for every reading in
 the basis, the refused and the failed among them: an answer names what could not be read. They are
-made side by side, within a quarter of the limit of an answer and at most 10 seconds. One that has
-not come back by then is `CannotSay`.
+made in turn, within a quarter of the limit of an answer and at most 10 seconds: ankka lets a
+workflow use a leave only on its step's own thread. One that has not come back by then is
+`CannotSay`.
 
 | The reading | The asking | `mayRead` |
 |---|---|---|

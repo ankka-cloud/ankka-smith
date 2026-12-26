@@ -4,36 +4,35 @@ import ankka.sdk.ComponentClient
 import smith.application.Calls.*
 import smith.domain.*
 
-import java.util.concurrent.{Executors, Semaphore}
-import scala.concurrent.duration.{Deadline, DurationInt, FiniteDuration}
-import scala.concurrent.{Await, ExecutionContext, Future}
-import scala.util.Try
+import org.slf4j.LoggerFactory
+
+import scala.concurrent.duration.{Deadline, FiniteDuration}
+import scala.util.control.NonFatal
 
 /** Asks, of an answer that is ready, who else in the meeting may make its readings. */
 final class Disclosing(client: ComponentClient, reader: Reader, within: FiniteDuration):
 
   /**
-   * Everybody else present, about every reading that was made. They are made side by side, and one
+   * Everybody else present, about every reading that was made. They are made in turn and on this
+   * thread: a workflow's leaves are good on its step's own thread and refused on any other. One
    * that has not come back in time says nothing, which keeps the answer with its asker.
    */
   def askings(meeting: Meeting, answer: Answer, until: Deadline): Vector[Asking] =
     val readings = answer.basis.readings.distinctBy(r => (r.what, r.path))
-    val few      = Semaphore(Disclosing.AtOnce)
-    val made     =
-      for
-        person  <- meeting.audience(answer.asker).others.toVector.sorted
-        reading <- readings
-      yield
-        val theirs = meeting.leaveOf(person)
-        val asked  = Future {
-          few.acquire()
-          try reader.ask(reading, reading.leave, person, theirs)
-          finally few.release()
-        }(using Disclosing.threads)
-        (asked, reader.unasked(reading, person))
-    made.map { (asked, unasked) =>
-      Try(Await.result(asked, until.timeLeft.max(0.seconds))).getOrElse(unasked)
-    }
+    for
+      person  <- meeting.audience(answer.asker).others.toVector.sorted
+      reading <- readings
+    yield
+      def unasked = reader.unasked(reading, person)
+      if until.isOverdue() then unasked
+      else
+        try
+          val asked = reader.ask(reading, reading.leave, person, meeting.leaveOf(person))
+          if until.isOverdue() then unasked else asked
+        catch
+          case NonFatal(e) =>
+            Disclosing.log.warn("who may make {} could not be asked", reading.what, e)
+            unasked
 
   /**
    * Decides with who is in the meeting now. Where somebody comes or goes before it is given, the
@@ -61,8 +60,6 @@ final class Disclosing(client: ComponentClient, reader: Reader, within: FiniteDu
       throw IllegalStateException("who is present kept changing")
 
 object Disclosing:
-  private val Tries  = 10
-  private val AtOnce = 16
+  private val Tries = 10
 
-  private val threads: ExecutionContext =
-    ExecutionContext.fromExecutor(Executors.newVirtualThreadPerTaskExecutor())
+  private val log = LoggerFactory.getLogger(classOf[Disclosing])
