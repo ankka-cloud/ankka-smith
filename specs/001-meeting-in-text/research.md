@@ -32,6 +32,9 @@ at `v0.2.0`; ankka-brain's `conventions.md` and `voice.md` at `main`.
   whose description says it answers for its caller, cannot be asked about, and its answer goes to
   the asker alone. `readers` answers membership alone; a platform administrator who is not a
   member reads `false`, which sends the answer to the asker alone.
+- **The list of projects** is the asker's own, and nobody can be asked about it whole. Since
+  2026-12-26 each project on it is asked about: a real model lists them often, and every such answer
+  stayed with its asker.
 
 ### R-04 The other answers of clarify
 

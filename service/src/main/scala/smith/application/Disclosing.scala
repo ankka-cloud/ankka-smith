@@ -18,11 +18,8 @@ final class Disclosing(client: ComponentClient, reader: Reader, within: FiniteDu
    * that has not come back in time says nothing, which keeps the answer with its asker.
    */
   def askings(meeting: Meeting, answer: Answer, until: Deadline): Vector[Asking] =
-    val readings = answer.basis.readings.distinctBy(r => (r.what, r.path))
-    for
-      person  <- meeting.audience(answer.asker).others.toVector.sorted
-      reading <- readings
-    yield
+    val readings = answer.basis.readings.distinctBy(r => (r.what, r.path, r.listed))
+    def asking(person: String, reading: Reading): Asking =
       def unasked = reader.unasked(reading, person)
       if until.isOverdue() then unasked
       else
@@ -33,6 +30,15 @@ final class Disclosing(client: ComponentClient, reader: Reader, within: FiniteDu
           case NonFatal(e) =>
             Disclosing.log.warn("who may make {} could not be asked", reading.what, e)
             unasked
+    for
+      person  <- meeting.audience(answer.asker).others.toVector.sorted
+      reading <- readings
+      asked   <- reader.asks(reading).foldLeft(Vector.empty[Asking]) { (sofar, next) =>
+        // One that is not a yes settles it for this person: the rest would tell nothing more.
+        if sofar.lastOption.exists(_.mayRead != MayRead.Yes) then sofar
+        else sofar :+ asking(person, next)
+      }
+    yield asked
 
   /**
    * Decides with who is in the meeting now. Where somebody comes or goes before it is given, the

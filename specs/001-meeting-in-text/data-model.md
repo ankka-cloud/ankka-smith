@@ -71,7 +71,7 @@ meeting: deleted. A `ClaimCode` utterance never has one.
 |---|---|
 | `question`, `asker` | |
 | `text` | what the smith answers |
-| `basis` | readings, in the order made |
+| `basis` | readings, in the order made; one of the list of projects keeps their ids, to be asked about |
 | `askings` | who was asked about, of what, how, and the answer |
 | `about` | a project, a service, or the answer itself: what the surface is steered to |
 | `context` | the questions whose answers the model was shown with this one |

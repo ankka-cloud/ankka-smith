@@ -54,14 +54,23 @@ final class Reader(readings: Readings, clock: Clock):
   import Reader.*
 
   def projects(as: String, leave: String): Made =
-    platform(as, leave, "/projects", AskBy.Nobody, None, None)
+    val reached = readings.platform(leave, "/projects")
+    val made    = platform(as, leave, "/projects", AskBy.Nobody, None, None, reached)
+    // Taken from the whole list: what the model is given of it may be cut.
+    val listed = reached match
+      case Reached.Answered(200, body) => Reader.ids(body)
+      case _                           => Vector.empty
+    if listed.isEmpty then made
+    else made.copy(reading = made.reading.copy(askBy = AskBy.EachListed, listed = listed))
 
   def servicesOf(as: String, leave: String, project: String): Made =
-    platform(as, leave, s"/services/${part(project)}", AskBy.Readers, Some(project), None)
+    val path = s"/services/${part(project)}"
+    platform(as, leave, path, AskBy.Readers, Some(project), None, readings.platform(leave, path))
 
   def service(as: String, leave: String, project: String, name: String): Made =
-    val path = s"/services/${part(project)}/${part(name)}"
-    platform(as, leave, path, AskBy.Readers, Some(project), Some(name))
+    val path    = s"/services/${part(project)}/${part(name)}"
+    val reached = readings.platform(leave, path)
+    platform(as, leave, path, AskBy.Readers, Some(project), Some(name), reached)
 
   /** The reading operations a service describes, with those that are not left out. */
   def operationsOf(
@@ -141,6 +150,15 @@ final class Reader(readings: Readings, clock: Clock):
         val why  = "This is not a reading operation, so it was not used. The smith only reads."
         unsent(as, leave, project, service, what, why)
 
+  /**
+   * What must be asked for a reading, one after another: one asking, or one for each project it
+   * listed. Every one of them must be a yes, so what follows another answer need not be asked.
+   */
+  def asks(of: Reading): Vector[Reading] = of.askBy match
+    case AskBy.EachListed =>
+      of.listed.map(id => of.copy(askBy = AskBy.Readers, project = Some(id), listed = Vector.empty))
+    case _ => Vector(of)
+
   /** Whether a person may make a reading somebody else made. It reads nothing as them. */
   def ask(of: Reading, askerLeave: String, about: String, theirs: Option[String]): Asking =
     val (under, may) = (of.askBy, of.project, of.service) match
@@ -173,9 +191,10 @@ final class Reader(readings: Readings, clock: Clock):
       path: String,
       askBy: AskBy,
       project: Option[String],
-      service: Option[String]
+      service: Option[String],
+      reached: Reached
   ): Made =
-    made(readings.platform(leave, path)) { outcome =>
+    made(reached) { outcome =>
       Reading(
         ReadingKind.Platform,
         s"GET $path",
@@ -250,6 +269,12 @@ object Reader:
       if path.contains(s"{$name}") then (path.replace(s"{$name}", part(value)), rest)
       else (path, rest.updated(name, value))
     }
+
+  /** The ids in a list of projects. One without an id makes the list one nobody can be asked of. */
+  private def ids(list: String): Vector[String] =
+    val found = Json.parse(list).toOption.flatMap(_.asArray).getOrElse(Vector.empty)
+    val ids   = found.flatMap(_("id")).flatMap(_.asString)
+    if ids.sizeIs == found.size then ids else Vector.empty
 
   /** The operations of an OpenAPI document. One that cannot be read describes none. */
   def operations(document: String): Vector[Operation] =

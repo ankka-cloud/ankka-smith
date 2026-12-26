@@ -80,6 +80,15 @@ Feature: What the meeting may hear
     When "Carol" asks the smith how many orders are late
     Then the answer is given to the asker alone
 
+  Scenario: an answer that names the asker's projects is given to the meeting when everyone present may read each of them
+    When "Dev" asks the smith which projects there are
+    Then the answer is given to the meeting
+
+  Scenario: an answer that names a project someone present may not read goes to the asker alone
+    When "Carol" asks the smith which projects there are
+    Then the answer is given to the asker alone
+    And what the smith tells the meeting names nothing the answer holds
+
   Scenario: an answer that follows an answer given to the asker alone goes to the asker alone
     Given the smith gave "Carol" an answer about the services of "payroll" to the asker alone
     When "Carol" asks the smith which of those services of "shop" are running

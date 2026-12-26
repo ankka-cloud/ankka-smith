@@ -18,6 +18,9 @@ enum AskBy:
   /** Of the platform, about that person, as the asker. */
   case Readers
 
+  /** Of the platform, about that person and each project the reading listed, as the asker. */
+  case EachListed
+
   /** Of the service, by a `HEAD` on the same path under that person's own leave. */
   case Head
 
@@ -41,7 +44,9 @@ final case class Reading(
     askBy: AskBy,
     project: Option[String] = None,
     service: Option[String] = None,
-    operation: Option[String] = None
+    operation: Option[String] = None,
+    /** The ids of the projects it listed, for the asking and for nothing else. */
+    listed: Vector[String] = Vector.empty
 ):
   def answered: Boolean = outcome == ReadingOutcome.Answered
 
