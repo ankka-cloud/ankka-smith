@@ -43,6 +43,12 @@ not be reached by a grant of its own wider than the person it reads for. **Asked
 open to a person's token is reachable by the smith presenting that person's token, with no grant
 to the smith. **Needed by**: spec 001, for a service in another project than the smith's.
 
+### Changing something for a person, on that person's leave
+A leave only reads, and the smith confirms a proposal at an ankka-forge instance for the person who
+said yes. **Asked**: a leave that allows changes at services it names, on routes whose authors admit
+it. The request to design from is `ankka-requests/changing-for-a-person.md`. **Needed by**: the
+feature that drives ankka-forge. **Meanwhile**: that feature is not designed.
+
 ### Making an organization, a project and their secrets on a person's authority
 Starting an ankka-forge instance needs an organization, a project, a deploy token and project
 secrets, made as a person present who may make them. **Needed by**: the feature that drives
