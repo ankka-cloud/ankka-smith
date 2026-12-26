@@ -81,6 +81,11 @@ The people it serves:
   a service's operation admits them, an asking or a reading? → A: An asking. The smith uses it,
   and keeps each asking with the answer, apart from the basis.
 
+### Session 2026-12-26
+
+- Q: May the meeting hear an answer that rests on the asker's own list of projects? → A: Yes, when
+  every person present may read every project on the list. Each is asked about as any project is.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask about a running system and get an answer with its basis (Priority: P1)
@@ -184,6 +189,8 @@ smith's question, and the answer is given to the meeting.
 - added `features/answering/disclosure.feature`: an answer stays with the asker alone without the asker's yes
 - added `features/answering/disclosure.feature`: only the asker's yes gives the meeting an answer given to them alone
 - added `features/answering/disclosure.feature`: an answer goes to the asker alone when the installation cannot say who may read it
+- added `features/answering/disclosure.feature`: an answer that names the asker's projects is given to the meeting when everyone present may read each of them
+- added `features/answering/disclosure.feature`: an answer that names a project someone present may not read goes to the asker alone
 - added `features/answering/disclosure.feature`: an answer that follows an answer given to the asker alone goes to the asker alone
 - added `features/answering/disclosure.feature`: a yes that does not name the smith gives the meeting nothing
 - added `features/answering/earlier.feature`: a person reads what was given to the meeting while they were present
@@ -418,7 +425,8 @@ remain.
 
 - **FR-018**: Without its asker's yes (FR-033), an answer MUST be given to the meeting only when
   every person present may make every reading in its basis and no seat is unidentified, decided at
-  the moment the answer is given. Otherwise it MUST be given to the asker alone.
+  the moment the answer is given. Otherwise it MUST be given to the asker alone. A person may make
+  a reading of the asker's list of projects when they may read every project on it.
 - **FR-019**: When an answer goes to the asker alone, the smith MUST tell the meeting only that it
   did, and, where a seat is unidentified, which seat and how to claim one. It MUST NOT tell the
   meeting anything the answer holds or what it was about.

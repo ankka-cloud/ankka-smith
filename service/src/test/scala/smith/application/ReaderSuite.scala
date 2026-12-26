@@ -79,6 +79,21 @@ class ReaderSuite extends munit.FunSuite:
     assertEquals(reader(to).servicesOf("carol", "l-1", "shop").reading.askBy, AskBy.Readers)
   }
 
+  test("a list of projects is asked about project by project, all of it, or not at all") {
+    def listing(r: Reached) = reader(Recording(_ => r)).projects("carol", "l-1").reading
+    val long                = "x" * 20000
+    val reading = listing(ok(s"""[{"id":"shop","name":"$long"},{"id":"payroll","name":"P"}]"""))
+    val asks    = reader(Recording(_ => ok(""))).asks(reading)
+    assertEquals(asks.flatMap(_.project), Vector("shop", "payroll"))
+    assertEquals(asks.map(_.what).distinct, Vector("GET /projects"))
+    assertEquals(
+      asks.map(a => asked(a, None)(ok("""{"mayRead":true}"""))._2.head),
+      Vector("l-1 GET /projects/shop/readers/dev", "l-1 GET /projects/payroll/readers/dev")
+    )
+    for r <- Vector(ok("""[{"id":"shop"},{"name":"x"}]"""), ok("[]"), Reached.NoAnswer("")) do
+      assertEquals(listing(r).askBy, AskBy.Nobody)
+  }
+
   private def asked(of: Reading, theirs: Option[String])(answer: Reached) =
     val to = Recording(_ => answer)
     (reader(to).ask(of, "l-1", "dev", theirs).mayRead, to.sent.toVector)

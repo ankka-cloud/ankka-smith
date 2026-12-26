@@ -58,11 +58,13 @@ class EarlierFeatures extends Features("answering/earlier.feature"):
   }
 
   Given("the smith gave {string} an answer to the asker alone") { (name: String) =>
-    // The list of projects is the asker's own, whoever else is present.
-    mind.on("which projects are mine", "projects" -> args())(_ =>
-      ScriptedMind.answers("You may read payroll.")
+    // What answers differently for each person stays with its asker, whoever else is present.
+    val offered = Op("/mine", "my orders", """{"mine":2}""", answersForCaller = true)
+    installation.offer("runs", offered)
+    mind.on("what are my orders", "read" -> use("payroll", "runs", "my orders"))(_ =>
+      ScriptedMind.answers("You have 2 orders.")
     )
-    question = asks(meeting, seated(name), "Smith, which projects are mine?")
+    question = asks(meeting, seated(name), "Smith, what are my orders?")
     assertEquals(howGiven(meeting, question), Some(How.ToAskerAlone))
   }
   Given(

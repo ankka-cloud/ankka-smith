@@ -79,7 +79,12 @@ class CriteriaSuite extends SmithFixture:
     sit(meeting, "Carol", "carol")
     asks(meeting, "carol", running("payroll"))
     val path = s"/meetings/$meeting/surface"
-    soon("it is shown")(anchor(as("Carol", "GET", path).ok.json).filter(_ == "payroll"))
+    soon("it is shown") {
+      Some(as("Carol", "GET", path))
+        .filter(_.status == 200)
+        .flatMap(s => anchor(s.json))
+        .filter(_ == "payroll")
+    }
     sit(meeting, "Eve", "eve")
     val seen = as("Eve", "GET", path).ok
     assertEquals((seen.text("shape"), anchor(seen.json)), ("presence", None))
@@ -145,6 +150,18 @@ class CriteriaSuite extends SmithFixture:
       Some(AskKind.GiveToMeeting(second))
     )
     assertEquals(howGiven(meeting, first), Some(How.ToAskerAlone))
+  }
+
+  test("what a service holds is given to the meeting when everyone present may read it") {
+    val meeting = begun()
+    installation.offer("orders", Op("/late", "late orders", """{"late":3}"""))
+    mind.on("how many are late", "read" -> use("shop", "orders", "late orders"))(_ =>
+      ScriptedMind.answers("3 orders are late.")
+    )
+    val question = asks(meeting, "carol", "Smith, how many are late?")
+    assertEquals(howGiven(meeting, question), Some(How.ToMeeting))
+    val asked = client.answer(meeting, question).askings
+    assertEquals(asked.map(a => (a.about, a.mayRead)).distinct, Vector(("dev", MayRead.Yes)))
   }
 
   test("askings that do not come back in time keep the answer with its asker, and lose nothing") {

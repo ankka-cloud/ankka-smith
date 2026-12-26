@@ -34,19 +34,21 @@ anything of an organization but its projects.
 not sent.
 
 What a reading returns goes to the model as a tool result, marked as content read from a system,
-cut at 16 KiB with a note that it was cut. It is kept nowhere else.
+cut at 16 KiB with a note that it was cut. It is kept nowhere else, but for the ids of the projects
+that `GET /projects` lists: they are kept with the reading, to be asked about, and no route gives them.
 
 ## Askings
 
 Made when an answer is ready, of every person present other than the asker, for every reading in
 the basis, the refused and the failed among them: an answer names what could not be read. They are
-made side by side, within a quarter of the limit of an answer and at most 10 seconds. One that has
-not come back by then is `CannotSay`.
+made in turn, within a quarter of the limit of an answer and at most 10 seconds: ankka lets a
+workflow use a leave only on its step's own thread. One that has not come back by then is
+`CannotSay`.
 
 | The reading | The asking | `mayRead` |
 |---|---|---|
 | `platform`, of a project | `GET /projects/{projectId}/readers/{subject}`, under the asker's leave | its `mayRead` |
-| `platform`, `GET /projects` | none: the list is the asker's own | `CannotSay` |
+| `platform`, `GET /projects` | for each project listed, `GET /projects/{projectId}/readers/{subject}`, under the asker's leave, until one is not `Yes` | an asking for each, with its `mayRead`; `CannotSay` where it was not answered or lists none |
 | `operation`, a `GET` without `x-ankka-answers-for-caller` | `HEAD` on the same path and query, under that person's own leave | `Yes` on `2xx`; `No` on `401`, `403`, `404`; `CannotSay` on anything else, or when their leave is refused |
 | `operation`, the `description` | `HEAD /_ankka/openapi.json`, under that person's own leave | as above |
 | `operation`, another method, or one that answers for its caller | none | `CannotSay` |

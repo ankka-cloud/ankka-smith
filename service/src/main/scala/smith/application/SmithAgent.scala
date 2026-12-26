@@ -68,7 +68,10 @@ final class SmithAgent(context: AgentContext, wiring: Wiring) extends Agent:
       .tools(
         FunctionTool
           .named("projects")
-          .describedAs("The projects the asker may read.")
+          .describedAs(
+            "The projects the asker may read. Only for a question that names no project: the other " +
+              "tools take a project by the name it is called."
+          )
           .handle(() => reading(reader.projects(asked.asker, _))),
         FunctionTool
           .named("services_of")
@@ -159,6 +162,8 @@ object SmithAgent:
        |- What was said before is there so that you understand the question. Read again what you need.
        |- You change nothing. When you are asked to change, start, stop or cancel something, use no
        |  tool.
+       |- When a question names a project, or what was said before does, read that project at once and
+       |  do not list the projects first.
        |- Say since when a service has its status when the platform gives it. When it does not, say
        |  that the platform reports no time.
        |- Name what could not be read. Do not guess at it.

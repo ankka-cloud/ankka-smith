@@ -81,6 +81,11 @@ signed in with `ankka login` in a profile of their own, and a `people.yaml` as i
 uv run --project stage smith-stage play stage/scenes/installation.yaml --people people.yaml
 ```
 
+A token in `people.yaml` is used as it is for the whole scene and is not renewed, so it must last
+that long: `installation.yaml` takes about 4 minutes, and up to 20 with a slow model, and a token of
+an installation lasts 5 minutes unless its issuer says otherwise. Where the installation's
+certificates come from an authority of its own, name its certificate in `SSL_CERT_FILE`.
+
 Then `stage/scenes/unclaimed.yaml`, and `stage/scenes/arrivals.yaml` with eleven people of `shop`.
 
 Expected: each report says `passed`. The scenes check:

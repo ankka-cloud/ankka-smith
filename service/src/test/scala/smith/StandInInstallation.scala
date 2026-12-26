@@ -86,6 +86,8 @@ final class StandInInstallation:
   def readings(standing: () => Vector[String])(given_ : Leaves): Readings =
     new LeaveReadings(given_):
       override def platform(leave: String, path: String): Reached =
+        // ankka refuses a leave used off its step's thread, and so does this.
+        given_.acting(leave): Unit
         // Under no leave that anybody gave: the smith's own identity, or somebody else's.
         if !leaves.contains(leave) then sent.add(Sent("", "GET", path)): Unit
         leaves.get(leave).filter(_ => standing().contains(leave)) match

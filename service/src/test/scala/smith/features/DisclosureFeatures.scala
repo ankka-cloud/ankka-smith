@@ -41,6 +41,12 @@ class DisclosureFeatures extends Features("answering/disclosure.feature"):
   When("{string} asks the smith which services of {string} are running") {
     (name: String, project: String) => asksServices(name, project)
   }
+  When("{string} asks the smith which projects there are") { (name: String) =>
+    mind.on("which projects are there", "projects" -> args())(results =>
+      ScriptedMind.answers(s"There are these: ${results.map(ScriptedMind.content).mkString}")
+    )
+    question = asks(meeting, seated(name), "Smith, which projects are there?")
+  }
   Then("the answer is given to the meeting") { () =>
     soonest("the answer is given to the meeting") {
       settled(meeting, question)
