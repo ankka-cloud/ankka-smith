@@ -50,5 +50,12 @@ What the smith does not do, and what it cannot promise.
 
 - **The scenarios run against a stand-in installation.** They show that the smith keeps its rules.
   They do not show that the platform refuses what the stand-in refuses; only a scene played on an
-  installation does.
-- **The time of an answer with a real model has not been measured.**
+  installation does. The scenes were last played on one on 2026-12-26: ankka `0.23.0`, on one
+  machine, with `claude-sonnet-5-6`.
+- **The time of an answer was measured there and nowhere else.** 115 of 115 answers about what is
+  running came within 10 seconds, half of them within 5.1. No answer from a service's own reading
+  operation was timed.
+- **What the model reads is its own choice, and changes from one playing to the next.** Where it
+  lists the asker's projects, as it may when a project cannot be read, the answer goes to the asker
+  alone, and so do those that follow it. `installation.yaml` fails at such a line: one of two
+  playings did.

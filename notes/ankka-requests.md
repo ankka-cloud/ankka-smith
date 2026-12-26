@@ -55,3 +55,11 @@ therefore run against a stand-in of its own (spec 001, research R-14). **Asked**
 a desk, that answer the control plane's read routes from what a test or `local.json` says: its
 organizations, projects, members and services. **Meanwhile**: the stand-in, and a scene played on
 an installation.
+
+### Askings side by side in a workflow's step
+Who may hear an answer is asked of every person present for every reading in its basis. A step's
+clients answer only on the step's own thread, so the askings are made one after another, and a
+meeting with many people in it waits for the sum of them. **Asked**: a way for a step to make
+several calls at once, as a step's clients or as a helper that carries the step's mark. **Needed
+by**: a meeting of many people. **Meanwhile**: in turn, for at most 10 seconds; what was not asked
+by then keeps the answer with its asker.
