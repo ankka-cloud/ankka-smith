@@ -4,6 +4,7 @@
     "image": "smith:latest",
     "runtime": "0.23.0",
     "actsForPeople": true,
+    "resources": { "instanceType": "medium" },
     "env": [
       { "name": "SMITH_NAME", "value": "smith" },
       { "name": "SMITH_MODEL", "value": "claude-sonnet-5-6" },

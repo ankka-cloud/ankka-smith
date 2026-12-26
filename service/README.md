@@ -34,7 +34,12 @@ desk refuses the reading.
 
 - make the project secret `smith` with the entries `venue-key` and `anthropic-api-key`;
 - write the installation's own issuer, its keys' address and its audience in the four
-  `ANKKA_AUTH_…` variables. The smith admits only people that issuer signed in.
+  `ANKKA_AUTH_…` variables. The smith admits only people that issuer signed in;
+- where the installation's certificates come from an authority of its own, add
+  `ANKKA_AUTH_INSTALLATION_CA` with the path of that authority's certificate in the container:
+  `/var/run/secrets/ankka/service/ca.crt` for the platform's.
+
+It asks for a `medium` instance. On a `small` one, of 512Mi, it uses nearly all its memory at rest.
 
 The installation must admit acting for people.
 
