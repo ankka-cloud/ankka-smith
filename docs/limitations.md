@@ -1,0 +1,54 @@
+# Limitations
+
+What the smith does not do, and what it cannot promise.
+
+## Words
+
+- **What was sent to a model cannot be taken back.** When a person takes back their words they are
+  removed from the meeting's record. A question that was already asked of the model, and the talk
+  shown with it, went to the model's provider and is kept there on the provider's terms.
+- **A meeting is held in memory whole.** Every utterance adds an entry to the meeting's state, never
+  its words. A meeting of many thousands of utterances becomes slow to answer in.
+
+## What can be read
+
+- **Only a service that serves an OpenAPI document has reading operations**, and only the ones
+  that document describes: every `GET` route, and any other marked `x-ankka-reads`. Of any other service the smith can say its status and nothing it holds.
+- **The smith reads and changes nothing.** Asked for a change, it says so.
+- **The status of a service has a time only where the platform gives one.** A service whose status
+  has not changed since the platform began to keep it has none, and the smith says that.
+
+## Who hears an answer
+
+- **An answer given to one person alone keeps their next answers with them.** The model is shown
+  what was answered before, so a later answer could repeat it. This lasts until the private answer
+  is 20 utterances back or they say yes to the meeting having it.
+- **Somebody who arrives late has the same effect** until the convener lets them read what came
+  before: an answer that follows one they were not present for goes to its asker alone.
+- **A seat nobody has claimed keeps every answer with its asker.** The smith cannot know what a
+  person it does not know may read.
+- **An administrator who is not a member of an organisation counts as a person who may not read its
+  projects**, because the platform's list of readers names members.
+- **Whether somebody may read what a service holds is asked with a `HEAD` request under their own
+  leave.** The service's route runs, and the request is in that person's traces.
+
+## Seats and leaves
+
+- **A venue that stops without saying that its seats left leaves them in the meeting**, and the
+  leaves of their people stand until their own bound.
+- **What people said before somebody came can be repeated to them.** The model is shown the last 20
+  utterances its asker may read, and an answer to the meeting can hold some of them, whoever has come
+  since. An answer that was given earlier is not repeated so.
+- **A claim code said in a long sentence is lost.** In an utterance of more than 12 words it claims
+  nothing and its claim is refused, so that nobody else can use it. The person starts another claim.
+- **A leave given after its meeting ended stands until its bound**, or until the person ends it. The
+  smith reads nothing with it.
+- **A question that was open when the smith was restarted is not answered.** It is said to be
+  unanswered, and can be asked again.
+
+## What the tests show
+
+- **The scenarios run against a stand-in installation.** They show that the smith keeps its rules.
+  They do not show that the platform refuses what the stand-in refuses; only a scene played on an
+  installation does.
+- **The time of an answer with a real model has not been measured.**

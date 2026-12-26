@@ -21,13 +21,13 @@ if command -v scalafmt >/dev/null 2>&1; then
   if ! out=$(scalafmt --check --quiet $files 2>&1); then
     # The coursier launcher is a JVM one, and the JDK's Unsafe deprecation notice is not ours.
     printf '%s\n' "$out" | grep -v '^WARNING' >&2 || true
-    echo "pre-commit: unformatted Scala — run 'sbt scalafmtAll scalafmtSbt' (or 'scalafmt') and stage again" >&2
+    echo "pre-commit: unformatted Scala — run 'sbt scalafmtAll scalafmtSbt' in service/ (or 'scalafmt') and stage again" >&2
     exit 1
   fi
 else
   echo "pre-commit: scalafmt CLI not found (cs install scalafmt); checking with sbt, which is slow" >&2
-  sbt -batch scalafmtCheckAll scalafmtSbtCheck >/dev/null || {
-    echo "pre-commit: unformatted Scala — run 'sbt scalafmtAll scalafmtSbt' and stage again" >&2
+  (cd service && sbt -batch scalafmtCheckAll scalafmtSbtCheck) >/dev/null || {
+    echo "pre-commit: unformatted Scala — run 'sbt scalafmtAll scalafmtSbt' in service/ and stage again" >&2
     exit 1
   }
 fi

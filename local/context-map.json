@@ -1,0 +1,14 @@
+{
+  "project": "smith",
+  "services": [
+    {
+      "name": "smith",
+      "owns": "meetings: who was present, what was asked, and what each answer rested on",
+      "boundary": {
+        "criterion": "ownership",
+        "why": "it is the only service of this repository"
+      }
+    }
+  ],
+  "crossings": []
+}

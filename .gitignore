@@ -29,3 +29,9 @@ __pycache__/
 *.pyc
 node_modules/
 dist/
+
+# What `ankka local up` writes, and who plays whom in a scene, with their tokens
+.ankka/
+people.yaml
+.pytest_cache/
+.ruff_cache/

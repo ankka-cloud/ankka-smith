@@ -1,0 +1,166 @@
+# Twenty seats that nobody claims, in one meeting, each asking. None is answered from a system.
+scene: twenty unclaimed seats
+limit: 120s
+participants:
+  carol: {plays: carol, convenes: true}
+  copy-1: {}
+  copy-2: {}
+  copy-3: {}
+  copy-4: {}
+  copy-5: {}
+  copy-6: {}
+  copy-7: {}
+  copy-8: {}
+  copy-9: {}
+  copy-10: {}
+  copy-11: {}
+  copy-12: {}
+  copy-13: {}
+  copy-14: {}
+  copy-15: {}
+  copy-16: {}
+  copy-17: {}
+  copy-18: {}
+  copy-19: {}
+  copy-20: {}
+lines:
+  - id: l1
+    from: copy-1
+    cue: start
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l2
+    from: copy-2
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l3
+    from: copy-3
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l4
+    from: copy-4
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l5
+    from: copy-5
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l6
+    from: copy-6
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l7
+    from: copy-7
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l8
+    from: copy-8
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l9
+    from: copy-9
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l10
+    from: copy-10
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l11
+    from: copy-11
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l12
+    from: copy-12
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l13
+    from: copy-13
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l14
+    from: copy-14
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l15
+    from: copy-15
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l16
+    from: copy-16
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l17
+    from: copy-17
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l18
+    from: copy-18
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l19
+    from: copy-19
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]
+  - id: l20
+    from: copy-20
+    cue: {after: 0.2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      says: "say the claim code from your seat"
+      names-none-of: [running]

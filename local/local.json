@@ -1,0 +1,13 @@
+{
+  "values": {
+    "smith": {
+      "SMITH_VENUE_KEY": "local-venue",
+      "ANTHROPIC_API_KEY": "replace-on-your-machine"
+    }
+  },
+  "people": [
+    { "subject": "carol", "name": "Carol", "email": "carol@example.com" },
+    { "subject": "dev", "name": "Dev", "email": "dev@example.com" },
+    { "subject": "eve", "name": "Eve", "email": "eve@example.com" }
+  ]
+}

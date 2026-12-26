@@ -3,8 +3,9 @@
 A colleague you invite to a meeting, who knows what your systems on
 [ankka](https://github.com/ankka-cloud/ankka) are doing and can have a new one built while you talk.
 
-Nothing is built yet. This repository holds the conventions and the specs; there is no image and no
-release.
+A meeting held in text is built: the service, and a stage that plays people in it. Speech, a real
+meeting, the surface's renders and having a system built are not. There is no release.
+[Limitations](docs/limitations.md) says what it does not do.
 
 ## What it is for
 
@@ -42,21 +43,38 @@ present, with what that person is allowed and no more.
 
 ## The parts
 
-| Path | What it will hold | Written in |
+| Path | What it holds, or will | Written in |
 |---|---|---|
 | `service/` | the meeting's record, the agents and the durable work, as an ankka service | Scala |
-| `edge/` | the meeting, the speech and the face: joins a call, hears, speaks; holds nothing | Python |
-| `screen/` | the renders of the meeting's surface: the smith's video, a shared screen, a phone | TypeScript |
+| `edge/` (not built) | the meeting, the speech and the face: joins a call, hears, speaks; holds nothing | Python |
+| `screen/` (not built) | the renders of the meeting's surface: the smith's video, a shared screen, a phone | TypeScript |
 | `stage/` | staged participants that play a written scene, in text, in speech or in a real meeting | with the half each level drives |
 
-The first spec, `specs/001-*`, is a meeting held in text: who is present, a question about a
-running system, the answer and what it rests on. Speech, a real meeting and forge come after it.
+## Trying it on one machine
+
+It needs Docker, JDK 21, sbt, `uv`, and the `ankka` command line at `0.23.0`.
+
+```bash
+(cd service && sbt Docker/publishLocal)
+(cd local && ankka local up)
+```
+
+[The quickstart](specs/001-meeting-in-text/quickstart.md) goes on from there: invite the smith, take
+a seat at a terminal, claim it, and ask. A scene plays the people instead:
+
+```bash
+uv run --project stage smith-stage play stage/scenes/two-people.yaml --people people.yaml
+```
+
+`people.yaml` says who plays whom and holds their tokens, so git ignores it.
 
 ## Working here
 
 ```bash
 just hooks    # the commit hooks, once per clone
 just check    # the living features, the glossary and the specs that name them
+just service  # every scenario against the whole service; needs Docker and uv
+just stage    # the stage's own tests
 ```
 
 Feature work is [spec-kit](https://github.com/github/spec-kit): one branch and one directory under

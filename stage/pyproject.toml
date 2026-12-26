@@ -1,0 +1,36 @@
+[project]
+name = "smith-stage"
+version = "0.0.0"
+description = "A text venue for ankka-smith, and staged participants that play a written scene in it"
+requires-python = ">=3.13"
+dependencies = [
+  "httpx>=0.28",
+  "pyyaml>=6.0",
+  "starlette>=0.50",
+  "uvicorn>=0.38",
+]
+
+[project.scripts]
+smith-stage = "smith_stage.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9.0", "pytest-xdist>=3.8", "ruff>=0.14"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/smith_stage"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# They wait for cues, each on a smith of its own, so they run beside each other.
+addopts = "-n 6"
