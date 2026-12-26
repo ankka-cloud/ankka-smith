@@ -150,7 +150,7 @@ lines:
   - id: l21
     from: dev
     cue: {after: 45}
-    says: "that is the first half, and time to restart the smith"
+    says: "that is the first half, so let us wait a moment"
     expect:
       replies: false
   - id: l22
