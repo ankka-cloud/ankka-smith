@@ -49,7 +49,7 @@ under 5 minutes (SC-008)
 response through the gateway ends at 15 seconds, so `wanted` waits at most 10 and `said` reconnects;
 a consumer or view is up to 300 ms behind
 
-**Scale/Scope**: as spec 001; one edge process a meeting; 43 scenarios added across 8 feature files
+**Scale/Scope**: as spec 001; one edge process a meeting; 46 scenarios added across 8 feature files
 
 ## Constitution Check
 
