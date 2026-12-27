@@ -62,11 +62,13 @@ else. Kinds added: `reading`,
 | Route | Body | Does |
 |---|---|---|
 | `PUT /venue/meetings/{id}/said/{number}/spoken` | `{edge, state, characters, why?, at}` | the venue's `spoken`, passed on as it came |
-| `PUT /venue/meetings/{id}/speaking/{seat}` | `{began?, ended?}` | the venue's `speech.began` and `speech.ended`, kept only as who is speaking now |
 
 The edge sends the `speak` with `wait` set to `SMITH_WAIT_FOR_SEAT`, and a `stop` when a seat
 speaks or joins while the venue is speaking it. It sends nothing it was told before it took the
 seat. What follows a stop is the service's to decide and arrives as further sayings.
+
+The venue's `speech.began` and `speech.ended` go no further than the edge, which uses them only
+to send `stop`.
 
 ## What an edge is never told
 

@@ -179,3 +179,11 @@ edge's image is built from `edge/Dockerfile`, runs with a read-only file system 
 5. That a person's display name is known where `Claimed` is said, or the smith says the seat's
    name only.
 6. Every sample in ankka's docs used for timers and key value entities, at the pinned version.
+
+## Found during implementation
+
+Nothing yet.
+
+## Design finished
+
+2026-12-27: analyze reported nothing above LOW.

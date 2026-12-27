@@ -75,10 +75,10 @@ Feature: The edge holds nothing
     Then the meeting has ended
     And the smith ends the leave "Dev" gave it
 
-  Scenario: another edge is started when the edge stops
+  Scenario: another edge takes the seat when the edge stops
     When the edge stops
-    Then another edge is started
-    And the smith holds a seat in the speech venue
+    Then another edge holds the seat of the smith
+    And the smith holds one seat in the speech venue
 
   Scenario: a second edge holds no seat
     Given the edge holds the seat of the smith

@@ -16,7 +16,6 @@ event holds words, and the smith is never given sound.
 | `speaking` | by number of what was said: when the edge began to speak it, how many characters were spoken, and how it ended (`Finished`, `Stopped(SeatSpoke)`, `Stopped(SeatJoined)`); kept for what was said to the meeting only |
 | `answers[].withheld` | for an answer first given to the meeting and then kept from it: why (`SeatJoined`, `EdgeReturned`), when, and how many characters had been spoken |
 | `seats[].voucher` | the venue's own mark of this joining of the seat, as the edge reported it |
-| `nowSpeaking` | the seats the venue says are speaking now; cleared when the edge is lost |
 
 ### Events
 
@@ -90,7 +89,7 @@ edge stops.
 
 ## SaidWords: what is added
 
-`kind` gains `Reading`, `HeardNothing`, `Claimed`, `RestAlone`, `CannotSit`. `marked`: the words with the smith's marks. `spoken`: the
+`kind` gains `Reading`, `HeardNothing`, `Claimed`, `RestAlone`. `marked`: the words with the smith's marks. `spoken`: the
 characters spoken and how it ended, copied from the meeting when the edge reports it, so a reply
 reads whole with how much of it was spoken (FR-017).
 

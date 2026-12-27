@@ -145,8 +145,9 @@ person's code spoken again from the third seat claims nothing.
 
 ### User Story 3 - The edge is stopped and started and the meeting goes on (Priority: P1)
 
-The edge holds the smith's seat in the venue and passes words both ways, and nothing more. Whoever runs the smith stops it in the
-middle of a meeting, or it fails, and another is started. The meeting, its seats, claims,
+The edge holds the smith's seat in the venue and passes words both ways, and nothing more.
+Whoever runs the smith stops it in the middle of a meeting, or it fails, and another takes the
+seat. The meeting, its seats, claims,
 utterances and answers are as they were, because none of them was ever in the edge. While the edge
 is away the smith hears nothing and speaks nothing. When it returns the smith takes the seats as
 the venue reports them: a seat the venue says never left keeps its claim; one that left has left;
@@ -176,7 +177,7 @@ is found where the stopped edge ran.
 - added `features/speech/edge.feature`: an answer that was being spoken when the edge stopped is given again
 - added `features/speech/edge.feature`: an answer that became ready while the edge was away is given when it returns
 - added `features/speech/edge.feature`: the meeting ends when no edge returns in time
-- added `features/speech/edge.feature`: another edge is started when the edge stops
+- added `features/speech/edge.feature`: another edge takes the seat when the edge stops
 - added `features/speech/edge.feature`: a second edge holds no seat
 
 ---
@@ -240,7 +241,8 @@ and fail against a venue that breaks one rule.
 ### User Story 6 - Words heard are taken back like words typed (Priority: P3)
 
 A person takes back their words in a meeting in speech. The words the smith heard them say go, as
-typed words do. There is no sound to remove, because the smith was never given any. A person can read, signed in,
+typed words do. There is no sound to remove, because the smith was never given any. A person can
+read, signed in,
 the words the smith heard them say, so they know what they would be taking back.
 
 **Why this priority**: The rule exists already; this story only shows that speech adds nothing a
@@ -290,8 +292,8 @@ heard, and takes them back; no place the meeting can be read from returns the wo
   *(`attending.feature`: the convener is told when the smith cannot take a seat in the venue)*
 - The venue removes the smith: the meeting ends; the smith does not come back.
   *(`attending.feature`: the meeting ends when the venue removes the smith)*
-- Two edges are started for one meeting: only one holds the smith's seat; the other takes none and
-  stops. *(`edge.feature`: a second edge holds no seat)*
+- Two edges are started for one meeting: only one holds the smith's seat; the other takes none.
+  *(`edge.feature`: a second edge holds no seat)*
 - A person the installation does not know speaks and never claims a seat: their words are kept as
   an unidentified seat's, and go only when the convener removes the meeting.
 - The venue reports words from no seat it can name: they are kept as an unidentified seat's and
@@ -343,7 +345,8 @@ venue unless one below says otherwise. "Said from a seat" there means, here, hea
 - **FR-009**: Speech the venue could not make out MUST be kept as an utterance without words, and
   the smith MUST NOT reply to it or read anything for it.
 - **FR-010**: No voice is recognised. Everything heard from a claimed seat MUST be taken as said by
-  the person who claimed it. When a seat is claimed, the smith MUST tell the meeting so.
+  the person who claimed it. When a seat is claimed, the smith MUST tell the meeting so. How a
+  person claims a seat is said to the meeting, since a speech venue says nothing to one seat only.
 
 **Claiming and yes, heard**
 
@@ -386,9 +389,8 @@ venue unless one below says otherwise. "Said from a seat" there means, here, hea
   reply, what may be spoken and to whom are decided where the meeting is kept. The one thing an
   edge does unasked is tell the venue to stop the smith's speech when a seat speaks or joins.
 - **FR-021**: When the edge stops for any reason other than the meeting ending or the venue
-  removing the smith, the meeting MUST NOT end, and another edge MUST take the smith's seat without anyone
-  doing anything; it is asked for until one does or FR-025 ends the
-  meeting. Seats, claims, utterances, answers and the way of addressing MUST be as they were.
+  removing the smith, the meeting MUST NOT end, and another edge MUST take the smith's seat without
+  anyone doing anything; one is asked for until it does or FR-025 ends the meeting. Seats, claims, utterances, answers and the way of addressing MUST be as they were.
 - **FR-022**: When an edge returns, the smith MUST take the seats as the venue reports them then. A
   claimed seat keeps its claim only where the venue reports it as the same seat and as never having
   left. A seat that left has left, with everything that follows for its person. Any other seat is
@@ -503,7 +505,8 @@ venue unless one below says otherwise. "Said from a seat" there means, here, hea
   later feature. The surface is steered as in text.
 - **A venue is admitted by the installation's operator**, who lists the venues a convener may name
   and supplies what admits the smith to each.
-- **One language in a meeting**, which the installation sets; English unless set otherwise.
+- **One language in a meeting.** The venue says which; the smith's own words are English in this
+  feature, whatever the venue says.
 - **The answer to the asker alone is read, not heard.** The asker reads it signed in, on their own
   surface, as in text. Speaking it to one seat only is a later feature.
 - **The convener ends the meeting, sets the way of addressing and removes the meeting as in

@@ -23,7 +23,7 @@ Expected: all green. `SpeechCriteriaSuite` prints SC-001 to SC-009 with what was
 ```bash
 (cd service && sbt Docker/publishLocal)
 (cd local && ankka local up)
-uv run --project stage smith-stage speech-venue --smith http://localhost:9000 --port 8089 &
+uv run --project stage smith-stage speech-venue --port 8089 &
 SMITH_URL=http://localhost:9000 SMITH_VENUE_KEY=local-venue \
 SMITH_SPEECH_VENUES=ws://localhost:8089 SMITH_SPEECH_VENUE_KEY=local \
   uv run --project edge smith-edge &
