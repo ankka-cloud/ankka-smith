@@ -36,6 +36,8 @@
   its person's alone, and the stage plays speech in a venue of its own.
 - Google Meet is named because the owner chose it as the feature's scope; no other product or
   technology is named.
-- Five edge cases have no scenario of their own: a question heard wrongly, the edge stopping while
-  a claim code is spoken, two edges for one meeting, a sound from no seat, and a venue that never
-  lets the smith in ending the meeting. `/speckit-clarify` settles whether each becomes one.
+- `/speckit-clarify` settled four more: the words of a seat never claimed, sound leaving the
+  installation, who starts another edge, and the six glossary terms. Two edge cases became
+  scenarios there (a second edge, a sound from no seat).
+- Two edge cases have no scenario of their own and rest on a requirement: a question heard wrongly
+  (001 FR-039) and the edge stopping while a claim code is spoken (FR-011, FR-023).

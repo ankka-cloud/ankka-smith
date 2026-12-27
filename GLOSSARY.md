@@ -78,35 +78,35 @@ Where a meeting takes place: it gives each participant a seat and carries what e
 seat says. A text venue carries typed words.
 
 ### speech venue
-*Proposed.* A venue that carries what each seat says as sound, and reports which seat a sound came
+A venue that carries what each seat says as sound, and reports which seat a sound came
 from. Google Meet is one; the stage supplies another.
 
 ### edge
-*Proposed.* The part of the smith that holds its seat in a speech venue: through it the smith hears
+The part of the smith that holds its seat in a speech venue: through it the smith hears
 and speaks. It holds nothing of the meeting, and may be stopped and another started.
 
 Avoid: connector, gateway, client
 
 ### away
-*Proposed.* The edge is away from when it stops until an edge returns: the smith hears and speaks
+The edge is away from when it stops until an edge returns: the smith hears and speaks
 nothing in the meeting.
 
 Avoid: offline, disconnected, down
 
 ### hear
-*Proposed.* To take what a seat says in a speech venue as words. What is heard is kept as an
+To take what a seat says in a speech venue as words. What is heard is kept as an
 utterance; the sound is not kept.
 
 Avoid: transcribe, listen, recognise
 
 ### speak
-*Proposed.* To say a reply as sound in a speech venue, so that every seat in it hears it. What the
+To say a reply as sound in a speech venue, so that every seat in it hears it. What the
 smith speaks is also kept in words.
 
 Avoid: voice, announce, read out
 
 ### sound
-*Proposed.* What a speech venue carries from a seat before it is heard as words. It is never kept.
+What a speech venue carries from a seat before it is heard as words. It is never kept.
 
 Avoid: audio, recording
 

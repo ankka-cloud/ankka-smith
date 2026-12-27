@@ -74,3 +74,14 @@ Feature: The edge holds nothing
     When "5" minutes pass and no edge returns
     Then the meeting has ended
     And the smith ends the leave "Dev" gave it
+
+  Scenario: another edge is started when the edge stops
+    When the edge stops
+    Then another edge is started
+    And the smith holds a seat in the speech venue
+
+  Scenario: a second edge holds no seat
+    Given the edge holds the seat of the smith
+    When a second edge is started
+    Then the second edge holds no seat
+    And the smith holds one seat in the speech venue

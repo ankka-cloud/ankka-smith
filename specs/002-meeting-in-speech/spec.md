@@ -47,6 +47,18 @@ The people it serves:
   supplies the text venue: staged participants speak their lines and hear the smith through the
   same edge. Every scenario runs there. Google Meet is shown by a scene played in it on demand, and
   the limitations say when it last was.
+- Q: Are the words heard from a seat nobody ever claims kept? → A: Yes, as in text. Every utterance
+  is kept; the smith says on arriving that it keeps the words it hears. Only the convener removing
+  the meeting removes the words of a seat that was never claimed.
+- Q: May the sound of a meeting leave the installation to be heard and spoken? → A: Yes, to services
+  the installation's operator chooses. The smith says on arriving that what it hears leaves the
+  installation for that, and the limitations say the sound is handled there on those services'
+  terms.
+- Q: When the edge stops and the meeting has not ended, who starts another? → A: Nobody has to.
+  Another is started by itself, and is asked for until one holds the smith's seat or the limit ends
+  the meeting. An operator stopping one on purpose is treated the same.
+- Q: Do the proposed glossary terms stand? → A: Yes, all six: speech venue, edge, away, hear, speak
+  and sound.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -72,11 +84,12 @@ matches the systems, the utterance holds the words heard, and nothing holds the 
 - added `features/meeting/attending.feature`: the convener is told when the smith cannot take a seat in the venue
 - added `features/meeting/attending.feature`: the smith leaves the venue when the meeting ends
 - added `features/meeting/attending.feature`: the meeting ends when the venue removes the smith
-- added `features/meeting/attending.feature`: the smith tells a meeting in speech that it keeps the words it hears
+- added `features/meeting/attending.feature`: the smith tells a meeting in speech that it keeps the words it hears and where the sound goes
 - added `features/speech/hearing.feature`: what a seat says in a speech venue is kept as an utterance of the words heard
 - added `features/speech/hearing.feature`: the sound of what a seat says is never kept
 - added `features/speech/hearing.feature`: what two seats say at once is kept as two utterances
 - added `features/speech/hearing.feature`: what the smith says is never heard as a seat's utterance
+- added `features/speech/hearing.feature`: a sound the venue reports from no seat is an unidentified seat's
 - added `features/speech/hearing.feature`: speech the smith cannot make out is kept without words and is not replied to
 - added `features/speech/speaking.feature`: an answer given to the meeting is spoken
 - added `features/speech/speaking.feature`: an answer given to the asker alone is not spoken
@@ -143,6 +156,8 @@ is found where the stopped edge ran.
 - added `features/speech/edge.feature`: an answer that was being spoken when the edge stopped is given again
 - added `features/speech/edge.feature`: an answer that became ready while the edge was away is given when it returns
 - added `features/speech/edge.feature`: the meeting ends when no edge returns in time
+- added `features/speech/edge.feature`: another edge is started when the edge stops
+- added `features/speech/edge.feature`: a second edge holds no seat
 
 ---
 
@@ -253,9 +268,12 @@ of them exists anywhere.
 - Whoever controls the venue removes the smith: the meeting ends; the smith does not come back.
   *(`attending.feature`: the meeting ends when the venue removes the smith)*
 - Two edges are started for one meeting: only one holds the smith's seat; the other takes none and
-  stops.
+  stops. *(`edge.feature`: a second edge holds no seat)*
+- A person the installation does not know speaks and never claims a seat: their words are kept as
+  an unidentified seat's, and go only when the convener removes the meeting.
 - The venue tells the smith that a sound came from no seat it can name: the speech is kept as an
-  unidentified seat's and nothing is read for it.
+  unidentified seat's and nothing is read for it. *(`hearing.feature`: a sound the venue reports
+  from no seat is an unidentified seat's)*
 
 ## Requirements *(mandatory)*
 
@@ -275,7 +293,8 @@ venue unless one below says otherwise. "Said from a seat" there means, here, hea
   the installation sets (5 minutes by default).
 - **FR-003**: On arriving, the smith MUST say to the meeting, in speech, what the meeting held in
   text has it tell (what it is, that it answers only a person who has claimed a seat, how to claim
-  one), and that it keeps the words it hears and how a person takes theirs back.
+  one), that it keeps the words it hears and how a person takes theirs back, and that what it
+  hears leaves the installation to be turned into words.
 - **FR-004**: The smith MUST leave the venue when the meeting ends. When the venue removes the
   smith's seat, the meeting MUST end and the smith MUST NOT take a seat again.
 
@@ -284,7 +303,7 @@ venue unless one below says otherwise. "Said from a seat" there means, here, hea
 - **FR-005**: What a seat says MUST be kept as an utterance of that seat: the words heard, the
   seat, its person once claimed, and the time. The seat an utterance is kept under MUST be the seat
   the venue reports the sound came from; where the venue names none, the speech is an unidentified
-  seat's.
+  seat's. The words of an unidentified seat are kept as any are.
 - **FR-006**: The sound of what is said MUST NOT be kept anywhere, by any part of the smith, once
   its words have been heard. Only words are kept.
 - **FR-007**: What seats say at the same time MUST be kept as separate utterances, each under its
@@ -331,8 +350,9 @@ venue unless one below says otherwise. "Said from a seat" there means, here, hea
 - **FR-020**: The edge MUST decide nothing. Which seat said what is the venue's report; whether to
   reply, what may be spoken and to whom are decided where the meeting is kept.
 - **FR-021**: When the edge stops for any reason other than the meeting ending or the venue
-  removing the smith, the meeting MUST NOT end, and another edge MUST be able to take the smith's
-  seat. Seats, claims, utterances, answers and the way of addressing MUST be as they were.
+  removing the smith, the meeting MUST NOT end, and another edge MUST be started, without anyone
+  doing anything, and take the smith's seat; it is asked for until one does or FR-025 ends the
+  meeting. Seats, claims, utterances, answers and the way of addressing MUST be as they were.
 - **FR-022**: When an edge returns, the smith MUST take the seats as the venue reports them then. A
   claimed seat keeps its claim only where the venue reports it as the same seat and as never having
   left. A seat that left has left, with everything that follows for its person. Any other seat is
@@ -395,7 +415,7 @@ venue unless one below says otherwise. "Said from a seat" there means, here, hea
   claim the first time; of 20 codes spoken with one word wrong or missing, none claims a seat.
 - **SC-004**: Of 100 lines spoken clearly by staged participants, at least 95 are kept with the
   words of the line.
-- **SC-005**: With the edge stopped at 10 different moments of a scene and another started, no
+- **SC-005**: With the edge stopped at 10 different moments of a scene and another starting by itself, no
   seat, claim, answer or utterance already kept is lost; no person present has to claim again; the
   meeting takes its next question within 30 seconds of the new edge starting; and nothing of the
   meeting is found where any stopped edge ran.
@@ -428,7 +448,8 @@ venue unless one below says otherwise. "Said from a seat" there means, here, hea
   is a later feature. The surface is steered as in text.
 - **Hearing and speaking are done by services the installation's operator chooses**, reached with
   keys the operator supplies, as the model is. What is spoken in a meeting goes to them as sound
-  and is kept there on their terms; the limitations say so. What they cost is counted per meeting
+  and is handled there on their terms; the smith says on arriving that it does, and the limitations
+  say so. What they cost is counted per meeting
   and not limited in this feature.
 - **One language in a meeting**, which the installation sets; English unless set otherwise.
 - **The answer to the asker alone is read, not heard.** The asker reads it signed in, on their own

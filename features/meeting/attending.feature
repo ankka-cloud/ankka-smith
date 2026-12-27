@@ -70,10 +70,11 @@ Feature: The smith attends a meeting
     Then the meeting has ended
     And the smith holds no seat in the speech venue
 
-  Scenario: the smith tells a meeting in speech that it keeps the words it hears
+  Scenario: the smith tells a meeting in speech that it keeps the words it hears and where the sound goes
     Given "Carol" has invited the smith to a meeting in a speech venue
     When the smith arrives at the meeting
     Then the smith tells the meeting that it is the smith
     And the smith tells the meeting that it keeps the words it hears
     And the smith tells the meeting how a person takes back their words
+    And the smith tells the meeting that the sound it hears leaves the installation
     And everything the smith tells the meeting is spoken

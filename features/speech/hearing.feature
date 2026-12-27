@@ -32,3 +32,8 @@ Feature: The smith hears a meeting held in speech
     Then an utterance of "Dev" is kept without words
     And the smith replies nothing
     And the smith makes no reading
+
+  Scenario: a sound the venue reports from no seat is an unidentified seat's
+    When the speech venue reports the sound of "Smith, which services are running?" from no seat
+    Then an utterance of an unidentified seat holds the words "Smith, which services are running?"
+    And the smith makes no reading
