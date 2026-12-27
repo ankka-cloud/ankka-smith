@@ -1,5 +1,5 @@
 val ankkaVersion   = "0.23.0"
-val surfaceVersion = "0.2.0"
+val surfaceVersion = "0.3.0"
 
 ThisBuild / scalaVersion := "3.9.0"
 ThisBuild / resolvers += "ankka" at "https://maven.ankka.cloud"
@@ -29,7 +29,7 @@ lazy val smith = project
       "cloud.ankka"   %% "ankka-testkit"        % ankkaVersion % Test,
       "org.scalameta" %% "munit"                % "1.3.7"      % Test
     ),
-    // ankka-surface 0.2.0 was built against ankka 0.21.0, and sbt refuses to pick a newer one by
+    // ankka-surface 0.3.0 was built against ankka 0.21.0, and sbt refuses to pick a newer one by
     // itself. That it runs on this version is what VerifyFirstSuite checks.
     libraryDependencySchemes ++= Seq("ankka-sdk", "ankka-runtime", "ankka-http", "ankka-core").map(
       "cloud.ankka" %% _ % VersionScheme.Always
