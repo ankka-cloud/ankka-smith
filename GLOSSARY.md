@@ -77,6 +77,39 @@ Avoid: host, owner, organiser
 Where a meeting takes place: it gives each participant a seat and carries what each
 seat says. A text venue carries typed words.
 
+### speech venue
+*Proposed.* A venue that carries what each seat says as sound, and reports which seat a sound came
+from. Google Meet is one; the stage supplies another.
+
+### edge
+*Proposed.* The part of the smith that holds its seat in a speech venue: through it the smith hears
+and speaks. It holds nothing of the meeting, and may be stopped and another started.
+
+Avoid: connector, gateway, client
+
+### away
+*Proposed.* The edge is away from when it stops until an edge returns: the smith hears and speaks
+nothing in the meeting.
+
+Avoid: offline, disconnected, down
+
+### hear
+*Proposed.* To take what a seat says in a speech venue as words. What is heard is kept as an
+utterance; the sound is not kept.
+
+Avoid: transcribe, listen, recognise
+
+### speak
+*Proposed.* To say a reply as sound in a speech venue, so that every seat in it hears it. What the
+smith speaks is also kept in words.
+
+Avoid: voice, announce, read out
+
+### sound
+*Proposed.* What a speech venue carries from a seat before it is heard as words. It is never kept.
+
+Avoid: audio, recording
+
 ### seat
 One participant's place in a meeting as the venue reports it: a name the venue shows,
 and what is said from it. The name proves nothing.
@@ -213,4 +246,4 @@ What the stage gives when a scene ends: whether it passed or failed, and every l
 reply, answer, basis and expectation.
 
 ## Everyday words
-anyone, asked, asks, attends, cancel, changes, convened, customer, empty, ended, ends, everyone, expected, expects, failed, finish, finishes, gave, given, gives, happen, hold, holds, how, invites, joins, judges, kept, know, late, leaves, left, limit, list, lists, longer, made, make, makes, many, minutes, moves, name, named, names, never, nobody, note, nothing, order, orders, pass, passed, play, plays, reader, refused, removes, result, results, said, says, sets, shows, someone, something, started, starts, tells, text, time, twice, what, which, who, whose, why, within, without, arrives, invited
+anyone, asked, asks, attends, cancel, changes, convened, customer, empty, ended, ends, everyone, expected, expects, failed, finish, finishes, gave, given, gives, happen, hold, holds, how, invites, joins, judges, kept, know, late, leaves, left, limit, list, lists, longer, made, make, makes, many, minutes, moves, name, named, names, never, nobody, note, nothing, order, orders, pass, passed, play, plays, reader, refused, removes, result, results, said, says, sets, shows, someone, something, started, starts, tells, text, time, twice, what, which, who, whose, why, within, without, arrives, invited, heard, spoken, part, whole, stops, stopped, rest, went, keeps, everything, whatever, returns, ready, once, much

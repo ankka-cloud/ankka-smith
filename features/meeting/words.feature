@@ -47,3 +47,16 @@ Feature: A person's words can be taken back
     And the meeting has ended
     When "Carol" removes the meeting
     Then no utterance, answer or basis of the meeting is kept
+
+  Scenario: a person reads the words the smith heard them say
+    Given the meeting is in a speech venue
+    And "Dev" said "Smith, which services are running?"
+    When "Dev" reads their utterances
+    Then "Dev" is given the words the smith heard
+
+  Scenario: words heard are taken back as words typed are
+    Given the meeting is in a speech venue
+    And "Dev" said "Smith, which services are running?"
+    When "Dev" takes back their words
+    Then no utterance of "Dev" holds words
+    And no sound of what "Dev" said is kept
