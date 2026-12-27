@@ -78,14 +78,14 @@ Where a meeting takes place: it gives each participant a seat and carries what e
 seat says. A text venue carries typed words.
 
 ### speech venue
-A venue that carries what each seat says as sound, and reports which seat a sound came
-from. Google Meet is one; the stage supplies another.
+A venue that hears what each seat says and tells the smith the words, and speaks what the smith
+gives it. The conferencing system of the ankka family is one; the stage supplies a stand-in.
 
 ### edge
-The part of the smith that holds its seat in a speech venue: through it the smith hears
-and speaks. It holds nothing of the meeting, and may be stopped and another started.
+The part of the smith that holds its seat in a speech venue and passes words between the venue
+and the smith. It holds nothing of the meeting, and may be stopped and another started.
 
-Avoid: connector, gateway, client
+Avoid: connector, gateway, client, bridge
 
 ### away
 The edge is away from when it stops until an edge returns: the smith hears and speaks
@@ -94,21 +94,34 @@ nothing in the meeting.
 Avoid: offline, disconnected, down
 
 ### hear
-To take what a seat says in a speech venue as words. What is heard is kept as an
-utterance; the sound is not kept.
+To be told by a speech venue the words a seat said. What is heard is kept as an utterance.
 
 Avoid: transcribe, listen, recognise
 
 ### speak
-To say a reply as sound in a speech venue, so that every seat in it hears it. What the
-smith speaks is also kept in words.
+To give a speech venue the words of a reply, which the venue says so that every seat hears
+them. What the smith speaks is also kept in words.
 
 Avoid: voice, announce, read out
 
 ### sound
-What a speech venue carries from a seat before it is heard as words. It is never kept.
+What a seat's speech is before a speech venue has heard it as words, and what the venue makes
+of the smith's words. It is the venue's alone: the smith is never given it.
 
 Avoid: audio, recording
+
+### marks
+What the smith adds to the words of a reply to say how a speech venue speaks them: a
+pause, a stress, how a name, a number or a time is read. Marks change no word, and only the smith
+makes them.
+
+Avoid: markup, tags, SSML
+
+### interface
+What a speech venue and the smith tell each other, written down as rules a venue keeps
+or breaks.
+
+Avoid: protocol, API
 
 ### seat
 One participant's place in a meeting as the venue reports it: a name the venue shows,
@@ -246,4 +259,4 @@ What the stage gives when a scene ends: whether it passed or failed, and every l
 reply, answer, basis and expectation.
 
 ## Everyday words
-anyone, asked, asks, attends, cancel, changes, convened, customer, empty, ended, ends, everyone, expected, expects, failed, finish, finishes, gave, given, gives, happen, hold, holds, how, invites, joins, judges, kept, know, late, leaves, left, limit, list, lists, longer, made, make, makes, many, minutes, moves, name, named, names, never, nobody, note, nothing, order, orders, pass, passed, play, plays, reader, refused, removes, result, results, said, says, sets, shows, someone, something, started, starts, tells, text, time, twice, what, which, who, whose, why, within, without, arrives, invited, heard, spoken, part, whole, stops, stopped, rest, went, keeps, everything, whatever, returns, ready, once, much
+anyone, asked, asks, attends, cancel, changes, convened, customer, empty, ended, ends, everyone, expected, expects, failed, finish, finishes, gave, given, gives, happen, hold, holds, how, invites, joins, judges, kept, know, late, leaves, left, limit, list, lists, longer, made, make, makes, many, minutes, moves, name, named, names, never, nobody, note, nothing, order, orders, pass, passed, play, plays, reader, refused, removes, result, results, said, says, sets, shows, someone, something, started, starts, tells, text, time, twice, what, which, who, whose, why, within, without, arrives, invited, heard, spoken, part, whole, stops, stopped, rest, went, keeps, everything, whatever, returns, ready, once, much, latest, rule, against, checks, broken

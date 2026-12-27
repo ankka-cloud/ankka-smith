@@ -31,13 +31,11 @@
 
 ## Notes
 
-- Four decisions were asked of the owner while the spec was written and are under
-  `## Clarifications`: the venue is a meeting product, the product is Google Meet, a claimed seat is
-  its person's alone, and the stage plays speech in a venue of its own.
-- Google Meet is named because the owner chose it as the feature's scope; no other product or
-  technology is named.
-- `/speckit-clarify` settled four more: the words of a seat never claimed, sound leaving the
-  installation, who starts another edge, and the six glossary terms. Two edge cases became
-  scenarios there (a second edge, a sound from no seat).
+- The scope changed once, during the plan: the venue was first Google Meet, and became a
+  conferencing system of the ankka family reached through an interface this feature writes down.
+  The spec, its scenarios and the glossary were rewritten and the checker run again before the plan
+  went on. Every decision is under `## Clarifications`.
+- No product or technology is named in a requirement. Deepgram and ElevenLabs appear once, in a
+  clarification, as a note for the venue's own project.
 - Two edge cases have no scenario of their own and rest on a requirement: a question heard wrongly
   (001 FR-039) and the edge stopping while a claim code is spoken (FR-011, FR-023).

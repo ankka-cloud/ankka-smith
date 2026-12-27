@@ -103,3 +103,9 @@ Feature: A scene played by staged participants
     When the stage plays the scene in a speech venue
     Then the scene ends as passed
     And the report holds the same lines, replies and results
+
+  Scenario: the stage checks a speech venue against the interface
+    Given a speech venue that keeps every rule of the interface but one
+    When the stage checks the speech venue against the interface
+    Then the report names that rule as broken
+    And the report names every other rule as kept

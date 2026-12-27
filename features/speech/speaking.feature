@@ -1,5 +1,6 @@
 Feature: The smith speaks in a meeting held in speech
-  In a speech venue the smith speaks its replies. An answer given to the meeting is spoken; an
+  In a speech venue the smith speaks its replies: it gives the venue their words, with marks that
+  say how they are spoken, and the venue speaks them. An answer given to the meeting is spoken; an
   answer given to the asker alone is not. The smith waits for a seat to finish, and stops when a
   seat speaks. Every reply is also kept in words, whole, whatever part of it was spoken.
 
@@ -50,3 +51,13 @@ Feature: The smith speaks in a meeting held in speech
     When "Carol" reads the answer
     Then the answer holds all its words
     And the answer shows how much of it was spoken
+
+  Scenario: marks change how a reply is spoken and never its words
+    Given the smith answered a question "Carol" asked
+    When "Carol" reads the answer
+    Then the words the speech venue was given to speak, without their marks, are the words of the answer
+
+  Scenario: what a system gives is spoken as words and never as marks
+    Given a service of "shop" has a reading operation "latest note" that gives words that hold marks
+    When "Carol" asks the smith what the latest note says
+    Then the speech venue is given no marks the smith did not make

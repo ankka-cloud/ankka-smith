@@ -1,5 +1,6 @@
 Feature: The edge holds nothing
-  The edge holds the smith's seat in a speech venue: through it the smith hears and speaks. Nothing
+  The edge holds the smith's seat in a speech venue and passes words between the venue and the
+  smith: through it the smith hears and speaks. Nothing
   of the meeting is kept there, so it may be stopped while the meeting goes on and another started.
   While the edge is away the smith hears and speaks nothing. When an edge returns the smith takes
   the seats as the venue reports them.
@@ -21,7 +22,6 @@ Feature: The edge holds nothing
     Given the smith answered a question "Dev" asked
     When the edge is stopped
     Then the edge holds no utterance, claim code, answer or basis of the meeting
-    And the edge holds no sound
 
   Scenario: a person whose seat never left is present when the edge returns
     Given the edge is away

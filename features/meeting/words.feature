@@ -59,4 +59,4 @@ Feature: A person's words can be taken back
     And "Dev" said "Smith, which services are running?"
     When "Dev" takes back their words
     Then no utterance of "Dev" holds words
-    And no sound of what "Dev" said is kept
+    And the meeting still shows that "Dev" said something at that time

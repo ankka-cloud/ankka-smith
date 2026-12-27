@@ -1,7 +1,7 @@
 Feature: The smith hears a meeting held in speech
-  In a speech venue what a seat says arrives as sound. The smith hears it, keeps the words heard as
-  that seat's utterance, and keeps no sound. It recognises no voice: the seat a sound came from is
-  the venue's report, and what the smith itself speaks is never a seat's.
+  A speech venue hears what each seat says and tells the smith the words. The smith keeps the
+  words heard as that seat's utterance and is never given sound. It recognises no voice: the seat
+  words came from is the venue's report, and what the smith itself speaks is never a seat's.
 
   Background:
     Given an installation with the persons "Carol" and "Dev"
@@ -12,10 +12,10 @@ Feature: The smith hears a meeting held in speech
     When "Dev" says "Smith, which services are running?"
     Then an utterance is kept with the seat, the person "Dev", the time and the words heard
 
-  Scenario: the sound of what a seat says is never kept
-    Given "Dev" said "Smith, which services are running?"
-    When "Carol" ends the meeting
-    Then no sound of what "Dev" said is kept
+  Scenario: the smith refuses sound
+    When the speech venue gives the smith the sound of what "Dev" said
+    Then the speech venue is refused
+    And no utterance is kept
 
   Scenario: what two seats say at once is kept as two utterances
     When "Carol" says "we should ask about stock" while "Dev" says "Smith, which services are running?"
@@ -23,7 +23,7 @@ Feature: The smith hears a meeting held in speech
     And an utterance of "Dev" holds the words "Smith, which services are running?"
 
   Scenario: what the smith says is never heard as a seat's utterance
-    Given the seat of "Dev" gives the sound of what the smith speaks back to the meeting
+    Given the speech venue hears what the smith speaks from the seat of "Dev"
     When the smith speaks a reply to the meeting
     Then no utterance of "Dev" holds words of that reply
 
@@ -33,7 +33,7 @@ Feature: The smith hears a meeting held in speech
     And the smith replies nothing
     And the smith makes no reading
 
-  Scenario: a sound the venue reports from no seat is an unidentified seat's
-    When the speech venue reports the sound of "Smith, which services are running?" from no seat
+  Scenario: words the venue reports from no seat are an unidentified seat's
+    When the speech venue reports the words "Smith, which services are running?" from no seat
     Then an utterance of an unidentified seat holds the words "Smith, which services are running?"
     And the smith makes no reading
