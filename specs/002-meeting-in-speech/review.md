@@ -42,6 +42,7 @@ split is the service with the interface, then the edge with the stand-in venue, 
   person asked.
   Suggestion: pass the manner to the guard and compare `Plain.of(heard, name, heardAs)` with
   `Plain.of(said, name, heardAs)`. Add the case to `EchoSuite`, and one through the endpoint.
+  Resolved: the guard reads what was heard as a yes is read, spellings included; a test of the rule and a scenario through the venue and the edge, both red with the old guard, 6e86d00
 
 - `service/src/main/scala/smith/domain/Echo.scala:20` — issue (blocking): an echo that ends inside a
   word is not recognised. `containsSlice` needs whole words, but a speech that is stopped (V-08, V-09,
@@ -52,6 +53,7 @@ split is the service with the interface, then the edge with the stand-in venue, 
   echoes a reply that finished; the stand-in already echoes `words[:characters]` on a stop.
   Suggestion: let the last word heard, and the first, match as part of a word of the saying when the
   run is otherwise long enough. Add a scenario that stops a reply while the seat echoes.
+  Resolved: the first and last words may be parts of words, numerals included; a test and a scenario that stops a reply inside a word, both red with the old guard, 6e86d00
 
 ## Should fix
 
@@ -65,12 +67,14 @@ split is the service with the interface, then the edge with the stand-in venue, 
   Suggestion: expected before merge, either way. State it in `docs/limitations.md`, or
   close it. Only the code's hash is kept, so part of a code cannot be tied to its claim; `meantACode`
   already guesses that one was attempted, and could be what asks the person for a new claim.
+  Resolved: kept as FR-011 has it, by the person's decision; `docs/limitations.md` says what it risks and what to do, 540b97e
 
 - `docs/limitations.md:48` — issue (non-blocking): the page says three or more of the smith's words are
   taken as an echo, but not that fewer are taken as the person's. `EchoSuite` fixes `Echo.is("Smith,
   yes", said) == false`, so that fragment heard back from the convener's seat is a yes. The trade is
   reasonable, since a person must be able to answer quickly, but it is an exception to FR-008's MUST.
   Suggestion: say so on this line and in FR-008.
+  Resolved: said in `docs/limitations.md` and in FR-008, 540b97e
 
 - `service/src/main/scala/smith/domain/Meeting.scala:1158` — issue (non-blocking): when an edge dies
   mid-speech the record says 0 characters were spoken. `SpeakingBegan` stores 0 and `HeardNothing`
@@ -78,6 +82,7 @@ split is the service with the interface, then the edge with the stand-in venue, 
   `edge-returned` (line 1181) shows `spokenCharacters: 0`, which tells its asker the meeting heard none
   of a now-private answer when it may have heard most of it. FR-017 asks for how much was spoken.
   Suggestion: make the count optional and leave it out where nobody reported it.
+  Resolved: the count is left out where the edge was lost before it could be told, in the record and in the answer; the person agreed the contract's change, 30cf53d
 
 - `specs/002-meeting-in-speech/contracts/venue-interface.md:43` — issue (non-blocking): the interface
   gives `heard` no length limit, but the service refuses more than 4,000 characters
@@ -85,6 +90,7 @@ split is the service with the interface, then the edge with the stand-in venue, 
   stretch of speech is lost and nobody in the meeting is told. FR-005 says what a seat says MUST be
   kept. The venue is built from this page alone.
   Suggestion: put the limit in the `heard` row, and have `check-venue` or the edge name the breach.
+  Resolved: the interface says at most 4,000 characters, which the person agreed; the stand-in tells a longer stretch in parts and the edge names the breach, ec602e3
 
 - `edge/README.md:30` — issue (non-blocking): `SMITH_WAIT_FOR_SEAT` is described as "how long to wait
   to be let in". It is how long the venue holds the smith's speech while a seat is speaking, as
@@ -92,35 +98,44 @@ split is the service with the interface, then the edge with the stand-in venue, 
   slower to speak.
   Suggestion: "how long the venue holds the smith's speech for a seat that is speaking, `5s` unless
   set".
+  Resolved: described as what it is, 540b97e
 
 - Commit `567dc07` — todo: `ended` on `GET /meetings/{id}` changes from a time to `{at, why}`, and the
   commit has neither `!` nor a `BREAKING CHANGE:` footer, which `.githooks/commit-msg` asks of a
   breaking change. The pull request title becomes the squash commit, so marking it there is enough.
+  Resolved: the pull request's title carries `!` and its body a `BREAKING CHANGE:` footer
 
 ## Nits
 
 - `specs/001-meeting-in-text/data-model.md:57` — nitpick (non-blocking): still says a claim code is 3
   words of 2,048 and 33 bits. It is now 4 of 1,401. `contracts/meetings-http.md` of the same spec was
   corrected for `ended`.
+  Resolved: 4 words of 1,401, 41.8 bits, 540b97e
 - `service/src/main/scala/smith/Main.scala:49` — nitpick (non-blocking): `SMITH_EDGE_HOLD` takes any
   positive time, but edges renew every 2 seconds, so 2 seconds or less loses every hold. Refuse it at
   start.
+  Resolved: less than 3 seconds is refused at the start, ca2ea57
 - `edge/src/smith_edge/passing.py:127` — nitpick (non-blocking): "the hold is lost" is not the only
   reason `joined` is refused. A venue seat whose id is `unnamed` is refused too, and the edge then keeps
   the seat and never speaks again. Reserve the id in the interface, or end the hold here.
+  Left: nit. Reserving the id changes the interface; no venue that makes its own ids would give it
 - `edge/Dockerfile:4` — nitpick (non-blocking): both base images are pinned by tag and not by digest,
   and no CI job builds the image, so a break in it shows only when an operator builds it.
+  Left: nit. The service's image is pinned the same way; both belong in one change
 - `service/src/main/scala/smith/api/VenueEndpoint.scala:30` — nitpick (non-blocking): `began` here, and
   `at` in `SeatsBody` and `SpokenBody`, are required or documented by `edge-http.md` and then ignored.
   Use them or say that the service's clock is what counts.
+  Resolved: the code says that the service's clock is what counts, ca2ea57
 - `service/src/test/scala/smith/SpeechCriteriaSuite.scala:32` — nitpick (non-blocking): a stray
   backslash in "installation\'s".
+  Resolved: removed, ca2ea57
 
 ## Questions
 
 - `service/src/main/scala/smith/api/VenueEndpoint.scala:93` — thought: each idle edge's `wanted` call
   queries the view five times a second for as long as it waits. That is nothing for two edges; with the
   recommended one per meeting and a spare it grows with the installation. No answer is needed now.
+  Answered: right, and cheap at the numbers an installation runs. A waiting call that is woken by the view is the change to make if edges are run by the hundred
 
 ## Praise
 
