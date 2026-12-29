@@ -37,7 +37,7 @@ the asker, and there is no asker until a seat is claimed.
 **Purpose**: a meeting in a speech venue exists, an edge holds its seat, and words pass both ways.
 No story starts before this is done.
 
-- [ ] T005 Verify items 1, 2, 4, 5 and 6 of research.md "Verify at implementation" in `…/test/VerifyFirstSuite.scala` (item 3 is T043's); write what each found under "Found during implementation" in `specs/002-meeting-in-speech/research.md`; where item 1 or 2 fails, take the fallback research.md names and say so there
+- [X] T005 Verify items 1, 2, 4, 5 and 6 of research.md "Verify at implementation" in `…/test/VerifyFirstSuite.scala` (item 3 is T043's); write what each found under "Found during implementation" in `specs/002-meeting-in-speech/research.md`; where item 1 or 2 fails, take the fallback research.md names and say so there
 - [ ] T006 [P] Write `…/main/domain/Plain.scala`: words made plain (lower case, punctuation dropped, numerals as words, the smith's name by `SMITH_HEARD_AS`), with `…/test/domain/PlainSuite.scala`
 - [ ] T007 [P] Write `…/main/domain/Marks.scala`: `mark(words, names)` and `plain(marked)` as data-model.md "Marks" and the interface's "Marks", escaping first; with `…/test/domain/MarksSuite.scala` holding `plain(mark(w, n)) == w` for generated words, among them words that hold `<break/>`, `&` and `</speak>`
 - [ ] T008 Add to `…/main/domain/Meeting.scala` the state, events and rules of data-model.md for `venue`, `edge`, `away`, `cannotSit`, `voucher` and the reasons of `Ended`: invite to a speech venue, edge takes the seat, edge lost, edge refused, removed by the venue, seats reported; no words in any event; with cases in `…/test/domain/MeetingSuite.scala` for each rule
