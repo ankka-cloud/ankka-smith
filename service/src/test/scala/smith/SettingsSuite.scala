@@ -37,6 +37,11 @@ class SettingsSuite extends munit.FunSuite:
     )
   }
 
+  test("a hold no edge could keep is refused") {
+    assertEquals(Settings.from(least + ("SMITH_EDGE_HOLD" -> "3s")).speech.edgeHold, 3.seconds)
+    intercept[IllegalArgumentException](Settings.from(least + ("SMITH_EDGE_HOLD" -> "2s")))
+  }
+
   test("a service with no venue key does not start") {
     interceptMessage[IllegalArgumentException]("SMITH_VENUE_KEY is needed: it admits a venue") {
       Settings.from(Map("SMITH_VENUE_KEY" -> " "))

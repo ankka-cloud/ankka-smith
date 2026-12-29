@@ -29,7 +29,7 @@ class SpeechCriteriaSuite extends SpeechFixture:
   override protected def edgeCount: Int = Together + 3
   // What is measured is when the venue was given something, and not how long it speaks.
   override protected def rate: Int = 2000
-  // An installation\'s.
+  // An installation's.
   override protected def answerLimit: FiniteDuration = 60.seconds
 
   private given ExecutionContext =
