@@ -5,12 +5,13 @@ import smith.domain.ClaimState
 
 import scala.concurrent.duration.DurationInt
 
-class ClaimingFeatures extends Features("meeting/claiming.feature"):
+class ClaimingFeatures extends SpeechFeatures("meeting/claiming.feature"):
 
-  private var claims = Map.empty[String, (String, String)]
-  private var codes  = Map.empty[String, String]
-  private var given_ = Map.empty[String, String]
-  private var last   = ""
+  private var claims  = Map.empty[String, (String, String)]
+  private var codes   = Map.empty[String, String]
+  private var given_  = Map.empty[String, String]
+  private var last    = ""
+  private var uttered = ""
 
   override def beforeEach(context: BeforeEach): Unit =
     super.beforeEach(context)
@@ -31,7 +32,7 @@ class ClaimingFeatures extends Features("meeting/claiming.feature"):
     last = seat
     says(meeting, seated(seat), codeOf(name))._2.ok: Unit
 
-  private def holder(seat: String) = client.meeting(meeting).seat(seated(seat)).get.subject
+  private def holderOf(seat: String) = client.meeting(meeting).seat(seated(seat)).get.subject
 
   Given("the seats named {string}, {string} and {string} in the meeting") {
     (one: String, two: String, three: String) => Vector(one, two, three).foreach(seatNamed)
@@ -46,12 +47,12 @@ class ClaimingFeatures extends Features("meeting/claiming.feature"):
   Given("the claim code of {string} has been said from the seat named {string}") {
     (name: String, seat: String) =>
       saysCode(name, seat)
-      assertEquals(holder(seat), Some(subject(name)))
+      assertEquals(holderOf(seat), Some(subject(name)))
   }
   Then("the seat named {string} is the seat of {string}") { (seat: String, name: String) =>
     // Before anything was said from a seat this is how the scenario begins, and it is made so.
-    if holder(seat).isEmpty && last.isEmpty then present(name)
-    assertEquals(holder(seat), Some(subject(name)))
+    if holderOf(seat).isEmpty && last.isEmpty then present(name)
+    assertEquals(holderOf(seat), Some(subject(name)))
   }
   override protected def isPresent(name: String): Unit =
     assert(client.meeting(meeting).presence.isPresent(subject(name)))
@@ -89,7 +90,7 @@ class ClaimingFeatures extends Features("meeting/claiming.feature"):
   }
 
   Given("nobody has claimed the seat named {string}") { (seat: String) =>
-    assertEquals(holder(seat), None)
+    assertEquals(holderOf(seat), None)
   }
   When("the seat named {string} says {string}") { (seat: String, words: String) =>
     last = seat
@@ -97,8 +98,12 @@ class ClaimingFeatures extends Features("meeting/claiming.feature"):
   }
   Then("the smith makes no reading")(() => assertEquals(installation.requests, Vector.empty))
   Then("the smith tells the seat how a person claims a seat") { () =>
-    val told = said(meeting).filter(_.seat.contains(seated(last)))
+    // A speech venue has no way to say something to one seat: it is said to the meeting there.
+    val told = said(meeting).filter(s =>
+      if inSpeech then s.seat.isEmpty && s.replyTo.isDefined else s.seat.contains(seated(last))
+    )
     assertEquals(told.map(_.kind), Vector("how-to-claim"))
+    if inSpeech then assert(told.head.words.contains(s"The seat named \"$last\""), told.head.words)
     assert(told.head.words.contains("say the claim code from your seat"))
   }
   When("the seat named {string} ends the meeting") { (_: String) =>
@@ -108,7 +113,7 @@ class ClaimingFeatures extends Features("meeting/claiming.feature"):
   Then("the seat is refused")(() => assertEquals(answered.status, 401))
   Then("the smith attends the meeting")(() => assert(client.meeting(meeting).attended))
   Then("the seat named {string} is an unidentified seat") { (seat: String) =>
-    assertEquals(holder(seat), None)
+    assertEquals(holderOf(seat), None)
   }
   Given("{string} minutes have passed") { (minutes: String) =>
     claims.keys.foreach(codeOf)
@@ -116,7 +121,7 @@ class ClaimingFeatures extends Features("meeting/claiming.feature"):
   }
 
   When("the seat named {string} leaves the meeting") { (seat: String) =>
-    given_ += seat -> client.meeting(meeting).leaveOf(holder(seat).get).get
+    given_ += seat -> client.meeting(meeting).leaveOf(holderOf(seat).get).get
     assert(testKit.leaves.standing.contains(given_(seat)))
     leaves(meeting, seated(seat)).ok: Unit
   }
@@ -136,3 +141,30 @@ class ClaimingFeatures extends Features("meeting/claiming.feature"):
       leaves(meeting, seated(seat)).ok: Unit
   }
   When("a seat named {string} joins the meeting")((seat: String) => seatNamed(seat): Unit)
+
+  When("the whole claim code of {string} is heard from the seat named {string}") {
+    (name: String, seat: String) => saysCode(name, seat)
+  }
+  When("part of the claim code of {string} is heard from the seat named {string}") {
+    (name: String, seat: String) =>
+      last = seat
+      // Three of its four words, which is as near as part of a code can be.
+      saysHow(meeting, sitter(seat), codeOf(name), "part" -> "0.75"): Unit
+  }
+  Then(
+    "the smith tells the meeting that whatever is said from the seat named {string} is said by {string}"
+  ) { (seat: String, name: String) =>
+    val told = toMeeting(meeting).filter(_.kind == "claimed").map(_.words)
+    assertEquals(told.size, 1)
+    assert(told.head.contains(s"The seat named \"$seat\""), told.head)
+    assert(told.head.contains(s"Whatever is said from it is said by $name"), told.head)
+    untilSpoken(meeting, told.head, "began"): Unit
+  }
+  When("someone who is not {string} says {string} from the seat named {string}") {
+    (_: String, words: String, seat: String) =>
+      // The venue knows the seat and not the voice, and so does the smith.
+      uttered = says(meeting, seated(seat), words)._1
+  }
+  Then("that utterance is an utterance of {string}") { (name: String) =>
+    assertEquals(client.meeting(meeting).utterance(uttered).get.subject, Some(subject(name)))
+  }

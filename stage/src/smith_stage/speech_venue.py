@@ -5,6 +5,7 @@ import asyncio
 import contextlib
 import json
 import secrets
+import sys
 import uuid
 from collections import deque
 from collections.abc import AsyncIterator, Callable
@@ -82,6 +83,7 @@ class Smith:
 
     socket: WebSocket
     seat: str
+    name: str = ""
     sending: asyncio.Queue[Any] = field(default_factory=asyncio.Queue)
 
     def tell(self, frame: Any) -> None:
@@ -201,6 +203,9 @@ class Room:
             smith.tell(None)
             return
         self.smith = smith
+        print(
+            f"speech-venue: {smith.name} has a seat in {self.meeting}", file=sys.stderr, flush=True
+        )
         here = [Present(s.id, s.name, Time(s.since)) for s in self.seats.values()]
         if self.broken == "V-02":
             here.append(Present(smith.seat, "the smith", Time(now())))
@@ -450,7 +455,7 @@ class SpeechVenue:
                 if joined:
                     room.takes(smith, frame)
                 else:
-                    joined = True
+                    joined, smith.name = True, frame.name
                     room.admit(smith)
 
     # ── Seats and switches ─────────────────────────────────────────────────
