@@ -523,6 +523,32 @@ class MeetingSuite extends munit.FunSuite:
     play.does(_.spoken("e-1", number, None, 0, play.now))
     play.does(_.spoken("e-1", number, Some(how), characters, play.now))
 
+  test("while it asks something aloud, only a yes and nothing else is one, and asks nothing") {
+    val play   = spoken()
+    val (_, n) = answered(play)
+    speaks(play, n, SpeakingEnd.Finished, 40)
+    play.does(_.seatJoined("Eve", "Eve", play.now, Some("e1")))
+    play.sits("eve", "Eve")
+    val asks = play.meeting.said.findLast(_.kind == SayingKind.MayRead).get.number
+    play.does(_.spoken("e-1", asks, None, 0, play.now))
+    val questions = play.meeting.questions.size
+    // Its own question, with a word of it misheard, and then to somebody it did not ask.
+    for seat <- Vector("Carol", "Dev") do
+      play.says(seat, "Smith, yes or Smith, know")
+      assertEquals(play.lastUtterance.kind, UtteranceKind.Said)
+    assert(play.meeting.openAsk("carol").isDefined)
+    assertEquals(play.meeting.questions.size, questions)
+    // It is over for a while, so more than a yes is a yes again.
+    play.does(_.spoken("e-1", asks, Some(SpeakingEnd.Finished), 90, play.now))
+    val still = play.meeting
+    play.says("Carol", "Smith, yes")
+    assertEquals(play.lastUtterance.kind, UtteranceKind.Yes)
+    play.meeting = still
+    play.wait_(3)
+    play.says("Carol", "Smith, yes please")
+    assertEquals(play.lastUtterance.kind, UtteranceKind.Yes)
+  }
+
   test("an answer that was not spoken to its end is given again, and one that was is not") {
     val play        = spoken()
     val (_, first)  = answered(play)
@@ -598,6 +624,9 @@ class MeetingSuite extends munit.FunSuite:
       val events = play.does(_.seatJoined("Sam", "Sam", play.now, Some("s1")))
       assertEquals(kinds(events), Vector(SayingKind.RestAlone))
       assert(!play.meeting.speaks(n))
+      // None of what never began was spoken, and of what did nobody has said yet.
+      val sofar = play.meeting.answer(question).flatMap(_.withheld).flatMap(_.characters)
+      assertEquals(sofar, Option.when(!began)(0))
       // The venue says how much was spoken once it has stopped.
       play.does(_.spoken("e-1", n, Some(SpeakingEnd.SeatJoined), 12, play.now))
       val kept = play.meeting.answer(question).get

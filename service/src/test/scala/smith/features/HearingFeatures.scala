@@ -126,7 +126,6 @@ class HearingFeatures extends SpeechFeatures("speech/hearing.feature"):
   When(
     "the speech venue reports the smith's question from the seat of {string}, with the name {string}"
   ) { (name: String, called: String) =>
-    println(toMeeting(meeting).map(_.words))
     val asked = untilSpoken(meeting, "Smith, yes", "finished", before).words
     val heard = asked.drop(asked.indexOf("Smith, yes")).replace("Smith", called)
     // Without the guard it is a yes.

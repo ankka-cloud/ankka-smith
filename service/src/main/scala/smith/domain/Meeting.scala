@@ -827,8 +827,12 @@ final case class Meeting(
       Heard(said.utterance, said.seat, said.at, kind, verdict, at)
 
     // The order is the rule: a claim code is matched before anything else is made of the words.
-    val open   = from.subject.flatMap(openAsk)
-    val answer = Addressing.answer(said.words, manner.name)
+    val open = from.subject.flatMap(openAsk)
+    // While its question is spoken, only a yes and nothing else is one: more may be the question
+    // itself, heard back with a word of it wrong, and that asks nothing either.
+    val doubtful = asksAloud(at) && Addressing.answer(said.words, manner.name).isDefined &&
+      !Addressing.bareAnswer(said.words, manner.name)
+    val answer = Addressing.answer(said.words, manner.name).filterNot(_ => doubtful)
     if said.unclear then Vector(heard(UtteranceKind.Unclear))
     else
       claimSaid(said.words) match
@@ -851,10 +855,18 @@ final case class Meeting(
                   val follows = lastReply.exists(r =>
                     r.subject == person && at.isBefore(r.at.plus(Addressing.FollowUpWithin))
                   )
-                  val verdict = Addressing.verdict(addressing, said.words, manner.name, follows)
+                  val verdict =
+                    if doubtful then Verdict.NotAsked
+                    else Addressing.verdict(addressing, said.words, manner.name, follows)
                   then_(Vector(heard(UtteranceKind.Said, verdict)))(m =>
                     if verdict == Verdict.Asked then m.asked(said.utterance, at) else Vector.empty
                   )
+
+  /** Whether the smith is speaking a question that is answered with a yes, or only just was. */
+  private def asksAloud(at: Instant): Boolean =
+    Echo
+      .spokenAt(this, at)
+      .exists(n => said.exists(s => s.number == n && s.kind == SayingKind.MayRead))
 
   /** An utterance is a question: the smith was named, or the judge says it was asked. */
   def judgedAsked(utteranceId: String, at: Instant): Decided = attending(
@@ -1184,14 +1196,17 @@ final case class Meeting(
       val spoken = said
         .findLast(s => s.kind == SayingKind.Answer && s.about.contains(id))
         .flatMap(s => speaking.get(s.number))
-        .flatMap(_.characters)
+      // An edge tells of a beginning before it tells of a seat, so of what never began none was.
+      val heard =
+        if why == WithheldWhy.SeatJoined && spoken.forall(_.began.isEmpty) then Some(0)
+        else spoken.flatMap(_.characters)
       copy(answers = answers.map { a =>
         if a.question == id && a.toMeeting then
           a.copy(
             how = How.ToAskerAlone,
             couldNotRead = couldNotRead,
             unidentified = unidentified,
-            withheld = Some(Withheld(why, at, spoken))
+            withheld = Some(Withheld(why, at, heard))
           )
         else a
       })

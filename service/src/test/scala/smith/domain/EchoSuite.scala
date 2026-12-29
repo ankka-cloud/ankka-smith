@@ -7,7 +7,7 @@ class EchoSuite extends munit.FunSuite:
   private val said = "Carol, may Dev read it? Say \"Smith, yes\" or \"Smith, no\"."
 
   private def isEcho(heard: String, said: String, name: String = "smith") =
-    Echo.is(heard, said, Manner(name, Duration.ofMinutes(5), Vector("smyth", "the smith")))
+    Echo.is(heard, Vector(said), Manner(name, Duration.ofMinutes(5), Vector("smyth", "the smith")))
 
   test("a run of three of its words or more is its own, and so is all of it") {
     assert(isEcho(said, said))
@@ -39,10 +39,26 @@ class EchoSuite extends munit.FunSuite:
     assert(!isEcho("I answer que about", arrival))
   }
 
+  test("a run that was cut inside a spelling of the name is its own") {
+    assert(isEcho("Smyth, yes or Smyt", said))
+    assert(isEcho("The Smith, yes or the", said))
+    assert(isEcho("yth, yes or Smith, n", said))
+    assert(!isEcho("Smith, yes or smo", said))
+  }
+
+  test("a run from one thing it says into the next is its own") {
+    val manner = Manner("smith", Duration.ofMinutes(5), Vector("smyth"))
+    val both   = Vector(said, "I am reading.")
+    assert(Echo.is("Smyth, yes or Smith, no. I am read", both, manner))
+    assert(!Echo.is("Smith, no. What am I reading?", both, manner))
+    assert(!Echo.is("Smith, yes", Vector.empty, manner))
+  }
+
   test("a yes stays a person's when the smith's name is more than one word") {
     val asked = "Say \"Old Smith, yes\" or \"Old Smith, no\"."
     assert(!isEcho("Old Smith, yes", asked, "old smith"))
     assert(isEcho("Old Smith, yes or", asked, "old smith"))
+    assert(!isEcho("Smith 42, yes", "Say \"Smith 42, yes\" or \"Smith 42, no\".", "smith 42"))
   }
 
   test("it is what is being said, or was a moment ago, and nothing said before") {

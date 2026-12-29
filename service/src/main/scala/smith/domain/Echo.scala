@@ -16,21 +16,45 @@ object Echo:
   /**
    * Whether the words heard are a run of those said: three words of it or more, or all of it. They
    * are read as a yes is read, or an echo the guard lets by could still say one. Speech that was
-   * stopped ends inside a word, and what hears may begin inside one.
+   * stopped ends inside a word, what hears may begin inside one, and what was said one after the
+   * other may be heard as one.
    */
-  def is(heard: String, said: String, manner: Manner): Boolean =
+  def is(heard: String, said: Vector[String], manner: Manner): Boolean =
     // A yes is the name and one word, which must stay a person's however long the name is.
-    val run = Run.max(Spoken.words(manner.name).size + 2)
+    val run      = Run.max(Plain.words(manner.name).size + 2)
+    val readings = Plain.of(heard, manner.name, manner.heardAs) +: respelt(heard, manner)
 
-    def runs(read: String => Vector[String]): Boolean =
-      val words = read(heard)
-      val whole = read(said)
+    def runs(words: Vector[String], whole: Vector[String]): Boolean =
       words.nonEmpty && (words == whole ||
         words.sizeIs >= run && words.sizeIs <= whole.size &&
         whole.sliding(words.size).exists(isRun(words, _)))
 
-    // A numeral that was cut short is no part of the number's words, so both are looked at.
-    runs(s => Spoken.words(Plain.of(s, manner.name, manner.heardAs))) || runs(Spoken.words)
+    (said :+ said.mkString(" ")).exists { one =>
+      val whole = Spoken.words(Plain.of(one, manner.name, manner.heardAs))
+      // A numeral that was cut short is no part of the number's words, so both are looked at.
+      readings.exists(r => runs(Spoken.words(r), whole)) ||
+      runs(Spoken.words(heard), Spoken.words(one))
+    }
+
+  /**
+   * What was heard, where it ends or begins inside a way the name is heard, with the name whole.
+   */
+  private def respelt(heard: String, manner: Manner): Vector[String] =
+    val words = Plain.words(heard)
+    val named = Plain.words(manner.name)
+    val ends  = for
+      way <- manner.heardAs.map(Plain.words)
+      n   <- 1 to way.size.min(words.size)
+      (rest, tail) = words.splitAt(words.size - n)
+      if tail.init == way.take(n - 1) && way(n - 1).startsWith(tail.last)
+    yield rest ++ named
+    val begins = for
+      way <- manner.heardAs.map(Plain.words)
+      n   <- 1 to way.size.min(words.size)
+      (head, rest) = words.splitAt(n)
+      if head.tail == way.takeRight(n - 1) && way(way.size - n).endsWith(head.head)
+    yield named ++ rest
+    (ends ++ begins).map(w => Plain.of(w.mkString(" "), manner.name, manner.heardAs))
 
   private def isRun(heard: Vector[String], said: Vector[String]): Boolean =
     said.head.endsWith(heard.head) && said.last.startsWith(heard.last) &&

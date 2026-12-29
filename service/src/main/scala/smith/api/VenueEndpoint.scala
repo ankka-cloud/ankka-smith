@@ -167,7 +167,7 @@ final class VenueEndpoint(clients: EndpointClients, wiring: Wiring, key: String)
 
   postBody("/meetings/{id}/utterances") { (id: String, sent: String) =>
     val body = json[UtteranceBody](sent)
-    if body.words.length > VenueEndpoint.Most then
+    if body.words.codePointCount(0, body.words.length) > VenueEndpoint.Most then
       throw HttpProblem.badRequest(s"an utterance has at most ${VenueEndpoint.Most} characters")
     if body.unclear && body.words.nonEmpty then
       throw HttpProblem.badRequest("what could not be made out has no words")
@@ -193,10 +193,14 @@ final class VenueEndpoint(clients: EndpointClients, wiring: Wiring, key: String)
    */
   private def isEcho(id: String, words: String): Boolean =
     val meeting = client.meeting(id)
-    meeting.inSpeech && Echo
-      .spokenAt(meeting, now)
-      .flatMap(n => client.forKeyValueEntity(Numbered(id, n)).call(SaidWords.get).invoke())
-      .exists(said => Echo.is(words, said.words, wiring.manner))
+    meeting.inSpeech && Echo.is(
+      words,
+      Echo
+        .spokenAt(meeting, now)
+        .flatMap(n => client.forKeyValueEntity(Numbered(id, n)).call(SaidWords.get).invoke())
+        .map(_.words),
+      wiring.manner
+    )
 
   sseEvents("/meetings/{id}/said") { (id: String) =>
     val from    = query.optional[Int]("after").getOrElse(0)
