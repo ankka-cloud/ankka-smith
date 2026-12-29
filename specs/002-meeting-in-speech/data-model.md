@@ -30,7 +30,8 @@ implies), `SpeakingBegan`, `SpeakingEnded`, `AnswerWithheld`, `HeardNothing` (fr
   `SMITH_SPEECH_VENUES` (FR-001). `venue` is `Speech`; `away` is the time of the invitation
   (FR-001). The meeting is *wanted*: it has a speech venue, has not ended and has no `edge`.
 - **Edge takes the seat**: only when `edge` is none; otherwise refused, and the second edge stops
-  (FR-026). Clears `away` and `cannotSit`.
+  (FR-026). `away` and `cannotSit` are cleared when that edge reports the venue's seats, not
+  before: until then the smith hears nothing, and an edge that is only trying has no seat.
 - **Edge lost**: sets `away`. An answer whose speaking had begun and not ended stays as it is
   until an edge returns (FR-021).
 - **No edge in time**: 5 minutes (`SMITH_EDGE_LIMIT`) after `away` was set, still away: `Ended`
@@ -52,8 +53,8 @@ implies), `SpeakingBegan`, `SpeakingEnded`, `AnswerWithheld`, `HeardNothing` (fr
      answer given to the asker alone, with its notice and the smith's question to its asker;
   3. a notice said to the meeting while away (`alone-notice`, `unanswered`, `arrived`) is said
      again.
-- **Seat joins while an answer is being spoken** (`speaking` began and has not ended, kind
-  `Answer`): `AnswerWithheld(SeatJoined)` with the characters spoken; the smith says to the meeting
+- **Seat joins while an answer is being spoken** (given to the meeting and its speaking not ended,
+  whether it began or waits its turn; kind `Answer`): `AnswerWithheld(SeatJoined)` with the characters spoken; the smith says to the meeting
   that the rest went to the asker alone; the answer is from then on one given to the asker alone
   (FR-018). The venue stops the speech by rule V-09 and the edge sends a `stop` besides; the entity
   depends on neither.
@@ -97,11 +98,11 @@ reads whole with how much of it was spoken (FR-017).
 
 | Timer | Fires | Does |
 |---|---|---|
-| `EdgeWatch` | every 2 seconds while any meeting has an `edge` | `EdgeLost` for a hold that ran out |
-| `EdgeLimit` | `SMITH_EDGE_LIMIT` after `away` is set | ends the meeting with `NoEdge` if still away |
+| `EdgeWatch` | every 2 seconds, one for each meeting in a speech venue until it ends | `EdgeLost` for a hold that ran out; ends the meeting with `NoEdge` when it has been away for `SMITH_EDGE_LIMIT` |
 | `ReadingNotice` | `SMITH_READING_AFTER` after a question in a speech venue | says that the smith is reading, if still `Asked` |
 
-Each is called again by `Waker` after a restart, as the trap of 2026-12-25 says.
+They are kept where the meetings are, so a restart loses none. `Waker` calls the workflow that gives
+again what was not spoken (`Returning`), as the trap of 2026-12-25 says of any workflow.
 
 ## Marks
 

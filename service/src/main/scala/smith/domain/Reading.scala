@@ -70,6 +70,10 @@ final case class Basis(readings: Vector[Reading] = Vector.empty):
   def answered: Vector[Reading]  = readings.filter(_.answered)
   def failed: Vector[Reading]    = readings.filter(_.outcome == ReadingOutcome.Failed)
 
+  /** The names of what was read: its projects, services and operations. */
+  def names: Set[String] =
+    answered.flatMap(r => r.project.toVector ++ r.service ++ r.operation ++ r.listed).toSet
+
   /** True when nothing read answers anything: there is nothing for an answer to rest on. */
   def isEmpty: Boolean = answered.isEmpty
 

@@ -49,7 +49,7 @@ final class SurfaceSteerer(context: ConsumerContext) extends Consumer[MeetingEve
       case NoSaid(ask, _, at) => closed(id, ask, at)
       case AskLapsed(ask, at) => closed(id, ask, at)
       case YesSaid(ask, yes)  => closed(id, ask, yes.at)
-      case Ended(at)          =>
+      case Ended(at, _)       =>
         if client.meetingIfAny(id).isDefined then
           open(id, id, at)
           move(id, Move(shape = Some("presence"), clearAnchor = true, at = at))

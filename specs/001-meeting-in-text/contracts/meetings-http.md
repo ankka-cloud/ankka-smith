@@ -8,7 +8,7 @@ what to do.
 | Route | Who | Does | Refuses |
 |---|---|---|---|
 | `POST /meetings` | anyone signed in | invites the smith. Body `{venue: "text", addressing?}`. Answers `201` `{id, convener, addressing}` | `401` not signed in; `400` a venue or a way of addressing it does not know |
-| `GET /meetings/{id}` | the convener, or a person who is or was present | `{id, convener, addressing, ended?, seats: [{seat, name, claimed, yours}]}` | `404` to anyone else |
+| `GET /meetings/{id}` | the convener, or a person who is or was present | `{id, convener, addressing, ended?: {at, why}, seats: [{seat, name, claimed, yours}]}` (`ended` was a time until spec 002) | `404` to anyone else |
 | `PUT /meetings/{id}/addressing` | the convener | `{addressing}` → `204` | `403` not the convener; `409` ended |
 | `POST /meetings/{id}/end` | the convener | `204`, and again once ended | `403` |
 | `DELETE /meetings/{id}` | the convener | removes an ended meeting: `204` | `403`; `409` not ended |

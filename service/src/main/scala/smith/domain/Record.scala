@@ -23,9 +23,14 @@ object Record:
         .filter(a => a.toMeeting && meeting.mayRead(subject, a.at))
         .map(Entry.Answered(_))
     val told = meeting.said
-      .filter(s => s.seat.isEmpty && s.kind != SayingKind.Answer && meeting.mayRead(subject, s.at))
+      .filter(s => s.seat.isEmpty || ownInSpeech(meeting, subject, s))
+      .filter(s => s.kind != SayingKind.Answer && meeting.mayRead(subject, s.at))
       .map(Entry.Told(_))
     (spoken ++ answered ++ told).filter(_.seq > after).sortBy(_.seq)
+
+  /** What was said to one seat, which a speech venue does not speak: its person reads it here. */
+  private def ownInSpeech(meeting: Meeting, subject: String, saying: Saying): Boolean =
+    meeting.inSpeech && saying.seat.flatMap(meeting.seat).exists(_.subject.contains(subject))
 
   /** Whether a person may read one answer: its asker always, and anyone it was given to. */
   def mayReadAnswer(meeting: Meeting, question: String, subject: String): Boolean =

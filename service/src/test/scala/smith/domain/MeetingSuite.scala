@@ -372,3 +372,302 @@ class MeetingSuite extends munit.FunSuite:
     play.says("Dev", "Smith, yes")
     assertEquals(play.meeting.asks.last.state, AskState.SaidYes)
   }
+
+  // ── In a speech venue ──────────────────────────────────────────────────────
+
+  private def invited(): Play =
+    val play = Play()
+    play.does(_.invite("speech", "carol", Addressing.ByName, play.now, Some("ws://v/m-1")))
+    play
+
+  private def report(seats: (String, String)*) =
+    seats.map((seat, voucher) => SeatReport(seat, seat, Some(voucher))).toVector
+
+  /** Carol and Dev present in a meeting an edge holds. */
+  private def spoken(): Play =
+    val play = invited()
+    play.does(_.edgeTakes("e-1", play.now))
+    play.does(_.seatsReported("e-1", report("Carol" -> "c1", "Dev" -> "d1"), play.now))
+    play.sits("carol", "Carol")
+    play.sits("dev", "Dev")
+    play
+
+  private def returns(play: Play, edge: String, seats: Vector[SeatReport]): Vector[MeetingEvent] =
+    play.does(_.edgeTakes(edge, play.now))
+    play.does(_.seatsReported(edge, seats, play.now))
+
+  /** An answer given to the meeting, and the number it is said under. */
+  private def answered(play: Play): (String, Int) =
+    val question = play.asks("Carol")
+    play.give(question, Disclosure.ToMeeting)
+    (question, play.meeting.said.last.number)
+
+  private def kinds(events: Vector[MeetingEvent]) =
+    events.collect { case MeetingEvent.SmithSaid(None, kind, _, _, _) => kind }
+
+  test("a meeting in a speech venue is wanted until an edge has it, and one edge has it") {
+    val play = invited()
+    assert(play.meeting.wanted)
+    assert(play.meeting.away.isDefined)
+    play.does(_.edgeTakes("e-1", play.now))
+    assert(!play.meeting.wanted)
+    play.refused(_.edgeTakes("e-2", play.now)): Unit
+    assertEquals(play.does(_.edgeTakes("e-1", play.now)), Vector.empty)
+    play.does(_.edgeLost("e-2", play.now))
+    assert(play.meeting.edge.isDefined, "an edge that has not the seat loses nothing")
+    play.does(_.edgeLost("e-1", play.now))
+    assert(play.meeting.wanted)
+    held().refused(_.edgeTakes("e-1", play.now)): Unit
+  }
+
+  test("nothing is heard until an edge has told the seats") {
+    val play = invited()
+    def says = play.meeting.heard(Said("u-1", "Carol", play.now, "hello"), manner, play.now)
+    assert(says.isLeft)
+    play.does(_.edgeTakes("e-1", play.now))
+    assert(play.meeting.away.isDefined, "it has no seat in the venue yet")
+    play.refused(_.seatJoined("Carol", "Carol", play.now, Some("c1"))): Unit
+    play.refused(_.seatsReported("e-2", report("Carol" -> "c1"), play.now)): Unit
+    val events = play.does(_.seatsReported("e-1", report("Carol" -> "c1"), play.now))
+    assertEquals(kinds(events), Vector(SayingKind.Arrival))
+    assertEquals(play.meeting.away, None)
+    assert(says.isRight)
+  }
+
+  test("a venue that gives no seat is known by why, and the meeting ends after the limit") {
+    val play  = invited()
+    val limit = Duration.ofMinutes(5)
+    play.does(_.edgeTakes("e-1", play.now))
+    play.does(_.edgeRefused("e-1", "nobody let the smith in", play.now))
+    assertEquals(play.meeting.cannotSit.map(_.why), Some("nobody let the smith in"))
+    play.wait_(200)
+    assertEquals(play.does(_.noEdge(limit, play.now)), Vector.empty)
+    // It is tried again, which does not start the limit again.
+    play.does(_.edgeTakes("e-2", play.now))
+    play.wait_(200)
+    play.does(_.noEdge(limit, play.now))
+    assertEquals(play.meeting.endedWhy, Some(EndedWhy.NoEdge))
+  }
+
+  test("a venue that removes the smith ends the meeting") {
+    val play = spoken()
+    play.does(_.removedByVenue("e-1", play.now))
+    assertEquals(play.meeting.endedWhy, Some(EndedWhy.RemovedByVenue))
+    assert(!play.meeting.wanted)
+    assertEquals(play.meeting.toEnd.size, 2)
+  }
+
+  test("a seat the venue vouches for keeps its person, and no other does") {
+    val play = spoken()
+    play.sits("eve", "Eve")
+    play.does(_.edgeLost("e-1", play.now))
+    val seats = report("Carol" -> "c1", "Dev" -> "d2", "Sam" -> "s1") ++
+      Vector(SeatReport("Eve", "Eve", None))
+    returns(play, "e-2", seats)
+    // Carol never left; Dev left and came back; Eve cannot be vouched for; Sam is new.
+    assertEquals(play.meeting.presence.present, Set("carol"))
+    assertEquals(play.meeting.unidentified.map(_.name), Vector("Dev", "Sam", "Eve"))
+    // Whoever now claims Dev's seat has nothing that was said from the one before.
+    val before = play.meeting.utterances.filter(_.subject.contains("dev")).map(_.id)
+    play.sits("fay", "Dev")
+    assertEquals(play.meeting.seat("Dev").flatMap(_.subject), Some("fay"))
+    assertEquals(play.meeting.utterances.filter(_.subject.contains("dev")).map(_.id), before)
+  }
+
+  test("a seat that is not in the list has left, and a meeting with none left ends") {
+    val play = spoken()
+    play.does(_.edgeLost("e-1", play.now))
+    returns(play, "e-2", report("Dev" -> "d1"))
+    assertEquals(play.meeting.presence.present, Set("dev"))
+    assertEquals(play.meeting.toEnd.size, 1)
+    play.does(_.edgeLost("e-2", play.now))
+    returns(play, "e-3", Vector.empty)
+    assertEquals(play.meeting.endedWhy, Some(EndedWhy.LastSeatLeft))
+  }
+
+  test("a venue that was restarted makes everybody claim again, and the meeting goes on") {
+    val play = spoken()
+    play.does(_.edgeLost("e-1", play.now))
+    returns(play, "e-2", report("a" -> "a", "b" -> "b"))
+    assert(play.meeting.attended)
+    assertEquals(play.meeting.unidentified.size, 2)
+  }
+
+  test("a seat joins with an id of its own, and one that comes back is somebody new") {
+    val play = spoken()
+    assertEquals(play.does(_.seatJoined("Dev", "Dev", play.now, Some("d1"))), Vector.empty)
+    play.does(_.seatJoined("Dev", "Dev", play.now, Some("d2")))
+    assertEquals(play.meeting.presence.present, Set("carol"))
+    play.refused(_.seatJoined(Meeting.Unnamed, "x", play.now, Some("x"))): Unit
+  }
+
+  test("after an edge returns the smith says since when it heard nothing") {
+    val play = spoken()
+    val lost = play.now
+    play.does(_.edgeLost("e-1", lost))
+    play.wait_(30)
+    val events = returns(play, "e-2", report("Carol" -> "c1", "Dev" -> "d1"))
+    assertEquals(
+      events.collect { case MeetingEvent.HeardNothing(from, _, _) => from },
+      Vector(lost)
+    )
+    // The arrival and two claims were never said to be spoken here, so they are said again.
+    assertEquals(kinds(events), Vector(SayingKind.HeardNothing))
+    assertEquals(play.meeting.again.size, 3)
+    play.does(_.sayAgain(play.now))
+    assertEquals(play.meeting.again, Vector.empty)
+    assertEquals(play.does(_.sayAgain(play.now)), Vector.empty)
+  }
+
+  private def speaks(play: Play, number: Int, how: SpeakingEnd, characters: Int) =
+    play.does(_.spoken("e-1", number, None, 0, play.now))
+    play.does(_.spoken("e-1", number, Some(how), characters, play.now))
+
+  test("an answer that was not spoken to its end is given again, and one that was is not") {
+    val play        = spoken()
+    val (_, first)  = answered(play)
+    val (_, cut)    = answered(play)
+    val (_, second) = answered(play)
+    speaks(play, first, SpeakingEnd.Finished, 40)
+    speaks(play, cut, SpeakingEnd.SeatSpoke, 10)
+    play.does(_.spoken("e-1", second, None, 0, play.now))
+    // One that is asked before the edge is lost and ready after.
+    val question = play.asks("Carol")
+    play.does(_.edgeLost("e-1", play.now))
+    play.give(question, Disclosure.ToMeeting)
+    val ready = play.meeting.said.last.number
+    returns(play, "e-2", report("Carol" -> "c1", "Dev" -> "d1"))
+    val due = play.meeting.again.filter(n => play.meeting.said(n - 1).kind == SayingKind.Answer)
+    assertEquals(due, Vector(second, ready))
+    assert(!play.meeting.speaks(second), "it is not spoken under its old number")
+    val audience = play.meeting.audience("carol")
+    val given_   = play.meeting.giveAgain(second, audience, Disclosure.ToMeeting, play.now)
+    play.take(given_.toOption.flatten.get)
+    assert(play.meeting.speaks(play.meeting.said.last.number))
+    assert(!play.meeting.again.contains(second))
+    assertEquals(
+      play.meeting.giveAgain(second, audience, Disclosure.ToMeeting, play.now),
+      Right(Some(Vector.empty))
+    )
+  }
+
+  test("an answer given again is decided with who is there then") {
+    val play          = spoken()
+    val (question, n) = answered(play)
+    val before        = play.meeting.audience("carol")
+    play.does(_.edgeLost("e-1", play.now))
+    returns(play, "e-2", report("Carol" -> "c1", "Dev" -> "d1", "Sam" -> "s1"))
+    assertEquals(
+      play.meeting.giveAgain(n, before, Disclosure.ToMeeting, play.now),
+      Right(None),
+      "somebody came since"
+    )
+    val audience = play.meeting.audience("carol")
+    val alone    = Disclosure.ToAskerAlone(Set.empty)
+    val events   = play.take(
+      play.meeting.giveAgain(n, audience, alone, play.now).toOption.flatten.get
+    )
+    assertEquals(kinds(events), Vector(SayingKind.AloneNotice))
+    val kept = play.meeting.answer(question).get
+    assertEquals(
+      (kept.how, kept.withheld.map(_.why)),
+      (How.ToAskerAlone, Some(WithheldWhy.EdgeReturned))
+    )
+    assertEquals(play.meeting.openAsk("carol").map(_.unidentified), Some(Set("Sam")))
+  }
+
+  test("an answer whose asker left while the edge was away is theirs alone, and nobody is told") {
+    val play          = spoken()
+    val (question, n) = answered(play)
+    play.does(_.edgeLost("e-1", play.now))
+    returns(play, "e-2", report("Dev" -> "d1"))
+    val audience = play.meeting.audience("carol")
+    val events   = play.take(
+      play.meeting.giveAgain(n, audience, Disclosure.ToMeeting, play.now).toOption.flatten.get
+    )
+    assertEquals(kinds(events), Vector.empty)
+    assertEquals(play.meeting.answer(question).map(_.how), Some(How.ToAskerAlone))
+  }
+
+  test("a seat that joins before an answer is spoken to its end keeps it from the meeting") {
+    for began <- Vector(true, false) do
+      val play          = spoken()
+      val (question, n) = answered(play)
+      if began then play.does(_.spoken("e-1", n, None, 0, play.now)): Unit
+      val events = play.does(_.seatJoined("Sam", "Sam", play.now, Some("s1")))
+      assertEquals(kinds(events), Vector(SayingKind.RestAlone))
+      assert(!play.meeting.speaks(n))
+      // The venue says how much was spoken once it has stopped.
+      play.does(_.spoken("e-1", n, Some(SpeakingEnd.SeatJoined), 12, play.now))
+      val kept = play.meeting.answer(question).get
+      assertEquals(kept.how, How.ToAskerAlone)
+      assertEquals(
+        kept.withheld.map(w => (w.why, w.characters)),
+        Some((WithheldWhy.SeatJoined, 12))
+      )
+      assert(play.meeting.openAsk("carol").isDefined)
+      // Another who joins finds nothing left to keep from them.
+      assertEquals(kinds(play.does(_.seatJoined("Eve", "Eve", play.now, Some("e1")))), Vector.empty)
+  }
+
+  test("a seat that joins after an answer was spoken changes nothing about it") {
+    val play          = spoken()
+    val (question, n) = answered(play)
+    speaks(play, n, SpeakingEnd.Finished, 40)
+    assertEquals(kinds(play.does(_.seatJoined("Sam", "Sam", play.now, Some("s1")))), Vector.empty)
+    assertEquals(play.meeting.answer(question).map(_.how), Some(How.ToMeeting))
+  }
+
+  test("speech that could not be made out, or came from no seat, is nobody's question") {
+    val play = spoken()
+    play.does(_.heard(Said("x-1", "Dev", play.now, "", unclear = true), manner, play.now))
+    assertEquals(play.lastUtterance.kind, UtteranceKind.Unclear)
+    val from   = Said("x-2", Meeting.Unnamed, play.now, "Smith, what is running?")
+    val events = play.does(_.heard(from, manner, play.now))
+    assertEquals(kinds(events), Vector(SayingKind.HowToClaim))
+    assertEquals((play.lastUtterance.seat, play.lastUtterance.subject), (Meeting.Unnamed, None))
+    assertEquals(play.meeting.questions, Vector.empty)
+    assert(!play.meeting.seatsHere.exists(_.id == Meeting.Unnamed))
+    // Nor is it a claim: but everybody has heard the code.
+    val (claim, code) = play.codeFor("eve")
+    play.does(_.heard(Said("x-3", Meeting.Unnamed, play.now, code), manner, play.now))
+    assertEquals(play.lastUtterance.kind, UtteranceKind.ClaimCode)
+    assertEquals(play.meeting.claim(claim).map(_.state), Some(ClaimState.Refused))
+  }
+
+  test("a claim code is heard whole or claims nothing, and its seat is told how to claim") {
+    val play = spoken()
+    play.does(_.seatJoined("Sam", "Sam", play.now, Some("s1")))
+    val (_, code) = play.codeFor("sam")
+    val events    = play.says("Sam", code.split(' ').take(2).mkString(" "))
+    assertEquals(kinds(events), Vector(SayingKind.HowToClaim))
+    assertEquals(play.meeting.seat("Sam").flatMap(_.subject), None)
+    val claimed = play.says("Sam", s"My code is ${code.toUpperCase.replace(" ", ", ")}.")
+    assertEquals(kinds(claimed).head, SayingKind.Claimed)
+    assertEquals(play.meeting.seat("Sam").flatMap(_.subject), Some("sam"))
+  }
+
+  test("a yes is heard by the ways the name is heard, and is whole") {
+    val known    = manner.copy(heardAs = Vector("smyth"))
+    val play     = spoken()
+    val question = play.asks("Carol")
+    play.give(question, Disclosure.ToAskerAlone(Set("dev")))
+    def hears(words: String) =
+      play.does(_.heard(Said(s"y-$words", "Carol", play.now, words), known, play.now)): Unit
+    hears("Smyth, ye")
+    hears("yes")
+    assert(play.meeting.openAsk("carol").isDefined)
+    hears("Smyth. Yes.")
+    assertEquals(play.meeting.openAsk("carol"), None)
+    assertEquals(play.lastUtterance.kind, UtteranceKind.Yes)
+  }
+
+  test("the smith says once that it is reading, and only while it is") {
+    val play     = spoken()
+    val question = play.asks("Carol")
+    assertEquals(kinds(play.does(_.stillReading(question, play.now))), Vector(SayingKind.Reading))
+    assertEquals(play.does(_.stillReading(question, play.now)), Vector.empty)
+    val next = play.asks("Carol")
+    play.give(next, Disclosure.ToMeeting)
+    assertEquals(play.does(_.stillReading(next, play.now)), Vector.empty)
+  }

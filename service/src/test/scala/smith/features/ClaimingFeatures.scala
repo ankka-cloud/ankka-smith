@@ -67,7 +67,7 @@ class ClaimingFeatures extends Features("meeting/claiming.feature"):
 
   When("{string} gives the smith leave")((name: String) => codeOf(name): Unit)
   Then("{string} is given the claim code of the claim") { (name: String) =>
-    assertEquals(codes(name).split(' ').length, 3)
+    assertEquals(codes(name).split(' ').length, 4)
     val again = readClaim(meeting, name, claims(name)._1)
     assertEquals((again.text("state"), again.text("claimCode")), ("code-given", ""))
   }

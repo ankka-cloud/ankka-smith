@@ -1,6 +1,7 @@
 package smith
 
 import smith.application.Calls.*
+import smith.application.MeetingEntity
 import smith.domain.*
 
 import java.util.concurrent.{CountDownLatch, TimeUnit}
@@ -8,6 +9,32 @@ import scala.concurrent.duration.DurationInt
 
 /** The smith killed in the middle: what a meeting holds is not in the process that stops. */
 class RestartSuite extends SmithFixture:
+
+  /**
+   * `journal-001.jsonl` is what the service wrote before a meeting could be held in speech: two
+   * people, an answer to the meeting, one given on a yes, and the end.
+   */
+  test("a meeting kept before there were speech venues is read as it was") {
+    val lines   = scala.io.Source.fromResource("journal-001.jsonl").getLines().toVector
+    val events  = lines.map(line => MeetingEntity.eventSerializer.fromBytes(line.getBytes("UTF-8")))
+    val meeting = events.foldLeft(Meeting("m-1"))(_.apply(_))
+    assertEquals(events.size, 37)
+    assertEquals((meeting.venue, meeting.inSpeech, meeting.away), ("text", false, None))
+    assert(meeting.ended.isDefined)
+    assertEquals(meeting.endedWhy, None)
+    assertEquals(meeting.seats.map(_.subject), Vector(Some("carol"), None, Some("dev")))
+    assertEquals(
+      meeting.answers.map(_.how),
+      Vector(How.ToMeeting, How.ToAskerAlone, How.ToMeetingOnYes)
+    )
+    assertEquals(meeting.toEnd, Set.empty)
+    // And a state it had kept, with none of what is new in it.
+    val state = MeetingEntity.stateSerializer.fromBytes(
+      """{"id":"m-1","venue":"text","convener":"carol","invited":"2026-12-29T08:56:00Z","seats":[{"id":"carol","name":"Carol","joined":"2026-12-29T08:56:00Z","subject":"carol"}],"seq":3}"""
+        .getBytes("UTF-8")
+    )
+    assertEquals((state.seats.map(_.voucher), state.speaking), (Vector(None), Map.empty))
+  }
 
   test("SC-009: a restart loses no seat, claim, utterance or answer, and ends the open question") {
     installation.project("shop", "orders", "stock")

@@ -29,13 +29,17 @@ final case class Wiring(
     timers: () => TimerScheduler,
     speech: Speech = Speech()
 ):
-  val manner: Manner = Manner(name, JavaDuration.ofMillis(askLimit.toMillis))
+  val manner: Manner = Manner(name, JavaDuration.ofMillis(askLimit.toMillis), speech.heardAs)
 
   /** How long askings may take, of the time a question has. */
   val askingsWithin: FiniteDuration = (answerLimit / 4).min(10.seconds)
 
   /** Its name as it says it of itself. */
   val spoken: String = name.capitalize
+
+  /** The name on its seat in a speech venue, which says that it is the smith. */
+  val seatName: String =
+    if name.equalsIgnoreCase("smith") then "The smith" else s"$spoken, the smith"
 
 object Wiring:
 
@@ -51,15 +55,20 @@ final class Components(val wiring: Wiring):
   val judge: AddressingJudges    = AddressingJudges(wiring)
   val questions: QuestionFlows   = QuestionFlows(wiring, agent, judge)
   val releases: ReleaseFlows     = ReleaseFlows(wiring)
-  val waker: Wakers              = Wakers(wiring, questions, releases)
-  val follower: MeetingFollowers = MeetingFollowers(wiring, questions, releases, waker)
-  val leaveEnder: LeaveEnders    = LeaveEnders(wiring)
+  val returning: ReturningFlows  = ReturningFlows(wiring)
+  val waker: Wakers              = Wakers(wiring, questions, releases, returning)
+  val watch: EdgeWatches         = EdgeWatches(wiring)
+  val follower: MeetingFollowers =
+    MeetingFollowers(wiring, questions, releases, returning, waker, watch)
+  val leaveEnder: LeaveEnders = LeaveEnders(wiring)
 
   val descriptors: Seq[ankka.core.ComponentDescriptor] = Seq(
     MeetingEntity.descriptor,
     UtteranceWords.descriptor,
     SaidWords.descriptor,
     AnswerEntity.descriptor,
+    EdgeHold.descriptor,
+    WantedRows.descriptor,
     UtteranceRows.descriptor,
     SaidRows.descriptor,
     AnswerRows.descriptor,
@@ -69,7 +78,9 @@ final class Components(val wiring: Wiring):
     judge.descriptor,
     questions.descriptor,
     releases.descriptor,
+    returning.descriptor,
     waker.descriptor,
+    watch.descriptor,
     follower.descriptor,
     leaveEnder.descriptor,
     SurfaceSteerers.descriptor

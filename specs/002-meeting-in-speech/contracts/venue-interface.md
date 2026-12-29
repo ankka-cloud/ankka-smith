@@ -91,6 +91,8 @@ Each has a check of the same number in `smith-stage check-venue`.
   when the service says the hold is another's.
 - It sends `stop` for the speech in progress when it is told `speech.began` or `seat.joined`,
   whether or not the venue has stopped already.
+- It also sends `stop` for every answer it has sent that has not begun, when it is told
+  `seat.joined`: an answer that waits its turn was given to who was in the meeting before.
 - It closes the stream with status 1003 on a binary frame, and tells the service nothing of it.
 - It sends a `speak` only for what the service said to the meeting, with the `speech` id the
   service gave, and passes every `spoken` back.
