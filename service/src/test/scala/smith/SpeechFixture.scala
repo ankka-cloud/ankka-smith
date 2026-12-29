@@ -6,6 +6,7 @@ import smith.application.Speech
 
 import java.nio.file.{Files, Path}
 import java.util.concurrent.atomic.AtomicInteger
+import scala.collection.concurrent.TrieMap
 import scala.concurrent.duration.*
 import scala.jdk.StreamConverters.*
 
@@ -91,7 +92,7 @@ trait SpeechFixture extends SmithFixture:
       }
     }
     rooms.values.foreach(_.close())
-    rooms = Map.empty
+    rooms.clear()
     super.afterEach(context)
 
   protected def stopEdges(): Unit = edges.synchronized {
@@ -143,9 +144,11 @@ trait SpeechFixture extends SmithFixture:
       sitters.values.foreach(_.close())
       spoken.close()
 
-  private val counted                    = AtomicInteger()
-  protected var rooms: Map[String, Room] = Map.empty
-  protected def newRoom(): Room          = Room(s"m-${counted.incrementAndGet()}")
+  private val counted = AtomicInteger()
+
+  /** Of each meeting. A suite may hold several at once. */
+  protected val rooms           = TrieMap.empty[String, Room]
+  protected def newRoom(): Room = Room(s"m-${counted.incrementAndGet()}")
 
   protected def askToSpeech(name: String, address: String): Answered =
     val body = Json.obj("venue" -> Json.str("speech"), "at" -> Json.str(address))

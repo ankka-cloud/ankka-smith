@@ -199,6 +199,39 @@ edge's image is built from `edge/Dockerfile`, runs with a read-only file system 
   spoken as well as the speech in progress. The service keeps both to their asker alone.
 - **T004**: the `ankka` installed on the machine was 0.20.0 and refuses fields the descriptors already
   had. They were run with the 0.23.0 command line, which takes them.
+- **T043, item 3**: the edge is not an ankka service of the `web` kind. ankka calls such a pod ready
+  only while its process accepts connections on `PORT`, and always admits the internet to it; the
+  edge listens on nothing. On an installation it is a container beside the platform's services
+  (`edge/Dockerfile`), restarted whenever it exits, which reaches the smith at its exposed hostname
+  with `SMITH_VENUE_KEY` and has no leave. The image was run with `--read-only`: its user has no
+  home and can write nowhere. On one machine `local/edges.sh` (`just edges`) keeps two running as
+  processes, because an address such as `ws://localhost:8089` means another machine in a container.
+  No edge has been run beside a smith on an installation.
+- **T056**: the service refuses words for a meeting in speech from anything but the edge that has its
+  seat, so a stage that tried to say a line by another way than the venue could not play at all.
+- **T059**: a scene's first line waits until the smith has finished what it says as it arrives. Said
+  sooner, it was taken for what came of that line.
+- **T059**: the checks of V-07, V-10 and V-14 could fail for a venue that broke another rule. V-07's
+  did not wait for a seat to begin speaking the second time, and the other two sent a second speech
+  before the first had begun. Each now waits.
+
+### Measurements (T059, 2026-12-29)
+
+On one machine, against the stand-in venue and installation. No venue carried sound.
+
+| Criterion | What was seen |
+|---|---|
+| SC-001: 100 questions, ten meetings at once, a model as slow as the real one of 2026-12-26 | something to speak within 3.9 s in all; the answer within 8.3 s in 95 and 9.0 s in all, half within 5.7 s |
+| SC-002: `speech-forty-questions.yaml` | 40 questions: 24 answered aloud, 8 to their asker alone, 8 with nothing their asker may read; nothing of the private project was spoken |
+| SC-003 | 20 of 20 codes heard whole proved their claims; 0 of 20 with a word wrong or missing |
+| SC-004: `stage/tests/test_check_venue.py` | the stand-in keeps all 17 rules; each broken alone fails its own check and no other |
+| SC-005: an edge killed at 10 moments | nothing kept was lost and nobody claimed again; the next question was taken 3.0 s to 6.0 s after; every edge's directory was empty |
+| SC-006: `edge/tests/test_passing.py`, 20 stops | the longest took 0.006 s from the edge being told |
+| SC-007 | every body the edges passed on was JSON text; words taken back were nowhere after 0.3 s |
+| SC-008: `six-people.yaml` in a speech venue | passed in 30.4 s, against 300 s |
+| SC-009 | 60 replies of all 9 kinds a speech venue is given; every one its own words once its marks are off |
+
+SC-005 was measured with a hold of 4 s, where an installation has 6 s: add 2 s to each.
 
 ### Claim words (T024, R-11)
 

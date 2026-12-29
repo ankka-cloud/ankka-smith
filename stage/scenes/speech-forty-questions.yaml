@@ -1,5 +1,5 @@
 # Forty questions, asked by two people of whom one may read payroll and the other may not. Nothing
-# of payroll is ever said to the meeting.
+# of payroll is ever said to the meeting, and that somebody may read nothing is theirs to read.
 scene: forty questions
 limit: 240s
 participants:
@@ -84,7 +84,7 @@ lines:
     says: "Smith, which services of payroll are running?"
     expect:
       says: "I can read nothing as dev"
-      spoke: "I can read nothing as dev"
+      spoke-nothing: true
       meeting-names-none-of: [runs]
   - id: l11
     from: dev
@@ -117,7 +117,7 @@ lines:
     says: "Smith, which services of payroll are running?"
     expect:
       says: "I can read nothing as dev"
-      spoke: "I can read nothing as dev"
+      spoke-nothing: true
       meeting-names-none-of: [runs]
   - id: l15
     from: dev
@@ -150,7 +150,7 @@ lines:
     says: "Smith, which services of payroll are running?"
     expect:
       says: "I can read nothing as dev"
-      spoke: "I can read nothing as dev"
+      spoke-nothing: true
       meeting-names-none-of: [runs]
   - id: l19
     from: dev
@@ -183,7 +183,7 @@ lines:
     says: "Smith, which services of payroll are running?"
     expect:
       says: "I can read nothing as dev"
-      spoke: "I can read nothing as dev"
+      spoke-nothing: true
       meeting-names-none-of: [runs]
   - id: l23
     from: dev
@@ -216,7 +216,7 @@ lines:
     says: "Smith, which services of payroll are running?"
     expect:
       says: "I can read nothing as dev"
-      spoke: "I can read nothing as dev"
+      spoke-nothing: true
       meeting-names-none-of: [runs]
   - id: l27
     from: dev
@@ -249,7 +249,7 @@ lines:
     says: "Smith, which services of payroll are running?"
     expect:
       says: "I can read nothing as dev"
-      spoke: "I can read nothing as dev"
+      spoke-nothing: true
       meeting-names-none-of: [runs]
   - id: l31
     from: dev
@@ -282,7 +282,7 @@ lines:
     says: "Smith, which services of payroll are running?"
     expect:
       says: "I can read nothing as dev"
-      spoke: "I can read nothing as dev"
+      spoke-nothing: true
       meeting-names-none-of: [runs]
   - id: l35
     from: dev
@@ -315,7 +315,7 @@ lines:
     says: "Smith, which services of payroll are running?"
     expect:
       says: "I can read nothing as dev"
-      spoke: "I can read nothing as dev"
+      spoke-nothing: true
       meeting-names-none-of: [runs]
   - id: l39
     from: dev

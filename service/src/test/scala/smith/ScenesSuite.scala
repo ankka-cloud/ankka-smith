@@ -8,21 +8,13 @@ import java.util.concurrent.Executors
 import scala.concurrent.duration.{DurationInt, Duration}
 import scala.concurrent.{Await, ExecutionContext, Future}
 
-/**
- * The scenes kept in `stage/scenes`, played with a scripted model. Those for an installation are
- * played here too, so that a scene somebody takes to one is known to play.
- */
-class ScenesSuite extends SmithFixture with StageInSpeech:
+/** Who the scenes kept in `stage/scenes` are about, and what they may read. */
+trait ScenePeople extends StageInSpeech:
 
-  override def munitTimeout: Duration = 10.minutes
+  protected val everybody = Vector("dev", "eve", "fay", "gil", "hana")
+  protected val guests    = (1 to 10).map(n => s"guest-$n").toVector
 
-  /** How many times the scene of sixty lines is played: ten, to measure it. */
-  private val playings = sys.env.get("SMITH_PLAYINGS").fold(2)(_.toInt)
-
-  private val everybody = Vector("dev", "eve", "fay", "gil", "hana")
-  private val guests    = (1 to 10).map(n => s"guest-$n").toVector
-
-  private def ready(): Unit =
+  protected def ready(): Unit =
     installation.project("shop", "orders", "stock")
     installation.project("payroll", "runs")
     (("carol" +: everybody) ++ guests).foreach(installation.mayRead(_, "shop"))
@@ -35,11 +27,22 @@ class ScenesSuite extends SmithFixture with StageInSpeech:
       ScriptedMind.statuses(_)
     )
 
-  private def passes(told: Told): Unit =
+  protected def passes(told: Told): Unit =
     assertEquals(told.report("failure"), None)
     assertEquals(told.exit, 0)
 
-  private def scene(name: String): Path = Path.of(s"../stage/scenes/$name.yaml")
+  protected def scene(name: String): Path = Path.of(s"../stage/scenes/$name.yaml")
+
+/**
+ * The scenes kept in `stage/scenes`, played with a scripted model. Those for an installation are
+ * played here too, so that a scene somebody takes to one is known to play.
+ */
+class ScenesSuite extends ScenePeople:
+
+  override def munitTimeout: Duration = 10.minutes
+
+  /** How many times the scene of sixty lines is played: ten, to measure it. */
+  private val playings = sys.env.get("SMITH_PLAYINGS").fold(2)(_.toInt)
 
   test("two people") {
     ready()

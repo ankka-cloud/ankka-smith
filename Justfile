@@ -19,3 +19,7 @@ stage:
 # The edge's own tests. The venue they join is the stage's stand-in.
 edge:
     cd edge && uv run ruff check && uv run pytest
+
+# Some edges beside a service on this machine, each started again when its meeting is over.
+edges count="2":
+    local/edges.sh {{count}}

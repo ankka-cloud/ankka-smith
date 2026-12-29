@@ -24,9 +24,7 @@ Expected: all green. `SpeechCriteriaSuite` prints SC-001 to SC-009 with what was
 (cd service && sbt Docker/publishLocal)
 (cd local && ankka local up)
 uv run --project stage smith-stage speech-venue --port 8089 &
-SMITH_URL=http://localhost:9000 SMITH_VENUE_KEY=local-venue \
-SMITH_SPEECH_VENUES=ws://localhost:8089 SMITH_SPEECH_VENUE_KEY=local \
-  uv run --project edge smith-edge &
+just edges &          # two, each started again when it exits
 ```
 
 Invite the smith, naming a meeting in the venue, and sit in it at two terminals:
