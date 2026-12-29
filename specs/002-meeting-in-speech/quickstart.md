@@ -27,7 +27,7 @@ uv run --project stage smith-stage speech-venue --port 8089 &
 just edges &          # two, each started again when it exits
 ```
 
-Invite the smith, naming a meeting in the venue, and sit in it at two terminals:
+`people.yaml` is that of `specs/001-meeting-in-text/quickstart.md`, part 2. Invite the smith, naming a meeting in the venue, and sit in it at two terminals:
 
 ```bash
 uv run --project stage smith-stage invite --as carol --venue speech --at ws://localhost:8089/meetings/m1
@@ -38,7 +38,8 @@ Expected, in order:
 
 - the seat reads the smith's arrival, with its marks shown: what it is, how to claim a seat, that
   it keeps the words it hears;
-- `smith-stage claim --as carol` prints a claim code; typed into the seat it is heard, and the
+- `smith-stage claim --meeting <id> --as carol`, with the id `invite` printed, says which code to give
+  the leave under and then prints a claim code; typed into the seat it is heard, and the
   smith says whose words the seat's now are;
 - "Smith, which services of shop are running?" is answered, and `GET /meetings/{id}/record` holds
   the question as the words heard and the answer with how much was spoken;
@@ -47,13 +48,17 @@ Expected, in order:
 
 ## 3. Stop the edge
 
-Start a second `smith-edge`. While the smith is speaking, `kill -9` the first.
+`just edges` keeps a second one waiting. While the smith is speaking, `kill -9` the one that printed
+that it has the seat (`lsof -iTCP:8089` names it).
 
 Expected: within 30 seconds the smith says it heard nothing since the edge stopped and speaks the
 answer again; Carol's seat is still hers; `GET /meetings/{id}` showed `edge: {away: …}` in between.
 With no second edge, the meeting ends after 5 minutes with `ended.why: no-edge`.
 
 ## 4. Scenes
+
+The stage has a venue and edges of its own, so stop those of part 2 first. Every scene needs a model
+but `unclaimed.yaml`, in which nobody is answered.
 
 ```bash
 uv run --project stage smith-stage play stage/scenes/speech-two-people.yaml --people people.yaml --venue speech

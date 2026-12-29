@@ -7,13 +7,24 @@ export SMITH_VENUE_KEY="${SMITH_VENUE_KEY:-local-venue}"
 export SMITH_SPEECH_VENUES="${SMITH_SPEECH_VENUES:-ws://localhost:8089}"
 export SMITH_SPEECH_VENUE_KEY="${SMITH_SPEECH_VENUE_KEY:-local}"
 uv sync --quiet --project edge || exit
-trap 'trap - INT TERM; kill 0' INT TERM
+
+keeps() {
+  trap 'kill "$edge" 2>/dev/null; exit' TERM
+  while :; do
+    edge/.venv/bin/smith-edge &
+    edge=$!
+    wait "$edge"
+    sleep 1
+  done
+}
+
+# Only what this started is stopped with it.
+kept=""
+trap 'kill $kept 2>/dev/null; wait; exit' INT TERM
 n=0
 while [ "$n" -lt "${1:-2}" ]; do
   n=$((n + 1))
-  while :; do
-    edge/.venv/bin/smith-edge
-    sleep 1
-  done &
+  keeps &
+  kept="$kept $!"
 done
 wait

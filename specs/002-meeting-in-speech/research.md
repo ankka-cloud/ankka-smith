@@ -233,6 +233,28 @@ On one machine, against the stand-in venue and installation. No venue carried so
 
 SC-005 was measured with a hold of 4 s, where an installation has 6 s: add 2 s to each.
 
+### The quickstart, walked (T064, 2026-12-29)
+
+On one machine, with the service in a container under `ankka local up`, the stand-in venue, and two
+edges of `just edges`. There was no model key, so no answer was heard there: a question ended with
+"Something I need to answer did not work", which its asker reads and the meeting is not told.
+
+- Part 2: the arrival was spoken with its marks; the claim code of four words, typed in the seat,
+  claimed it, and typing while the smith spoke stopped it (`spoken: {characters: 136, ended:
+  seat-spoke}` in the record).
+- Part 3: the edge with the seat was killed with `kill -9`. The meeting showed `edge: {away: …}` after
+  7.7 s and another edge had the seat after 9.3 s. Carol's seat was still claimed, and the smith said
+  from when to when it had heard nothing.
+- Part 4: `unclaimed.yaml` passed in a speech venue, 20 lines in 20 s. The scenes that need answers
+  were played against a scripted model by `ScenesSuite` and `SpeechScenesCriteriaSuite`.
+- Part 5: 17 rules kept and exit `0`; with `--break V-08`, that one broken, 16 kept and exit `1`.
+
+### Every check (T065, 2026-12-29)
+
+`just check`: 0 findings in 138 scenarios and 2 specs. `just edge`: 31 passed. `just stage`: 191
+passed. The service's 30 suites, run five at a time and not one after the other as `just service`
+does: 294 passed. CI runs `just service`'s own command.
+
 ### Claim words (T024, R-11)
 
 Each word of `claim-words.txt` was compared with every other, and with the numbers, by how the CMU
