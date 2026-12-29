@@ -38,7 +38,7 @@ the asker, and there is no asker until a seat is claimed.
 No story starts before this is done.
 
 - [X] T005 Verify items 1, 2, 4, 5 and 6 of research.md "Verify at implementation" in `…/test/VerifyFirstSuite.scala` (item 3 is T043's); write what each found under "Found during implementation" in `specs/002-meeting-in-speech/research.md`; where item 1 or 2 fails, take the fallback research.md names and say so there
-- [ ] T006 [P] Write `…/main/domain/Plain.scala`: words made plain (lower case, punctuation dropped, numerals as words, the smith's name by `SMITH_HEARD_AS`), with `…/test/domain/PlainSuite.scala`
+- [X] T006 [P] Write `…/main/domain/Plain.scala`: words made plain (lower case, punctuation dropped, numerals as words, the smith's name by `SMITH_HEARD_AS`), with `…/test/domain/PlainSuite.scala`
 - [ ] T007 [P] Write `…/main/domain/Marks.scala`: `mark(words, names)` and `plain(marked)` as data-model.md "Marks" and the interface's "Marks", escaping first; with `…/test/domain/MarksSuite.scala` holding `plain(mark(w, n)) == w` for generated words, among them words that hold `<break/>`, `&` and `</speak>`
 - [ ] T008 Add to `…/main/domain/Meeting.scala` the state, events and rules of data-model.md for `venue`, `edge`, `away`, `cannotSit`, `voucher` and the reasons of `Ended`: invite to a speech venue, edge takes the seat, edge lost, edge refused, removed by the venue, seats reported; no words in any event; with cases in `…/test/domain/MeetingSuite.scala` for each rule
 - [ ] T009 Add the commands and events of T008 to `…/main/application/MeetingEntity.scala` with serializers and manifests, keeping every stored event of spec 001 readable (a test in `…/test/RestartSuite.scala` replays a journal written before this change)
