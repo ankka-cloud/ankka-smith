@@ -2,11 +2,14 @@ package smith
 
 import ankka.agent.Json
 import com.sun.net.httpserver.{HttpExchange, HttpServer}
+import smith.application.Speech
 
 import java.net.{InetSocketAddress, URLDecoder}
 import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file.{Files, Path}
 import java.util.concurrent.TimeUnit
+import scala.concurrent.duration.DurationInt
+import scala.jdk.CollectionConverters.*
 
 /** What a playing left: how the stage exited, and its report. */
 final case class Told(exit: Int, report: Json)
@@ -54,7 +57,13 @@ trait StageProcess extends SmithFixture:
     super.afterAll()
 
   /** Plays a scene to its end. It fails when the scene could not be played. */
-  protected def plays(scene: Path, people: Vector[String], within: Int = 60): Told =
+  protected def plays(
+      scene: Path,
+      people: Vector[String],
+      within: Int = 60,
+      more: Vector[String] = Vector.empty,
+      env: Map[String, String] = Map.empty
+  ): Told =
     val here   = Files.createTempDirectory(directory, "playing")
     val file   = here.resolve("people.yaml")
     val report = here.resolve("report.json")
@@ -70,18 +79,38 @@ trait StageProcess extends SmithFixture:
       }*)
     )
     Files.writeString(file, known.render): Unit
-    val command = Vector("uv", "run", "--project", "../stage", "smith-stage", "play") ++
-      Vector(scene.toString, "--people", file.toString, "--report", report.toString)
-    val running = ProcessBuilder(command*)
-      .redirectErrorStream(true)
-      .redirectOutput(log.toFile)
-      .start()
+    val running = Programs.run("stage", "smith-stage", here, log, env)(
+      Vector("play", scene.toAbsolutePath.toString, "--people", file.toString) ++
+        Vector("--report", report.toString) ++ more*
+    )
     try
       assert(running.waitFor(within, TimeUnit.SECONDS), "the stage did not end")
       val exit = running.exitValue
       assert(exit == 0 || exit == 1, s"exit $exit: ${Files.readString(log)}")
       Told(exit, Json.parse(Files.readString(report)).fold(e => fail(e.toString), identity))
     finally running.destroyForcibly(): Unit
+
+/** Scenes played in the stage's own speech venue, several at once if a suite likes. */
+trait StageInSpeech extends StageProcess:
+
+  protected def together: Int = 1
+  private lazy val hosts      = Vector.fill(together)(s"ws://127.0.0.1:${Programs.freePort()}")
+  private lazy val free       = java.util.concurrent.LinkedBlockingQueue[String](hosts.asJava)
+
+  override protected def speech: Speech = Speech(hosts, edgeHold = 4.seconds)
+
+  protected def playsInSpeech(
+      scene: Path,
+      people: Vector[String],
+      within: Int = 60,
+      rate: Int = 200
+  ): Told =
+    val host = free.take()
+    val edge = Programs.made("edge", "smith-edge")
+    val more = Vector("--venue", "speech", "--rate", s"$rate", "--edge-command", edge.toString)
+    val env  = Map("SMITH_SPEECH_VENUES" -> host, "SMITH_SPEECH_VENUE_KEY" -> "a-key")
+    try plays(scene, people, within, more, env)
+    finally free.put(host)
 
 object StageProcess:
 

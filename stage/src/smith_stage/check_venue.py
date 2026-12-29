@@ -251,7 +251,7 @@ class Checks:
                 saying = asyncio.create_task(ann.say(f"{id} is waited for", **{"for": lasts}))
                 count = len(smith.frames(f.SpeechBegan))
                 await smith.until(
-                    lambda c=count: len(smith.frames(f.SpeechBegan)) > c or c, "speech.began"
+                    lambda c=count: len(smith.frames(f.SpeechBegan)) > c, "speech.began"
                 )
                 await asyncio.sleep(0.1)
                 asked = asyncio.get_running_loop().time()
@@ -300,8 +300,8 @@ class Checks:
         """A stop stops a speech, or keeps it from beginning."""
         async with self.smith() as smith:
             await smith.speak("v-10-a", LONG)
-            await smith.speak("v-10-b", "this one waits its turn")
             await smith.began("v-10-a")
+            await smith.speak("v-10-b", "this one waits its turn")
             for id in ("v-10-b", "v-10-a"):
                 await smith.tell(f.Stop(id))
                 await smith.stopped(id, f.ASKED)
@@ -362,8 +362,8 @@ class Checks:
         async with self.sit("Ann") as ann:
             async with self.smith() as smith:
                 await smith.speak("v-14-a", LONG)
-                await smith.speak("v-14-b", "this one waits its turn")
                 await smith.began("v-14-a")
+                await smith.speak("v-14-b", "this one waits its turn")
                 smith.cut()
             await asyncio.sleep(SETTLES)
             async with self.smith():

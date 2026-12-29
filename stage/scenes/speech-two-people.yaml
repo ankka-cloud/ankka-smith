@@ -1,0 +1,44 @@
+# Two people in a speech venue, one of whom may read payroll as well as shop. What is spoken is
+# only what both may read. It plays in a speech venue alone: two of its lines are said at once.
+scene: two people in speech
+limit: 90s
+participants:
+  carol: {plays: carol, convenes: true}
+  dev: {plays: dev}
+lines:
+  - id: l1
+    from: carol
+    cue: start
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      basis: ["GET /services/shop"]
+      spoke: "orders"
+  - id: l2
+    from: carol
+    cue: {spoken: l1}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      given: to-the-asker-alone
+      spoke: "not everyone present may read"
+      meeting-names-none-of: [payroll, runs]
+  - id: l3
+    from: dev
+    cue: {spoken: l2}
+    says: "Smith, how is orders?"
+    heard: {part: 0.25}
+    expect:
+      spoke-nothing: true
+  - id: l4
+    from: dev
+    cue: {after: 0.5}
+    says: "I had something else to ask"
+    expect:
+      replies: false
+      spoke-nothing: true
+  - id: l5
+    from: carol
+    cue: {with: l4}
+    says: "we should look at stock as well"
+    expect:
+      replies: false

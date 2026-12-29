@@ -17,6 +17,15 @@ object Programs:
   def run(project: String, name: String, directory: Path, log: Path, env: Map[String, String])(
       arguments: String*
   ): Process =
+    val program = ProcessBuilder((made(project, name).toString +: arguments)*)
+      .directory(directory.toFile)
+      .redirectErrorStream(true)
+      .redirectOutput(log.toFile)
+    program.environment.putAll(env.asJava)
+    program.start()
+
+  /** Where it is, made first if it is not there. */
+  def made(project: String, name: String): Path =
     val made = Path.of(s"../$project/.venv/bin/$name").toAbsolutePath.normalize
     synchronized {
       if !Files.exists(made) then
@@ -25,12 +34,7 @@ object Programs:
           .start()
         assert(synced.waitFor(2, TimeUnit.MINUTES) && synced.exitValue == 0, s"no $made")
     }
-    val program = ProcessBuilder((made.toString +: arguments)*)
-      .directory(directory.toFile)
-      .redirectErrorStream(true)
-      .redirectOutput(log.toFile)
-    program.environment.putAll(env.asJava)
-    program.start()
+    made
 
   def freePort(): Int =
     val socket = ServerSocket(0)

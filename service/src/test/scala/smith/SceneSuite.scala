@@ -9,7 +9,7 @@ import java.nio.file.Files
 import java.time.{Duration as JavaDuration, Instant}
 
 /** The stage as people run it, a process of its own, against the service the kit started. */
-class SceneSuite extends Features("stage/scene.feature") with StageProcess:
+class SceneSuite extends Features("stage/scene.feature") with StageInSpeech:
 
   private final case class Played(exit: Int, report: Json, meeting: String):
     def lines: Vector[Json]                    = Read.list(report, "lines")
@@ -124,11 +124,14 @@ class SceneSuite extends Features("stage/scene.feature") with StageProcess:
       )
   }
   Then("every line of the scene is said from the seat of its staged participant") { () =>
+    everyLineFromItsSeat()
+  }
+  private def everyLineFromItsSeat(): Unit =
     val lines = heard.utterances.filter(_.kind != UtteranceKind.ClaimCode)
     val said  = lines.map(u => (heard.seat(u.seat).get.name, wordsOf(u).get))
     assertEquals(said, Vector("carol" -> Running, "dev" -> "thank you both"))
     assertEquals(lines.map(_.subject), Vector(Some("carol"), Some("dev")))
-  }
+
   Then(
     "the report lists every line, every reply of the smith, every answer with its basis and every expectation with its result"
   ) { () =>
@@ -156,12 +159,12 @@ class SceneSuite extends Features("stage/scene.feature") with StageProcess:
       Vector((subject(name), ClaimState.Proved))
     )
   }
-  Then("the claim code is said from the seat of the staged participant") { () =>
+  Then("the claim code is said from the seat of the staged participant")(() => codeFromItsSeat())
+  private def codeFromItsSeat(): Unit =
     val first = heard.utterances.head
     assertEquals(first.kind, UtteranceKind.ClaimCode)
     assertEquals(heard.seat(first.seat).map(_.name), Some("carol"))
     assertEquals(heard.seat(first.seat).flatMap(_.subject), Some("carol"))
-  }
 
   Given("a scene with a staged participant that plays no person") { () =>
     of(carol, nobody)(
@@ -312,4 +315,127 @@ class SceneSuite extends Features("stage/scene.feature") with StageProcess:
     assertNotEquals(one.report, two.report, "their times differ")
     assertEquals(StageProcess.timeless(one.report), StageProcess.timeless(two.report))
     assertEquals(Read.text(one.report, "result"), "passed")
+  }
+
+  // ── In speech ──────────────────────────────────────────────────────────────
+
+  private def playInSpeech(): Unit =
+    scripted()
+    val file = Files.writeString(directory.resolve("scene.yaml"), scene.render)
+    val told = playsInSpeech(file, Vector("carol", "dev"))
+    playings :+= Played(told.exit, told.report, lastPlayed)
+
+  When("the stage plays the scene in a speech venue")(() => playInSpeech())
+  Then("every line of the scene is heard from the seat of its staged participant") { () =>
+    assertEquals(heard.address.map(_.startsWith("ws://")), Some(true))
+    everyLineFromItsSeat()
+  }
+  Then("the claim code is heard from the seat of the staged participant") { () =>
+    assertEquals(heard.address.map(_.startsWith("ws://")), Some(true))
+    codeFromItsSeat()
+  }
+
+  Given("a scene that expects the smith to speak {string} after the first line") {
+    (words: String) =>
+      cued = "never"
+      of(carol)(
+        line("l1", "carol", start, s"Smith, how is $words?", "spoke" -> Json.str(words)),
+        // No other has the seat before the scene ends.
+        Json.obj("id" -> Json.str("e1"), "edge" -> Json.str("stop"), "cue" -> after(0.2))
+      )
+      mind.on(s"how is $words", "service" -> args("project" -> "shop", "name" -> "orders"))(
+        _ => ScriptedMind.answers(s"$words is running."),
+        beforeReply = Thread.sleep(800)
+      )
+  }
+  private def after(seconds: Double) = on("after", Json.num(seconds))
+  Given("the stage hears the smith speak nothing after the first line")(() => ())
+  Then("the report names the line, what was expected and what the stage heard") { () =>
+    val failure = played.report("failure").get
+    assertEquals(Read.text(failure, "line"), "l1")
+    assertEquals(Read.text(failure, "expected"), "spoke: payroll")
+    // The smith did say it, and no venue spoke it.
+    assert(heard.said.exists(_.kind == SayingKind.Answer))
+    val spoke = played.expectations("l1").find(Read.text(_, "expect") == "spoke").get
+    assertEquals(spoke("met").flatMap(_.asBoolean), Some(false))
+    assertEquals(spoke("got").filter(_ != Json.Null), None)
+  }
+
+  Given(
+    "a scene that stops the edge and starts another when the smith finishes its reply to the first line"
+  ) { () =>
+    of(carol)(
+      line("l1", "carol", start, HowIs, names("orders")),
+      Json.obj(
+        "id"     -> Json.str("e1"),
+        "edge"   -> Json.str("stop"),
+        "cue"    -> on("spoken", Json.str("l1")),
+        "expect" -> Json.obj("claims-again" -> Json.bool(false))
+      )
+    )
+  }
+  Then(
+    "the edge is stopped and another is started after the reply to the first line and not before"
+  ) { () =>
+    val stopped = Instant.parse(iso(Read.text(played.line("e1"), "at")))
+    val spoke   = played.answer("l1")("spoke").get
+    assertEquals(
+      spoke("characters").flatMap(_.asDouble).map(_.toInt),
+      Some(Read.text(spoke, "words").length)
+    )
+    assert(answerTo("l1").at.isBefore(stopped))
+    assertEquals(heard.said.count(_.kind == SayingKind.HeardNothing), 1)
+  }
+
+  Given("a scene that ends as passed in a text venue") { () =>
+    of(carol, dev)(
+      line("l1", "carol", start, Running, names("orders", "stock")),
+      line("l2", "dev", reply, "thank you both", "replies"          -> Json.bool(false)),
+      line("l3", "carol", on("after", Json.num(0.2)), HowIs, "says" -> Json.str("orders"))
+    )
+    play()
+    assertEquals(played.exit, 0, played.report)
+  }
+  Then("the report holds the same lines, replies and results") { () =>
+    def without(json: Json): Json = StageProcess.timeless(json) match
+      case Json.Obj(fields) => Json.Obj((fields - "spoke").map((n, v) => n -> without(v)))
+      case Json.Arr(items)  => Json.Arr(items.map(without))
+      case other            => other
+    val Vector(inText, inSpeech) = playings.map(_.report)
+    assertEquals(without(inSpeech), without(inText))
+    // And it was spoken, which the text venue did not.
+    val notice = played.replies("l1").find(Read.text(_, "kind") == "alone-notice").get
+    assert(notice("spoke").isDefined && played.answer("l1")("spoke").isEmpty, played.report)
+    assert(played.answer("l3")("given").isDefined, played.report)
+  }
+
+  private var broken                               = ""
+  private var checked                              = Vector.empty[String]
+  private var standIn: Option[StandInVenue]        = None
+  override def afterEach(context: AfterEach): Unit =
+    standIn.foreach(_.stop())
+    standIn = None
+    super.afterEach(context)
+  Given("a speech venue that keeps every rule of the interface but one") { () =>
+    broken = "V-09"
+    standIn =
+      Some(StandInVenue(Files.createTempDirectory(directory, "venue"), 200, "--break", broken))
+  }
+  When("the stage checks the speech venue against the interface") { () =>
+    val it    = standIn.get
+    val log   = directory.resolve("check.log")
+    val check = Programs.run("stage", "smith-stage", directory, log, Map.empty)(
+      Vector("check-venue", "--address", it.address("a-check"), "--key", it.key) ++
+        Vector("--seats", s"http://127.0.0.1:${it.port}")*
+    )
+    assert(check.waitFor(60, java.util.concurrent.TimeUnit.SECONDS), "the check did not end")
+    checked = Files.readString(log).linesIterator.toVector
+    assertEquals(check.exitValue, 1, checked)
+  }
+  Then("the report names that rule as broken") { () =>
+    assertEquals(checked.filter(_.contains("broken")).map(_.take(4)), Vector(broken), checked)
+  }
+  Then("the report names every other rule as kept") { () =>
+    val rules = (1 to 17).map(n => f"V-$n%02d").filter(_ != broken).toVector
+    assertEquals(checked.filter(_.contains("kept")).map(_.take(4)), rules, checked)
   }

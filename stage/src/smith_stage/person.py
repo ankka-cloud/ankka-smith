@@ -37,9 +37,14 @@ class Acting:
             raise Refused(f"{self.person.name}: {method} {path}: {answer.status_code}")
         return answer.json() if answer.content else {}
 
-    async def invite(self, addressing: str | None = None) -> str:
+    async def invite(self, addressing: str | None = None, at: str | None = None) -> str:
+        """To a meeting in the text venue, or in the speech venue it has an address in."""
         way = {"addressing": addressing} if addressing else {}
-        return (await self._ask("POST", "/meetings", {"venue": "text", **way}))["id"]
+        venue = {"venue": "speech", "at": at} if at else {"venue": "text"}
+        return (await self._ask("POST", "/meetings", {**venue, **way}))["id"]
+
+    async def meeting(self, meeting: str) -> dict[str, Any]:
+        return await self._ask("GET", f"/meetings/{meeting}")
 
     async def end(self, meeting: str) -> None:
         await self._ask("POST", f"/meetings/{meeting}/end")

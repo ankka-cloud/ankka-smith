@@ -1,6 +1,7 @@
 package smith
 
 import smith.application.Calls.*
+import smith.domain.SayingKind
 
 import java.nio.file.Path
 import java.util.concurrent.Executors
@@ -11,7 +12,7 @@ import scala.concurrent.{Await, ExecutionContext, Future}
  * The scenes kept in `stage/scenes`, played with a scripted model. Those for an installation are
  * played here too, so that a scene somebody takes to one is known to play.
  */
-class ScenesSuite extends SmithFixture with StageProcess:
+class ScenesSuite extends SmithFixture with StageInSpeech:
 
   override def munitTimeout: Duration = 10.minutes
 
@@ -61,6 +62,35 @@ class ScenesSuite extends SmithFixture with StageProcess:
       guests.map(g => client.meeting(meeting).earlier.contains(g)),
       Vector.tabulate(10)(_ % 2 == 1)
     )
+  }
+
+  // ── In speech ──────────────────────────────────────────────────────────────
+
+  test("two people in a speech venue") {
+    ready()
+    passes(playsInSpeech(scene("speech-two-people"), Vector("carol", "dev")))
+  }
+
+  test("a scene written for a text venue, in a speech venue") {
+    ready()
+    passes(playsInSpeech(scene("two-people"), Vector("carol", "dev")))
+  }
+
+  test("the edge is restarted while an answer is spoken") {
+    ready()
+    // As slow as it needs to be for an edge to be killed in the middle.
+    val told = playsInSpeech(scene("speech-restart"), Vector("carol", "dev"), 120, rate = 60)
+    passes(told)
+    val kinds = client.meeting(lastPlayed).said.map(_.kind)
+    assertEquals(kinds.count(_ == SayingKind.HeardNothing), 1, kinds)
+  }
+
+  test("somebody arrives in the middle of an answer") {
+    ready()
+    val people = Vector("carol", "eve")
+    passes(playsInSpeech(scene("speech-arrival-mid-answer"), people, 90, rate = 60))
+    val kinds = client.meeting(lastPlayed).said.map(_.kind)
+    assertEquals(kinds.count(_ == SayingKind.RestAlone), 1, kinds)
   }
 
   test("SC-008: six people and sixty lines, the same every time and in under three minutes") {

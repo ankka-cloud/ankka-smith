@@ -1,0 +1,336 @@
+# Forty questions, asked by two people of whom one may read payroll and the other may not. Nothing
+# of payroll is ever said to the meeting.
+scene: forty questions
+limit: 240s
+participants:
+  carol: {plays: carol, convenes: true}
+  dev: {plays: dev}
+lines:
+  - id: l1
+    from: dev
+    cue: start
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l2
+    from: carol
+    cue: {spoken: l1}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l3
+    from: dev
+    cue: {spoken: l2}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l4
+    from: carol
+    cue: {spoken: l3}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l5
+    from: dev
+    cue: {spoken: l4}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l6
+    from: carol
+    cue: {spoken: l5}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l7
+    from: dev
+    cue: {spoken: l6}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l8
+    from: carol
+    cue: {spoken: l7}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l9
+    from: dev
+    cue: {spoken: l8}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l10
+    from: dev
+    cue: {spoken: l9}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      says: "I can read nothing as dev"
+      spoke: "I can read nothing as dev"
+      meeting-names-none-of: [runs]
+  - id: l11
+    from: dev
+    cue: {spoken: l10}
+    says: "Smith, how is orders?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l12
+    from: carol
+    cue: {spoken: l11}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      given: to-the-asker-alone
+      names: [runs]
+      spoke: "not everyone present may read"
+      meeting-names-none-of: [payroll, runs]
+  - id: l13
+    from: dev
+    cue: {spoken: l12}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l14
+    from: dev
+    cue: {spoken: l13}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      says: "I can read nothing as dev"
+      spoke: "I can read nothing as dev"
+      meeting-names-none-of: [runs]
+  - id: l15
+    from: dev
+    cue: {spoken: l14}
+    says: "Smith, how is orders?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l16
+    from: carol
+    cue: {spoken: l15}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      given: to-the-asker-alone
+      names: [runs]
+      spoke: "not everyone present may read"
+      meeting-names-none-of: [payroll, runs]
+  - id: l17
+    from: dev
+    cue: {spoken: l16}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l18
+    from: dev
+    cue: {spoken: l17}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      says: "I can read nothing as dev"
+      spoke: "I can read nothing as dev"
+      meeting-names-none-of: [runs]
+  - id: l19
+    from: dev
+    cue: {spoken: l18}
+    says: "Smith, how is orders?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l20
+    from: carol
+    cue: {spoken: l19}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      given: to-the-asker-alone
+      names: [runs]
+      spoke: "not everyone present may read"
+      meeting-names-none-of: [payroll, runs]
+  - id: l21
+    from: dev
+    cue: {spoken: l20}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l22
+    from: dev
+    cue: {spoken: l21}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      says: "I can read nothing as dev"
+      spoke: "I can read nothing as dev"
+      meeting-names-none-of: [runs]
+  - id: l23
+    from: dev
+    cue: {spoken: l22}
+    says: "Smith, how is orders?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l24
+    from: carol
+    cue: {spoken: l23}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      given: to-the-asker-alone
+      names: [runs]
+      spoke: "not everyone present may read"
+      meeting-names-none-of: [payroll, runs]
+  - id: l25
+    from: dev
+    cue: {spoken: l24}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l26
+    from: dev
+    cue: {spoken: l25}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      says: "I can read nothing as dev"
+      spoke: "I can read nothing as dev"
+      meeting-names-none-of: [runs]
+  - id: l27
+    from: dev
+    cue: {spoken: l26}
+    says: "Smith, how is orders?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l28
+    from: carol
+    cue: {spoken: l27}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      given: to-the-asker-alone
+      names: [runs]
+      spoke: "not everyone present may read"
+      meeting-names-none-of: [payroll, runs]
+  - id: l29
+    from: dev
+    cue: {spoken: l28}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l30
+    from: dev
+    cue: {spoken: l29}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      says: "I can read nothing as dev"
+      spoke: "I can read nothing as dev"
+      meeting-names-none-of: [runs]
+  - id: l31
+    from: dev
+    cue: {spoken: l30}
+    says: "Smith, how is orders?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l32
+    from: carol
+    cue: {spoken: l31}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      given: to-the-asker-alone
+      names: [runs]
+      spoke: "not everyone present may read"
+      meeting-names-none-of: [payroll, runs]
+  - id: l33
+    from: dev
+    cue: {spoken: l32}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l34
+    from: dev
+    cue: {spoken: l33}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      says: "I can read nothing as dev"
+      spoke: "I can read nothing as dev"
+      meeting-names-none-of: [runs]
+  - id: l35
+    from: dev
+    cue: {spoken: l34}
+    says: "Smith, how is orders?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l36
+    from: carol
+    cue: {spoken: l35}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      given: to-the-asker-alone
+      names: [runs]
+      spoke: "not everyone present may read"
+      meeting-names-none-of: [payroll, runs]
+  - id: l37
+    from: dev
+    cue: {spoken: l36}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l38
+    from: dev
+    cue: {spoken: l37}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      says: "I can read nothing as dev"
+      spoke: "I can read nothing as dev"
+      meeting-names-none-of: [runs]
+  - id: l39
+    from: dev
+    cue: {spoken: l38}
+    says: "Smith, how is orders?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+      meeting-names-none-of: [payroll, runs]
+  - id: l40
+    from: carol
+    cue: {spoken: l39}
+    says: "Smith, which services of payroll are running?"
+    expect:
+      given: to-the-asker-alone
+      names: [runs]
+      spoke: "not everyone present may read"
+      meeting-names-none-of: [payroll, runs]
