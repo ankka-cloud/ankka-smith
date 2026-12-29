@@ -15,3 +15,7 @@ service:
 # The stage's own tests.
 stage:
     cd stage && uv run ruff check && uv run pytest
+
+# The edge's own tests. The venue they join is the stage's stand-in.
+edge:
+    cd edge && uv run ruff check && uv run pytest
