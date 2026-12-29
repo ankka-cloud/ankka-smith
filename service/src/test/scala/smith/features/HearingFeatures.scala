@@ -2,6 +2,7 @@ package smith.features
 
 import ankka.agent.Json
 import smith.application.Calls.*
+import smith.application.Speech
 import smith.domain.*
 
 import java.net.URI
@@ -11,6 +12,8 @@ import scala.concurrent.duration.DurationInt
 import scala.concurrent.{Await, ExecutionContext, Future}
 
 class HearingFeatures extends SpeechFeatures("speech/hearing.feature"):
+
+  override protected def speech: Speech = super.speech.copy(heardAs = Vector("smyth"))
 
   private val Asked   = "Smith, which services are running?"
   private var uttered = ""
@@ -86,7 +89,55 @@ class HearingFeatures extends SpeechFeatures("speech/hearing.feature"):
   Then("no utterance of {string} holds words of that reply") { (name: String) =>
     val own = client.meeting(meeting).utterances.filter(_.subject.contains(subject(name)))
     assertEquals(own.map(_.kind), Vector(UtteranceKind.ClaimCode))
-    assertEquals(client.meeting(meeting).questions.map(_.asker), Vector("carol"))
+    assertEquals(client.meeting(meeting).questions.map(_.asker).distinct, Vector("carol"))
+  }
+  When("{string} stops the smith before it has said the whole of a word") { (name: String) =>
+    val word = "reconciliation"
+    installation.project("shop", "orders")
+    Vector("carol", "dev").foreach(installation.mayRead(_, "shop"))
+
+    def cut(tries: Int): Unit =
+      speaksLong(name, s"$word " * 200)
+      Thread.sleep(200)
+      says(meeting, seated(name), "one moment"): Unit
+      val stopped = untilSpoken(meeting, answerText, "stopped", before)
+      val last    = answerText.take(stopped.characters).split(' ').last
+      if last == word then
+        assert(tries > 0, "it was never stopped inside a word")
+        cut(tries - 1)
+    cut(5)
+    // What the venue tells of it follows at once.
+    Thread.sleep(800)
+  }
+
+  Given(
+    "the smith asked {string} whether {string} may read what the meeting was given while {string} was not present"
+  ) { (name: String, other: String, _: String) =>
+    installation.project("shop", "orders")
+    Vector("carol", "dev").foreach(installation.mayRead(_, "shop"))
+    asksServices(name, "shop")
+    assertEquals(howGiven(meeting, question), Some(How.ToMeeting))
+    // Somebody who joined before it was spoken to its end would keep it from the meeting.
+    untilSpoken(meeting, answerText, "finished"): Unit
+    before = spoke(meeting).size
+    present(other)
+    assert(client.meeting(meeting).openAsk(subject(name)).isDefined)
+  }
+  When(
+    "the speech venue reports the smith's question from the seat of {string}, with the name {string}"
+  ) { (name: String, called: String) =>
+    println(toMeeting(meeting).map(_.words))
+    val asked = untilSpoken(meeting, "Smith, yes", "finished", before).words
+    val heard = asked.drop(asked.indexOf("Smith, yes")).replace("Smith", called)
+    // Without the guard it is a yes.
+    assertEquals(Addressing.answer(Plain.of(heard, "smith", speech.heardAs), "smith"), Some(true))
+    sitter(name).say(heard): Unit
+    Thread.sleep(800)
+  }
+  Then("{string} has said no yes") { (name: String) =>
+    val now = client.meeting(meeting)
+    assert(now.openAsk(subject(name)).isDefined)
+    assertEquals(now.earlier.get("eve").flatMap(_.yes), None)
   }
 
   When("{string} says something the smith cannot make out") { (name: String) =>

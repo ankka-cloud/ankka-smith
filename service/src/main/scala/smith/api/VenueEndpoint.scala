@@ -193,7 +193,7 @@ final class VenueEndpoint(clients: EndpointClients, wiring: Wiring, key: String)
     meeting.inSpeech && Echo
       .spokenAt(meeting, now)
       .flatMap(n => client.forKeyValueEntity(Numbered(id, n)).call(SaidWords.get).invoke())
-      .exists(said => Echo.is(words, said.words))
+      .exists(said => Echo.is(words, said.words, wiring.manner))
 
   sseEvents("/meetings/{id}/said") { (id: String) =>
     val from    = query.optional[Int]("after").getOrElse(0)

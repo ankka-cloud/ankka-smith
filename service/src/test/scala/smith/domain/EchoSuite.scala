@@ -1,23 +1,48 @@
 package smith.domain
 
-import java.time.Instant
+import java.time.{Duration, Instant}
 
 class EchoSuite extends munit.FunSuite:
 
   private val said = "Carol, may Dev read it? Say \"Smith, yes\" or \"Smith, no\"."
 
+  private def isEcho(heard: String, said: String, name: String = "smith") =
+    Echo.is(heard, said, Manner(name, Duration.ofMinutes(5), Vector("smyth", "the smith")))
+
   test("a run of three of its words or more is its own, and so is all of it") {
-    assert(Echo.is(said, said))
-    assert(Echo.is("say smith yes or smith no", said))
-    assert(Echo.is("I am reading", "I am reading."))
-    assert(Echo.is("done", "Done."))
+    assert(isEcho(said, said))
+    assert(isEcho("say smith yes or smith no", said))
+    assert(isEcho("I am reading", "I am reading."))
+    assert(isEcho("done", "Done."))
   }
 
   test("two of its words are a person's, or nobody could say yes while it speaks") {
-    assert(!Echo.is("Smith, yes", said))
-    assert(!Echo.is("Smith, what runs in shop?", said))
-    assert(!Echo.is("may Carol read it", said))
-    assert(!Echo.is("", said))
+    assert(!isEcho("Smith, yes", said))
+    assert(!isEcho("Smith, what runs in shop?", said))
+    assert(!isEcho("may Carol read it", said))
+    assert(!isEcho("", said))
+  }
+
+  test("the smith's name is its own in every spelling it is heard in") {
+    val heard = "Smyth, yes or the Smith, no"
+    // It would otherwise be a yes, which is what the guard is for.
+    assertEquals(Addressing.answer(Plain.of(heard, "smith", Vector("smyth")), "smith"), Some(true))
+    assert(isEcho(heard, said))
+  }
+
+  test("a run that was cut inside a word is its own") {
+    val arrival = "I am the smith, Smith. I answer questions about 1,700 orders."
+    assert(isEcho("I am the smith, Smith. I answer question", arrival))
+    assert(isEcho("mith, Smith. I answer", arrival))
+    assert(isEcho("I answer questions about 1,7", arrival))
+    assert(!isEcho("I am the smith, Smith. I ask", arrival))
+    assert(!isEcho("I answer que about", arrival))
+  }
+
+  test("a yes stays a person's when the smith's name is more than one word") {
+    val asked = "Say \"Old Smith, yes\" or \"Old Smith, no\"."
+    assert(!isEcho("Old Smith, yes", asked, "old smith"))
+    assert(isEcho("Old Smith, yes or", asked, "old smith"))
   }
 
   test("it is what is being said, or was a moment ago, and nothing said before") {

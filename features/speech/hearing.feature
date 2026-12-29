@@ -4,7 +4,7 @@ Feature: The smith hears a meeting held in speech
   words came from is the venue's report, and what the smith itself speaks is never a seat's.
 
   Background:
-    Given an installation with the persons "Carol" and "Dev"
+    Given an installation with the persons "Carol", "Dev" and "Eve"
     And a meeting in a speech venue the smith attends, convened by "Carol"
     And "Carol" and "Dev" are present
 
@@ -26,6 +26,16 @@ Feature: The smith hears a meeting held in speech
     Given the speech venue hears what the smith speaks from the seat of "Dev"
     When the smith speaks a reply to the meeting
     Then no utterance of "Dev" holds words of that reply
+
+  Scenario: what the smith was stopped saying is never heard as a seat's utterance
+    Given the speech venue hears what the smith speaks from the seat of "Dev"
+    When "Carol" stops the smith before it has said the whole of a word
+    Then no utterance of "Dev" holds words of that reply
+
+  Scenario: the smith's own question heard back says yes to nothing
+    Given the smith asked "Carol" whether "Eve" may read what the meeting was given while "Eve" was not present
+    When the speech venue reports the smith's question from the seat of "Carol", with the name "Smyth"
+    Then "Carol" has said no yes
 
   Scenario: speech the smith cannot make out is kept without words and is not replied to
     When "Dev" says something the smith cannot make out

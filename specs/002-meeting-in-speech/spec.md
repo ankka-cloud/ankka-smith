@@ -107,6 +107,8 @@ speak are the words of the answer kept.
 - added `features/speech/hearing.feature`: the smith refuses sound
 - added `features/speech/hearing.feature`: what two seats say at once is kept as two utterances
 - added `features/speech/hearing.feature`: what the smith says is never heard as a seat's utterance
+- added `features/speech/hearing.feature`: what the smith was stopped saying is never heard as a seat's utterance
+- added `features/speech/hearing.feature`: the smith's own question heard back says yes to nothing
 - added `features/speech/hearing.feature`: words the venue reports from no seat are an unidentified seat's
 - added `features/speech/hearing.feature`: speech the smith cannot make out is kept without words and is not replied to
 - added `features/speech/speaking.feature`: an answer given to the meeting is spoken

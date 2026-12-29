@@ -67,9 +67,9 @@ abstract class SpeechFeatures(file: String) extends Features(file) with SpeechFi
   protected def answerText: String = client.answer(meeting, question).text.get.trim
 
   /** Has the smith speak an answer that takes long, and waits until the venue is speaking it. */
-  protected def speaksLong(name: String): Unit =
+  protected def speaksLong(name: String, reply: String = Long): Unit =
     mind.on("tell me all of it", "services_of" -> args("project" -> "shop"))(_ =>
-      ScriptedMind.answers(Long)
+      ScriptedMind.answers(reply)
     )
     before = spoke(meeting).size
     question = asks(meeting, seated(name), "Smith, tell me all of it")
