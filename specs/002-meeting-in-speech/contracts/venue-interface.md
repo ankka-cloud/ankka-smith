@@ -40,7 +40,7 @@ venue's clock. The edge's first frame is `join`; the venue's first is `hello` or
 | `seat.left` | `seat`, `at` | |
 | `speech.began` | `seat`, `at` | that seat began to speak |
 | `speech.ended` | `seat`, `at` | it stopped |
-| `heard` | `utterance`, `seat`, `words`, `unclear`, `began`, `ended` | the words of one stretch of one seat's speech. `seat` is `null` when the venue cannot say whose it was. `unclear: true` with empty `words` when it could not make the speech out |
+| `heard` | `utterance`, `seat`, `words`, `unclear`, `began`, `ended` | the words of one stretch of one seat's speech, at most 4,000 characters: a longer stretch is told as several `heard`, each with an `utterance` of its own. `seat` is `null` when the venue cannot say whose it was. `unclear: true` with empty `words` when it could not make the speech out |
 | `spoken` | `speech`, `state`, `characters`, `why?`, `at` | how far a `speak` has got. `state` is `began`, `finished`, `stopped` or `refused`. `characters` counts the characters of `words` already spoken. `why` with `stopped`: `seat-spoke`, `seat-joined`, `asked`, `left`; with `refused`: `marks`, `again` |
 | `removed` | `why` | the venue removed the smith. The stream closes and the smith does not come back |
 | `closed` | | the meeting is over at the venue. The stream closes |

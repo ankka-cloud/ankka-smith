@@ -11,7 +11,7 @@ from running import Serving
 from smith_stage import frames as f
 from smith_stage.check_venue import Checks
 from smith_stage.speech_seat import SpeechSeat, parts
-from smith_stage.speech_venue import SpeechVenue
+from smith_stage.speech_venue import SpeechVenue, told_in
 
 
 @contextlib.asynccontextmanager
@@ -42,6 +42,22 @@ async def test_a_seat_is_heard_in_part_or_not_made_out_or_from_no_seat():
             (ann.id, "", True),
             (None, "whose was it", False),
         ]
+
+
+@go
+async def test_a_long_stretch_of_speech_is_told_in_parts():
+    words = " ".join(["reconciliation"] * 700)
+    async with venue(rate=100_000) as here, here.sit("Ann") as ann, here.smith() as smith:
+        await ann.say(words)
+        await smith.until(lambda: smith.frames(f.Heard)[2:], "three parts")
+        told = smith.frames(f.Heard)
+        assert " ".join(h.words for h in told) == words
+        assert all(len(h.words) <= 4000 for h in told)
+        assert len({h.utterance for h in told}) == len(told) == 3
+
+
+def test_a_word_longer_than_a_part_is_cut():
+    assert told_in("a" * 4001) == ["a" * 4000, "a"]
 
 
 @go

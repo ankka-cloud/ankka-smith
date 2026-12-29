@@ -26,6 +26,15 @@ from smith_edge.venue import (
 
 ANSWER = "answer"
 
+LONGEST = 4000
+"""The most characters the service takes as one utterance."""
+
+
+def not_taken(words: str) -> str:
+    """Why the service took no utterance of these words, where the words say it."""
+    size = len(words)
+    return f": {size} characters, and {LONGEST} is the most" if size > LONGEST else ""
+
 
 class End(Enum):
     """Why this edge has the seat no longer."""
@@ -132,7 +141,8 @@ class Passing:
 
     async def _heard(self, heard: Heard) -> None:
         if not await self._service.heard(self._meeting, heard):
-            print("smith-edge: the service did not take an utterance", file=sys.stderr, flush=True)
+            why = not_taken(heard.words)
+            print(f"smith-edge: an utterance was not taken{why}", file=sys.stderr, flush=True)
 
     def _went(self, spoken: Spoken) -> None:
         known = self._unfinished.get(spoken.speech)

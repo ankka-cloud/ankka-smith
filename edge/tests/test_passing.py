@@ -10,7 +10,7 @@ from conftest import VENUE_KEY, until
 from fake_smith import KEY
 
 from smith_edge import cli
-from smith_edge.passing import End, hold
+from smith_edge.passing import End, hold, not_taken
 from smith_edge.service import Service, Wanted
 
 EDGE = Path(sys.executable).parent / "smith-edge"
@@ -246,3 +246,20 @@ def test_the_settings_are_read_and_the_keys_are_not_shown():
     for name in env:
         with pytest.raises(cli.NotSet, match=name):
             cli.settings({k: v for k, v in env.items() if k != name})
+
+
+async def test_an_utterance_the_service_does_not_take_is_named_and_the_edge_goes_on(
+    smith, service, venue, capsys
+):
+    smith.takes_no_utterance = True
+    async with venue.sitter("Carol") as carol, holding(smith, service, venue):
+        await carol.say("Smith, what runs?")
+        await until(lambda: smith.of("heard"))
+        speech = smith.says("still here")
+        await until(lambda: "finished" in venue.went(speech))
+    assert "an utterance was not taken" in capsys.readouterr().err
+
+
+def test_an_utterance_that_is_too_long_is_said_to_be():
+    assert not_taken("a" * 4001) == ": 4001 characters, and 4000 is the most"
+    assert not_taken("a" * 4000) == ""

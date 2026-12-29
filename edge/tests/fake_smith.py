@@ -29,6 +29,8 @@ class FakeSmith:
         self.withholds: set[int] = set()
         self.slow_to_seat = 0.0
 
+    takes_no_utterance = False
+
     def says(self, words: str, kind: str = "arrival", to: Any = "meeting") -> str:
         number = len(self.said) + 1
         speech = f"m-1/{number}"
@@ -132,6 +134,8 @@ class FakeSmith:
 
     async def _heard(self, request: Request) -> Response:
         self.told.append(("heard", await request.json()))
+        if self.takes_no_utterance:
+            return JSONResponse({"error": "no"}, 400)
         return JSONResponse({}, 202)
 
     async def _spoken(self, request: Request) -> Response:

@@ -60,7 +60,21 @@ RATE = 15.0
 STILL_HERE = 15.0
 """How often a stream that is being read says something when nothing happens, in seconds."""
 
+LONGEST = 4000
+"""How many characters one `heard` has at most."""
+
 RULES = tuple(f"V-{n:02}" for n in range(1, 18))
+
+
+def told_in(words: str) -> list[str]:
+    """What was heard, in as many parts as a `heard` can hold. A word is cut only if it must be."""
+    parts = []
+    while len(words) > LONGEST:
+        at = words.rfind(" ", 1, LONGEST + 1)
+        at = LONGEST if at < 0 else at
+        parts.append(words[:at])
+        words = words[at:].removeprefix(" ")
+    return [*parts, words]
 
 
 @dataclass
@@ -170,17 +184,19 @@ class Room:
             whose = None if unnamed else seat.id
             if others and self.broken == "V-04":
                 whose = others[0].id
-            told = Heard(
-                utterance, whose, "" if unclear else heard, unclear, Time(began), Time(now())
-            )
+            ended = Time(now())
+            told = [
+                Heard(f"{utterance}-{n}" if n else utterance, whose, w, unclear, Time(began), ended)
+                for n, w in enumerate([""] if unclear else told_in(heard))
+            ]
             over = SpeechEnded(seat.id, Time(now()))
             # What began before the smith was here is not told to it.
             if self.smith and self.smith is had:
-                for frame in (told, over) if self.broken == "V-05" else (over, told):
+                for frame in [*told, over] if self.broken == "V-05" else [over, *told]:
                     self._tell(frame)
             elif self.smith:
                 self._tell(over)
-            self.last_heard = told
+            self.last_heard = told[-1]
             for other in self.seats.values():
                 if other is not seat:
                     other.inbox.put_nowait({"from": seat.name, "words": words})
