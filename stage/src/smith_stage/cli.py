@@ -13,10 +13,12 @@ from typing import Any
 
 import httpx
 
+from smith_stage.check_venue import Checks
 from smith_stage.person import Acting, Refused
 from smith_stage.play import play
 from smith_stage.scene import People, SceneRefused, parse_people, read
 from smith_stage.server import application
+from smith_stage.speech_venue import RATE, RULES, SpeechVenue
 
 VENUE = "http://127.0.0.1:8088"
 
@@ -49,6 +51,17 @@ def parser() -> argparse.ArgumentParser:
     p = command("venue", run_venue, "Hold a text venue for people at terminals.")
     p.add_argument("--smith", required=True, help="the smith's address")
     p.add_argument("--port", type=int, default=8088)
+
+    p = command("speech-venue", run_speech_venue, "Hold a stand-in speech venue. No sound.")
+    p.add_argument("--port", type=int, default=8089)
+    p.add_argument("--key", default="local", help="what a smith must have to join (local)")
+    p.add_argument("--rate", type=float, default=RATE, help="characters spoken a second")
+    p.add_argument("--break", dest="broken", choices=RULES, help="keep every rule but this one")
+
+    p = command("check-venue", run_check_venue, "Hold a speech venue to the interface.")
+    p.add_argument("--address", required=True, help="a meeting's address, for this check alone")
+    p.add_argument("--key", required=True, help="what the venue gave the operator for the smith")
+    p.add_argument("--seats", required=True, help="where the venue's routes for seats are")
 
     p = command("sit", run_sit, "Take a seat in a meeting: read what is said, type to say.")
     p.add_argument("--meeting", required=True)
@@ -87,6 +100,30 @@ def run_venue(asked: argparse.Namespace) -> int:
     app = application(asked.smith.rstrip("/"), key)
     uvicorn.run(app, host="127.0.0.1", port=asked.port, log_level="warning")
     return 0
+
+
+def run_speech_venue(asked: argparse.Namespace) -> int:
+    import uvicorn
+
+    if asked.rate <= 0:
+        raise SceneRefused("--rate must be more than nothing")
+    app = SpeechVenue(asked.key, asked.rate, asked.broken).app()
+    uvicorn.run(app, host="127.0.0.1", port=asked.port, log_level="warning")
+    return 0
+
+
+def run_check_venue(asked: argparse.Namespace) -> int:
+    async def check() -> int:
+        broken = 0
+        async for kept in Checks(asked.address, asked.key, asked.seats).every():
+            print(kept, flush=True)
+            broken += kept.broken is not None
+        return 1 if broken else 0
+
+    try:
+        return asyncio.run(check())
+    except ValueError as e:
+        raise SceneRefused(str(e)) from e
 
 
 def run_sit(asked: argparse.Namespace) -> int:
