@@ -28,7 +28,7 @@ the asker, and there is no asker until a seat is claimed.
 - [X] T001 Create `edge/pyproject.toml` (`uv`, Python `3.13`, `httpx`, `websockets`; `ruff`, `pytest` and `pytest-asyncio` for development; the script `smith-edge`; the same ruff rules as `stage/pyproject.toml`), `edge/.python-version` and an empty `edge/src/smith_edge/__init__.py`
 - [X] T002 [P] Add `websockets` to `stage/pyproject.toml` and lock it in `stage/uv.lock`
 - [X] T003 [P] Add the recipe `edge` (`cd edge && uv run ruff check && uv run pytest`) to `Justfile`, and the job `edge` to `.github/workflows/ci.yml` filtered to `edge/**`; add `edge/**` and `stage/**` to the paths of the job `service`, which now starts both
-- [ ] T004 [P] Add the settings of data-model.md "Settings" that the service reads (`SMITH_EDGE_LIMIT`, `SMITH_EDGE_HOLD`, `SMITH_READING_AFTER`, `SMITH_HEARD_AS`, `SMITH_SPEECH_VENUES`) to `…/main/application/Wiring.scala` with their defaults, to `service/service.json` and `local/services/smith/service.json` inside `service.env`, and to `…/test/SettingsSuite.scala`; run `ankka local up` once to see the descriptors are taken (trap of 2026-12-25)
+- [X] T004 [P] Add the settings of data-model.md "Settings" that the service reads (`SMITH_EDGE_LIMIT`, `SMITH_EDGE_HOLD`, `SMITH_READING_AFTER`, `SMITH_HEARD_AS`, `SMITH_SPEECH_VENUES`) to `…/main/application/Wiring.scala` with their defaults, to `service/service.json` and `local/services/smith/service.json` inside `service.env`, and to `…/test/SettingsSuite.scala`; run `ankka local up` once to see the descriptors are taken (trap of 2026-12-25)
 
 ---
 

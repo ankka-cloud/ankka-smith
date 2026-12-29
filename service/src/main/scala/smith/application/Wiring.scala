@@ -6,6 +6,19 @@ import smith.domain.*
 import java.time.{Clock, Duration as JavaDuration}
 import scala.concurrent.duration.{DurationInt, FiniteDuration}
 
+/**
+ * What a meeting in a speech venue needs: the venues a convener may name, by how their addresses
+ * begin; how long a meeting waits for an edge, and how long an edge holds it without saying so
+ * again; when the smith says that it is reading; and what else its name is heard as.
+ */
+final case class Speech(
+    venues: Vector[String] = Vector.empty,
+    edgeLimit: FiniteDuration = 5.minutes,
+    edgeHold: FiniteDuration = 6.seconds,
+    readingAfter: FiniteDuration = 3.seconds,
+    heardAs: Vector[String] = Vector.empty
+)
+
 /** What the components are given that is not ankka's: the settings, the clock and the readings. */
 final case class Wiring(
     name: String,
@@ -13,7 +26,8 @@ final case class Wiring(
     askLimit: FiniteDuration,
     clock: Clock,
     readings: Leaves => Readings,
-    timers: () => TimerScheduler
+    timers: () => TimerScheduler,
+    speech: Speech = Speech()
 ):
   val manner: Manner = Manner(name, JavaDuration.ofMillis(askLimit.toMillis))
 
@@ -22,6 +36,14 @@ final case class Wiring(
 
   /** Its name as it says it of itself. */
   val spoken: String = name.capitalize
+
+object Wiring:
+
+  /**
+   * How often the timers are looked at. At ankka's default of a second, "I am reading" could come
+   * more than four seconds after the question.
+   */
+  val TimersEvery: FiniteDuration = 250.millis
 
 /** The components, made with what they are given. */
 final class Components(val wiring: Wiring):

@@ -49,15 +49,19 @@ trait SmithFixture extends munit.FunSuite with LogCapturing:
 
   protected var testKit: AnkkaTestKit = null
 
-  private val timers      = TimerRuntime()
+  private val timers      = TimerRuntime(Wiring.TimersEvery)
   private lazy val wiring = Wiring(
     "smith",
     answerLimit,
     5.minutes,
     clock,
     installation.readings(() => testKit.leaves.standing),
-    () => timers.timerScheduler
+    () => timers.timerScheduler,
+    speech
   )
+
+  /** The speech venues a convener may name, and the limits of a meeting in one. */
+  protected def speech: Speech = Speech()
 
   /**
    * The issuer the kit signs people in with, whose address there is only once the kit has started:
