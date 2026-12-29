@@ -570,8 +570,9 @@ class MeetingSuite extends munit.FunSuite:
     assertEquals(kinds(events), Vector(SayingKind.AloneNotice))
     val kept = play.meeting.answer(question).get
     assertEquals(
-      (kept.how, kept.withheld.map(_.why)),
-      (How.ToAskerAlone, Some(WithheldWhy.EdgeReturned))
+      (kept.how, kept.withheld.map(w => (w.why, w.characters))),
+      // The edge was lost, so nobody can say how much of it the meeting heard.
+      (How.ToAskerAlone, Some((WithheldWhy.EdgeReturned, None)))
     )
     assertEquals(play.meeting.openAsk("carol").map(_.unidentified), Some(Set("Sam")))
   }
@@ -603,7 +604,7 @@ class MeetingSuite extends munit.FunSuite:
       assertEquals(kept.how, How.ToAskerAlone)
       assertEquals(
         kept.withheld.map(w => (w.why, w.characters)),
-        Some((WithheldWhy.SeatJoined, 12))
+        Some((WithheldWhy.SeatJoined, Some(12)))
       )
       assert(play.meeting.openAsk("carol").isDefined)
       // Another who joins finds nothing left to keep from them.

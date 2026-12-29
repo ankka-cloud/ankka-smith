@@ -62,8 +62,8 @@ final case class AskView(
     unidentified: Vector[String],
     open: Boolean
 )
-final case class WithheldView(why: String, at: Instant, spokenCharacters: Int)
-final case class SpokenView(characters: Int, ended: String)
+final case class WithheldView(why: String, at: Instant, spokenCharacters: Option[Int])
+final case class SpokenView(characters: Option[Int], ended: String)
 final case class AnswerView(
     answer: String,
     question: String,

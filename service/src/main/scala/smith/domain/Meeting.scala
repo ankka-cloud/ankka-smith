@@ -75,7 +75,7 @@ enum WithheldWhy:
   case EdgeReturned
 
 /** That an answer given to the meeting was then kept from it, with how much had been spoken. */
-final case class Withheld(why: WithheldWhy, at: Instant, characters: Int = 0)
+final case class Withheld(why: WithheldWhy, at: Instant, characters: Option[Int] = None)
 
 /** How an answer was given. An answer given to the asker alone is given again on their yes. */
 final case class Given(
@@ -148,10 +148,13 @@ enum SpeakingEnd:
 
 final case class SpeakingEnded(how: SpeakingEnd, at: Instant)
 
-/** How far the speech of something the smith said has got. */
+/**
+ * How far the speech of something the smith said has got. `characters` is what the venue said, and
+ * is none where an edge was lost before it could be told.
+ */
 final case class Speaking(
     began: Option[Instant] = None,
-    characters: Int = 0,
+    characters: Option[Int] = None,
     ended: Option[SpeakingEnded] = None
 )
 
@@ -1167,21 +1170,21 @@ final case class Meeting(
       copy(
         speaking = speaking.updated(
           number,
-          sofar.copy(characters = characters, ended = Some(SpeakingEnded(how, at)))
+          sofar.copy(characters = Some(characters), ended = Some(SpeakingEnded(how, at)))
         ),
         answers = answers.map(a =>
           // Of the speech that was cut short, and not of one that followed its asker's yes.
           val cut = a.withheld.filter(w =>
             about.exists(s => s.about.contains(a.question) && !s.at.isAfter(w.at))
           )
-          cut.fold(a)(w => a.copy(withheld = Some(w.copy(characters = characters))))
+          cut.fold(a)(w => a.copy(withheld = Some(w.copy(characters = Some(characters)))))
         )
       )
     case AnswerWithheld(id, why, couldNotRead, unidentified, at) =>
       val spoken = said
         .findLast(s => s.kind == SayingKind.Answer && s.about.contains(id))
         .flatMap(s => speaking.get(s.number))
-        .fold(0)(_.characters)
+        .flatMap(_.characters)
       copy(answers = answers.map { a =>
         if a.question == id && a.toMeeting then
           a.copy(

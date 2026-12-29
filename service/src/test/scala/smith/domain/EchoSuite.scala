@@ -48,7 +48,11 @@ class EchoSuite extends munit.FunSuite:
   test("it is what is being said, or was a moment ago, and nothing said before") {
     val at                   = Instant.parse("2026-01-01T09:00:00Z")
     def ended(seconds: Long) =
-      Speaking(Some(at), 5, Some(SpeakingEnded(SpeakingEnd.Finished, at.minusSeconds(seconds))))
+      Speaking(
+        Some(at),
+        Some(5),
+        Some(SpeakingEnded(SpeakingEnd.Finished, at.minusSeconds(seconds)))
+      )
     val meeting = Meeting(
       "m",
       speaking = Map(1 -> ended(5), 2 -> ended(1), 3 -> Speaking(Some(at)), 4 -> Speaking())

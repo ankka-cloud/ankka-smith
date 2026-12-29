@@ -60,7 +60,7 @@ final case class SmithWords(
     spoken: Option[SpokenPart] = None
 )
 
-final case class SpokenPart(characters: Int, ended: String)
+final case class SpokenPart(characters: Option[Int], ended: String)
 
 final class SaidWords(@scala.annotation.unused context: KeyValueEntityContext)
     extends KeyValueEntity[Option[SmithWords]]:
