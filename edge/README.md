@@ -27,7 +27,7 @@ just edges                                                        # two, beside 
 | `SMITH_VENUE_KEY` | the key the service admits a venue by |
 | `SMITH_SPEECH_VENUES` | the venues it may join, comma-separated, as the service lists them |
 | `SMITH_SPEECH_VENUE_KEY` | the key the venue admits the smith by. It is sent to no venue that is not listed |
-| `SMITH_WAIT_FOR_SEAT` | how long to wait to be let in, `5s` unless set |
+| `SMITH_WAIT_FOR_SEAT` | how long the venue holds the smith's speech for a seat that is speaking, `5s` unless set |
 
 An edge exits when its meeting is over, and **something must start it again**: it looks for the next
 meeting as it starts. Run as many as there are to be meetings at once, and one more. The spare is

@@ -343,7 +343,8 @@ venue unless one below says otherwise. "Said from a seat" there means, here, hea
 - **FR-007**: What seats say at the same time MUST be kept as separate utterances, each under its
   own seat.
 - **FR-008**: What the smith itself says MUST NOT be kept as any seat's utterance, and MUST NOT
-  count as a claim code or a yes, even when the venue reports it as heard from a seat.
+  count as a claim code or a yes, even when the venue reports it as heard from a seat. Fewer than
+  three of its words, reported by themselves, cannot be told from a person's and are taken as one's.
 - **FR-009**: Speech the venue could not make out MUST be kept as an utterance without words, and
   the smith MUST NOT reply to it or read anything for it.
 - **FR-010**: No voice is recognised. Everything heard from a claimed seat MUST be taken as said by

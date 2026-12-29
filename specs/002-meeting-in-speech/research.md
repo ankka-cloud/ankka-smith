@@ -255,6 +255,13 @@ edges of `just edges`. There was no model key, so no answer was heard there: a q
 passed. The service's 30 suites, run five at a time and not one after the other as `just service`
 does: 294 passed. CI runs `just service`'s own command.
 
+### Decided at the review (2026-12-29)
+
+- A claim code that was misheard stays good, as FR-011 has it, and `docs/limitations.md` says what
+  that risks.
+- The interface says that a `heard` has at most 4,000 characters.
+- How much was spoken is left out where the edge was lost before it could be told.
+
 ### Claim words (T024, R-11)
 
 Each word of `claim-words.txt` was compared with every other, and with the numbers, by how the CMU
