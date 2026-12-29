@@ -47,6 +47,9 @@ What the smith does not do, and what it cannot promise.
   Of these the meeting is told only that an answer was given to its asker alone.
 - **A person who says the smith's own words back while it speaks is not heard.** Three of its words
   or more in a row, and nothing else, are taken for the smith heard through somebody's loudspeaker.
+  While it asks something, only "Smith, yes" and no more is a yes, and the same words with more
+  after them are kept and do nothing. Where its name is more than one word, it is the name and two
+  words more, and not three.
 - **Two of the smith's words heard back can be a yes.** A venue is asked not to report the smith's
   own speech. If one does, and reports only "Smith, yes" out of "Say Smith, yes or Smith, no", from
   the seat of the person asked, it counts as their yes: it cannot be told from their saying it.

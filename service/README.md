@@ -52,4 +52,9 @@ The installation must admit acting for people.
 | `SMITH_ASK_LIMIT` | `5m` | how long a question the smith asked stays open |
 | `SMITH_MODEL` | `claude-sonnet-5-6` | the model that answers |
 | `SMITH_VENUE_KEY` | none, required | what admits a venue |
+| `SMITH_SPEECH_VENUES` | none | the speech venues it may be invited to, comma-separated |
+| `SMITH_EDGE_LIMIT` | `5m` | how long a meeting in speech waits for an edge before it ends |
+| `SMITH_EDGE_HOLD` | `6s` | how long an edge has the seat without renewing it, `3s` at the least |
+| `SMITH_READING_AFTER` | `3s` | how long an answer takes before the smith says that it is reading |
+| `SMITH_HEARD_AS` | none | other spellings its name is heard in, comma-separated |
 | `ANTHROPIC_API_KEY` | none, required | the model provider's key |
