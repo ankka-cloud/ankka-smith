@@ -6,6 +6,8 @@ import smith.application.*
 import smith.application.Calls.*
 import smith.domain.*
 
+import scala.util.Try
+
 class WordsFeatures extends SpeechFeatures("meeting/words.feature"):
 
   private var spoken = ""
@@ -52,6 +54,10 @@ class WordsFeatures extends SpeechFeatures("meeting/words.feature"):
     assert(numbers.nonEmpty)
     assertEquals(numbers.flatMap(u => client.words(meeting, u.number)), Vector.empty)
     soonest("the record holds none of them")(utterances(name).flatMap(wordsOf).isEmpty)
+    // Nor does any event, of this meeting or another: the same words are kept in other scenarios,
+    // each where they can be removed. `SpeechCriteriaSuite` looks everywhere for words said once.
+    val found = Try(testKit.assertNoPersonalValue("which services are running")).failed.toOption
+    assert(!found.exists(_.getMessage.contains("event_journal")), found)
   }
   Then("the meeting still shows that {string} said something at that time") { (name: String) =>
     val entry = utterances(name).last

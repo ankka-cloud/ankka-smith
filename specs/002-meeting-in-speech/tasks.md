@@ -53,7 +53,7 @@ No story starts before this is done.
 - [X] T018 Write `edge/src/smith_edge/passing.py` and `edge/src/smith_edge/cli.py`: `smith-edge` waits for a wanted meeting, takes its seat in the service, joins the venue, reports the seats of `hello` with their vouchers, passes `seat.joined`, `seat.left` and `heard` to the service and every saying to the meeting above `after` to the venue as `speak`, passes `spoken` back, sends `stop` on `speech.began` or `seat.joined` while a speech is unfinished, gives the seat up with the right `why`, and exits when the meeting ends or the hold is another's; it writes no file and keeps nothing between frames; with `edge/tests/test_passing.py`
 - [X] T019 Write `…/test/SpeechFixture.scala` over `SmithFixture`: starts `smith-stage speech-venue` (rate 200) and two `smith-edge` processes against the service the kit started, each edge in an empty directory of its own; helpers to invite to a meeting in the venue, to sit, to say (whole, in part, unclear, unnamed, for some seconds, at once), to read what the venue was given to speak, to kill the edge that holds the seat, and to list what is in each edge's directory
 - [X] T020 Add to `…/test/features/CommonSteps.scala` the steps the new scenarios share: "a meeting in a speech venue the smith attends, convened by …", "the meeting is in a speech venue", "the edge is away", "the edge returns", "… is spoken to the meeting", "… is not spoken"; every one acts through `SpeechFixture` and none calls `VenueEndpoint` in the edge's place
-- [ ] T021 Run `just service` and `just stage`: every scenario of spec 001 still passes (trap of 2026-12-25: the fixture signs everyone in)
+- [X] T021 Run `just service` and `just stage`: every scenario of spec 001 still passes (trap of 2026-12-25: the fixture signs everyone in)
 
 **Checkpoint**: invited to a speech venue, the smith takes a seat through an edge; what a seat says
 arrives as an utterance, and what the smith says to the meeting is given to the venue to speak.
@@ -72,7 +72,7 @@ answered; half a code leaves a seat unidentified; a used code claims nothing fro
 - [X] T023 [US2] In `…/main/domain/Meeting.scala` and `…/main/domain/ClaimCode.scala`, match a claim code and a yes on `Plain` words, whole and never by likeness (data-model.md "Heard", rule 3), keeping the 12-word limit; cases in `…/test/domain/ClaimCodeSuite.scala` for a code with punctuation, capitals and a numeral, and for a code with one word wrong or missing
 - [X] T024 [P] [US2] Remove from `service/src/main/resources/claim-words.txt` every word that sounds like another in it or like a number, keep 2,048 words or make the code four words in `…/main/domain/ClaimCode.scala` so that it keeps at least 33 bits, and list what was removed and why under "Found during implementation" in `specs/002-meeting-in-speech/research.md` (R-11)
 - [X] T025 [US2] Say `Claimed` to the meeting when a claim is proved in a speech venue, in `…/main/application/Sayings.scala` and `…/main/application/MeetingFollower.scala`: whose words the seat's now are (FR-010); say `how-to-claim` to the meeting in a speech venue and nothing else that was for one seat (R-12)
-- [ ] T026 [US2] Break it once: match a claim code on any two of its three words; watch "a claim code heard in part claims nothing" go red; put it back
+- [X] T026 [US2] Break it once: match a claim code on any two of its three words; watch "a claim code heard in part claims nothing" go red; put it back
 
 **Checkpoint**: a person in a speech venue is present after speaking their code.
 
@@ -97,7 +97,7 @@ without their marks are the answer kept.
 - [X] T034 [US1] Add the route `PUT …/said/{number}/spoken` of edge-http.md to `…/main/api/VenueEndpoint.scala`, the events `SpeakingBegan` and `SpeakingEnded` and the state `speaking` to `…/main/domain/Meeting.scala`, and `spoken` to `SaidWords`
 - [X] T035 [US1] Give `Marks.mark` the names of an answer's basis (projects, services, operations) where `…/main/application/QuestionWorkflow.scala` and `…/main/application/ReleaseWorkflow.scala` say an answer, so the model's text is escaped and never read for marks (FR-034)
 - [X] T036 [US1] Add the timer `ReadingNotice` to `…/main/application/EdgeWatch.scala`, set when a question is asked in a speech venue, saying `Reading` once if the question is still `Asked` (FR-015, R-13); `Waker` calls it
-- [ ] T037 [US1] Break it once, each put back: (a) pass an answer given to the asker alone to the edge: "an answer given to the asker alone is not spoken" goes red; (b) let `Marks.mark` pass `<break/>` from a reading through unescaped: "what a system gives is spoken as words and never as marks" goes red; (c) skip `Echo`: "what the smith says is never heard as a seat's utterance" goes red
+- [X] T037 [US1] Break it once, each put back: (a) pass an answer given to the asker alone to the edge: "an answer given to the asker alone is not spoken" goes red; (b) let `Marks.mark` pass `<break/>` from a reading through unescaped: "what a system gives is spoken as words and never as marks" goes red; (c) skip `Echo`: "what the smith says is never heard as a seat's utterance" goes red
 
 **Checkpoint**: a meeting can be held in speech from arrival to answer.
 
@@ -118,7 +118,7 @@ nothing of the meeting is where the killed edge ran.
 - [X] T041 [US3] End every leave when the meeting ends with `NoEdge`, through the path `…/main/application/LeaveEnder.scala` already takes (FR-025), and show `edge: {away: {since, until}}` on `GET /meetings/{id}` in `…/main/api/MeetingsEndpoint.scala`
 - [X] T042 [US3] In `edge/src/smith_edge/passing.py` and `edge/src/smith_edge/cli.py`: a second edge that is refused the take waits on `wanted` again and joins no venue (FR-026); on `SIGTERM` the edge gives the seat up with `stopping`; with cases in `edge/tests/test_passing.py`
 - [ ] T043 [US3] Add `edge/Dockerfile` (the image runs `smith-edge` as a user with no home, read-only file system, no volume) and the edge to `local/` so that `ankka local up` and one command start two edges beside the service; verify item 3 of research.md "Verify at implementation" here, take the way it finds, and write what it found under "Found during implementation" in `specs/002-meeting-in-speech/research.md`
-- [ ] T044 [US3] Break it once, each put back: (a) keep a claimed seat by its name when its voucher differs: "a seat the venue cannot say never left is an unidentified seat" goes red; (b) on return, speak the unfinished answer again without asking `Disclosing`: "an answer that became ready while the edge was away is given when it returns" goes red; (c) have the edge write the last utterance to a file: "the edge holds nothing of the meeting" goes red
+- [X] T044 [US3] Break it once, each put back: (a) keep a claimed seat by its name when its voucher differs: "a seat the venue cannot say never left is an unidentified seat" goes red; (b) on return, speak the unfinished answer again without asking `Disclosing`: "an answer that became ready while the edge was away is given when it returns" goes red; (c) have the edge write the last utterance to a file: "the edge holds nothing of the meeting" goes red
 
 **Checkpoint**: the edge can be killed at any moment of a meeting.
 
@@ -136,7 +136,7 @@ whole; a seat joining mid-answer stops it and the meeting is told the rest went 
 - [X] T046 [US4] Add `AnswerWithheld(SeatJoined)` to `…/main/domain/Meeting.scala` and `…/main/application/MeetingEntity.scala`: when a seat joins while an answer's speaking has begun and not ended, the answer is from then on one given to the asker alone, with the characters spoken; `…/main/application/MeetingFollower.scala` says `RestAlone` to the meeting and asks the asker whether to give it to the meeting (FR-018); the rule holds whether or not a `stopped` arrives
 - [X] T047 [US4] Show a reply's `spoken` in the record and an answer's `withheld` on `GET /meetings/{id}/answers/{answer}`, and what the smith said to the caller's own seat in the record, in `…/main/application/Library.scala` and `…/main/api/MeetingsEndpoint.scala` (meetings-http.md; FR-013, FR-017)
 - [X] T048 [US4] Send `wait` from `SMITH_WAIT_FOR_SEAT` with every `speak` in `edge/src/smith_edge/passing.py`, and measure in `edge/tests/test_passing.py` that `stop` leaves within 1 second of `speech.began` arriving, 20 times (SC-006)
-- [ ] T049 [US4] Break it once, each put back: (a) drop `AnswerWithheld` when a seat joins and rest on the venue's stop, with the venue started `--break V-09`: "a seat that joins while an answer is being spoken stops it" goes red; (b) have the edge not send `stop`, with the venue started `--break V-08`: "the smith stops speaking when a seat speaks" goes red
+- [X] T049 [US4] Break it once, each put back: (a) drop `AnswerWithheld` when a seat joins and rest on the venue's stop, with the venue started `--break V-09`: "a seat that joins while an answer is being spoken stops it" goes red; (b) have the edge not send `stop`, with the venue started `--break V-08`: "the smith stops speaking when a seat speaks" goes red
 
 **Checkpoint**: the smith takes its turn and gives it up.
 
@@ -171,7 +171,7 @@ passes the stand-in and fails a venue that breaks one rule.
 meeting is read from returns them.
 
 - [X] T057 [US6] Add steps to `…/test/features/WordsFeatures.scala` for the two scenarios this feature adds to `features/meeting/words.feature`; see them fail, then pass with what T032 and T047 built; where "a person reads the words the smith heard them say" still fails, give the record the caller's own utterances in `…/main/application/Library.scala`
-- [ ] T058 [US6] Break it once: keep the words heard in the `Heard` event as well; watch "words heard are taken back as words typed are" go red by a check in `…/test/features/WordsFeatures.scala` that reads the journal's events for the words; put it back
+- [X] T058 [US6] Break it once: keep the words heard in the `Heard` event as well; watch "words heard are taken back as words typed are" go red by a check in `…/test/features/WordsFeatures.scala` that reads the journal's events for the words; put it back
 
 ---
 

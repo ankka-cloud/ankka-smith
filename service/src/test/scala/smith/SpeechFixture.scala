@@ -24,9 +24,12 @@ final class EdgeProcess(val directory: Path, val log: Path, val process: Process
 trait SpeechFixture extends SmithFixture:
 
   /** One to have the meeting's seat, one to take over, and one more while the last meeting ends. */
-  protected def edgeCount: Int                    = 3
-  protected def rate: Int                         = 200
-  protected def venueArguments: Vector[String]    = Vector.empty
+  protected def edgeCount: Int = 3
+  protected def rate: Int      = 200
+
+  /** `SMITH_VENUE_BREAKS=V-09` plays everything with a venue that does not keep that rule. */
+  protected def venueArguments: Vector[String] =
+    sys.env.get("SMITH_VENUE_BREAKS").toVector.flatMap(Vector("--break", _))
   protected def edgeSettings: Map[String, String] = Map.empty
 
   protected val away: Path                     = Files.createTempDirectory("speech")
