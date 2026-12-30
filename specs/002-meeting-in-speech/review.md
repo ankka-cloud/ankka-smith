@@ -167,3 +167,129 @@ scenarios. The two blocking findings and the claim-code finding were confirmed a
 domain rules, by a throwaway suite in a copy of `service/` outside the repository; they were not played
 through a venue and an edge. Not run: the service's suites, which need Docker and many minutes, so the
 measurements in `research.md` are taken as written.
+
+## Second round
+
+The fixes to the first round, `6dc0d9c...9114dc4`.
+
+**Verdict:** Request changes
+
+**What it does:** Widens the guard against the smith hearing itself to respelt names and speech cut
+inside a word, leaves out how much was spoken where nobody knows, gives an utterance a longest length,
+refuses a hold no edge could keep, and writes down two risks.
+
+**Should it exist:** yes. Each commit answers findings of the first round and nothing else.
+
+**Read:** the whole diff, in full. Opened outside it: `Plain`, `Addressing`, `Sayings`,
+`MeetingFollower`, `VenueEndpoint` and the rest of `passing.py`; in part `Meeting`,
+`MeetingsEndpoint`, `speech_venue.py`, `MeetingSuite`. The rest of the feature was not read again.
+
+**Size:** 25 files, +256 -48, without this report. No split is needed.
+
+**Whether each resolution holds**
+
+| First round | Resolution | Holds |
+|---|---|---|
+| Blocking 1, a respelt name | 6e86d00 | in part: not where the speech is also cut inside the name. See Blocking |
+| Blocking 2, an echo cut inside a word | 6e86d00 | in part: the same case. Alone, it holds |
+| A misheard claim code | 540b97e | yes, as decided |
+| Fewer than three words | 540b97e | in part: the number is wrong for a name of two words or more. See Should fix |
+| 0 characters after a lost edge | 30cf53d | yes for a lost edge; it now also hides a 0 that is known. See Should fix |
+| No limit on `heard` | ec602e3 | yes |
+| `SMITH_WAIT_FOR_SEAT` | 540b97e | yes |
+| `ended` is a breaking change | the pull request's title and body | cannot be checked: there is no pull request yet, and no commit carries the mark |
+| Claim code in the 001 data model | 540b97e | yes |
+| `SMITH_EDGE_HOLD` too short | ca2ea57 | yes |
+| `joined` refused; image digests | left | the reasons are fair |
+| `began` and `at` ignored | ca2ea57 | yes |
+| Stray backslash | ca2ea57 | yes |
+| `wanted` polling | answered | yes |
+
+### Blocking
+
+- `service/src/main/scala/smith/domain/Echo.scala:33` — issue (blocking): the smith's own question,
+  heard back, still counts as a yes in two cases, though what is heard is a run of its own words. FR-008
+  forbids both, and neither is the short fragment that FR-008 and `docs/limitations.md` now allow.
+  Each gave `Echo.is == false` and `Addressing.answer == Some(true)` for `Say "Smith, yes" or "Smith,
+  no"`:
+  - A respelt name in speech that was cut inside a name. With `smyth` in `SMITH_HEARD_AS`, "Smyth, yes
+    or Smyt". With `the smith`, "The Smith, yes or the". The respelling is only read whole, so the cut
+    one matches neither reading: `Plain.of` leaves it as it is, and the raw words differ earlier.
+  - A stretch that runs from one saying into the next: "Smith, yes or Smith, no. I am reading." Each
+    saying is compared by itself, so a run across two is in neither. The venue speaks its queue with
+    no gap, and a loudspeaker's sound over both may be one stretch of speech.
+
+  From the seat of the person asked, either opens the earlier answers with nobody having said yes.
+  Suggestion: compare with everything `spokenAt` returns joined in order, as well as with each; and
+  let the last word heard be the start of any spelling of the name, not only of the name. Since what
+  the guard misses becomes a yes, a second rule is worth more than a wider match: while the smith's
+  question is being spoken, or was a moment ago, take a yes only from `Addressing.bareAnswer`. That
+  removes the yes from both cases and from the misheard echo below; the wider match is still needed, or
+  the echo is kept as the person's utterance and, naming the smith, asked as their question. Add each to `EchoSuite` or `MeetingSuite`.
+  Resolved: the guard compares with the lingering sayings joined as well as singly, and reads a name cut inside any of its spellings; and while the smith asks something aloud, only a bare yes or no answers it, and more asks nothing. Tests of each, red without it, 24a7330
+
+### Should fix
+
+- `docs/limitations.md:48` — issue (non-blocking): an echo with one word misheard is taken as the
+  person's, whatever its length, and the page does not say so. "Smith, yes, our Smith, no" and "Smith,
+  yes or Smith, know" both pass the guard and are a yes. Recognising speech from a loudspeaker makes
+  this likelier than the two-word fragment that is written down.
+  Suggestion: the `bareAnswer` rule above removes the yes. Without it, say this here and in FR-008.
+  Resolved: the bare yes rule takes the yes away, 24a7330; the page and FR-008 say what is still a yes, 1eb42cb
+- `service/src/main/scala/smith/domain/Echo.scala:23` — issue (non-blocking): the run is now the
+  name's words and two more, so "fewer than three" in FR-008 and "three of its words or more" in
+  `docs/limitations.md` hold only for a name of one word. For `old smith` it takes four: "may Eve
+  read", heard back, is kept as the seat's utterance, and it was not before this fix. The three words
+  "Old Smith, yes" are a yes.
+  Suggestion: keep three words as the run, and let through only a bare yes or no. Or correct both texts.
+  Resolved: both texts corrected, 1eb42cb. The run stays the name and two more: with three, nobody could say yes to a smith named by two words while it speaks
+- `service/src/main/scala/smith/domain/Meeting.scala:1187` — issue (non-blocking, if-minor): an answer
+  kept from the meeting before the venue began it now has no `spokenCharacters`, where it had a
+  correct 0. A seat that joins while an answer waits its turn does this: the edge drops it, so no
+  `spoken` ever follows. `meetings-http.md` says the count is left out where it is not known, so its
+  asker cannot tell that the meeting heard none of it. Confirmed on `Meeting`: `speaking` has no entry
+  and `withheld` has `None`.
+  Suggestion: for `SeatJoined`, with an edge holding the seat and no `began`, store `Some(0)`. The edge
+  tells of a beginning and of a seat in order, so this is known. A later `SpeakingStopped` still corrects it.
+  Resolved: 0 where a seat joined before it began, and left out only where it is not known, 24a7330
+
+### Nits
+
+- `service/src/test/scala/smith/features/HearingFeatures.scala:129` — nitpick (non-blocking): a
+  `println` left from debugging prints everything the smith said.
+  Resolved: removed, 24a7330
+- `service/src/main/scala/smith/domain/Echo.scala:23` — nitpick (non-blocking): the name's length is
+  counted with `Spoken.words`, but the words compared have numerals spelt out. With the name `smith 42`,
+  a person's "Smith 42, yes" is four words, reaches the run and is dropped as an echo. Count
+  `Plain.words(manner.name)`.
+  Resolved: counted with numerals spelt out, 24a7330
+- `edge/src/smith_edge/passing.py:47` — nitpick (non-blocking): Python counts code points and the
+  service counts UTF-16 units, so 4,000 characters that include emoji are refused with no reason given.
+  Count code points in `VenueEndpoint`, or say in the interface what a character is.
+  Resolved: the service counts code points too, 24a7330
+- `specs/002-meeting-in-speech/data-model.md:140` — nitpick (non-blocking): the least hold, 3 seconds,
+  is written only in the code and its error. `service/README.md` lists none of this feature's settings
+  for the service.
+  Resolved: `service/README.md` lists the settings of speech and the least hold, 1eb42cb
+
+### Praise
+
+- `service/src/test/scala/smith/features/HearingFeatures.scala:127` — praise: the scenario first
+  asserts that what is heard back would be a yes without the guard, so it cannot pass for want of one.
+- `docs/limitations.md:52` — praise: the claim-code entry says what is at risk, for how long, and what
+  to do about it.
+
+### Checks applied
+
+General groups: correctness, design and scope, error handling, concurrency and state, security, data
+(stored counts read as before), tests, API and compatibility, documentation, commit hygiene. Skipped:
+performance, dependencies, SQL migrations; nothing here touches them. Languages: `pr-review-scala` and
+`pr-review-python`. Project rules: `CLAUDE.md`, the commit hook, the pull request template. There is
+still no `REVIEW.md`, contributing page or docs check, and no rule that asks for samples in several
+languages, so none is owed.
+
+Tests run: `just check` 0 findings in 140 scenarios; `edge` 33 passed and `stage` 193 passed, ruff
+clean. In a copy outside the repository: `EchoSuite`, `MeetingSuite` and `SettingsSuite` passed, and
+`HearingFeatures` passed, 8 scenarios. The cases above were confirmed there at the level of the domain
+rules, by throwaway tests; they were not played through a venue and an edge. Not run: the other
+service suites, and the new scenarios against the old guard, so that they were red is taken as written.
