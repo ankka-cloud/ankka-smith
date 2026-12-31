@@ -60,9 +60,13 @@ implies), `SpeakingBegan`, `SpeakingEnded`, `AnswerWithheld`, `HeardNothing` (fr
   depends on neither.
 - **Heard**, before the rules of the meeting held in text:
   0. in a speech venue, while `speaking` has a saying that began and ended less than 2 seconds ago
-     or not at all, and the words heard are a run of that saying's words: nothing is kept
-     (FR-008). The comparison is made by the endpoint, which reads the saying's words; the entity
+     or not at all, and the words heard are a run of that saying's words, or of all such
+     sayings' words one after the other: nothing is kept (FR-008). The 2 seconds are counted from
+     when the stretch began. The first and last words may be parts of words, and the name counts in
+     every spelling it is heard in. The comparison is made by the endpoint, which reads the saying's words; the entity
      is told only that it was an echo, and keeps nothing.
+     What this lets by is no yes either: with a question of the smith's open, only its name and a
+     yes or a no, with no other word, answers it (FR-012); more is kept and asks nothing.
   1. words that are empty with `unclear`: kept as an utterance of kind `Unclear`, with no words; no
      reply and no question (FR-009).
   2. a seat the venue did not name: kept under the reserved seat `unnamed`, which has no subject,

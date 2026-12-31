@@ -47,12 +47,16 @@ What the smith does not do, and what it cannot promise.
   Of these the meeting is told only that an answer was given to its asker alone.
 - **A person who says the smith's own words back while it speaks is not heard.** Three of its words
   or more in a row, and nothing else, are taken for the smith heard through somebody's loudspeaker.
-  While it asks something, only "Smith, yes" and no more is a yes, and the same words with more
-  after them are kept and do nothing. Where its name is more than one word, it is the name and two
-  words more, and not three.
+  Where its name is more than one word, it takes the name and two words more.
+- **In speech "Smith, yes please" is not a yes.** Only "Smith, yes" and "Smith, no" answer the smith,
+  with no other word. More than that is kept and does nothing, and the smith does not say so.
+- **The smith's words heard back with one of them misheard are taken as a person's.** A venue is
+  asked not to report the smith's own speech. If one does, and mishears it, the words are kept as
+  said from that seat, and where they name the smith it may answer them as that person's question.
 - **Two of the smith's words heard back can be a yes.** A venue is asked not to report the smith's
   own speech. If one does, and reports only "Smith, yes" out of "Say Smith, yes or Smith, no", from
-  the seat of the person asked, it counts as their yes: it cannot be told from their saying it.
+  the seat of anybody the smith has asked something, it counts as their yes to what they were asked:
+  it cannot be told from their saying it.
 - **A claim code that was misheard still works for whoever says it next.** Everybody in the call has
   heard it, it lasts 5 minutes, and whoever says it whole has the seat and the leave of the person
   it was given to. Say it again at once: said whole, it is spent. Nothing ends a claim, and starting

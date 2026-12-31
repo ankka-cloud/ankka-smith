@@ -111,6 +111,10 @@ marks, interface). Each is under `## Clarifications` in the spec.
 - **Why**: V-06 asks the venue not to tell the smith its own speech, and FR-008 says the smith
   must not rest on that: a yes question that the venue heard back from a seat would otherwise be a
   yes. The words are in `SaidWords`, not the entity, so the endpoint compares.
+- **Changed at the review** (2026-12-31): the words are compared with all such sayings joined, with
+  parts of words at the ends and every spelling of the name, over the length of the stretch heard;
+  and in speech only a bare yes is one, by the person's decision, so that no yes rests on this guard
+  or on a clock.
 - **Cost**: a person who repeats three of the smith's words while it speaks is not heard. Named in
   the limitations.
 
