@@ -415,3 +415,110 @@ spellings, the numeral count, the bare yes rule and the known 0 all taken out, f
 suites failed, among them each test added or changed for these fixes. The cases above were confirmed by throwaway
 tests of the domain rules; they were not played through a venue and an edge. Not run: the other
 service suites, and those of `edge` and `stage`, which this diff does not touch.
+
+## Fourth round
+
+The fixes to the third round, `4a9f48b...8f7babc`.
+
+**Verdict:** Approve with comments
+
+This is the verdict for the whole branch, taking it that the pull request's title carries `!` and its
+body a `BREAKING CHANGE:` footer. Nothing blocks any more. The first finding under Should fix is
+expected before merge: the fixes brought it in. The others may be answered with a reason.
+
+**What it does:** In a speech venue only the smith's name and a yes or a no answers it, whenever that
+is said; more is kept and asks nothing while a question is open. The guard against the smith's own
+voice looks back over the length of the stretch heard. The count of what was heard of an answer is
+worked out from every saying of it, and left out once an edge was lost in one.
+
+**Should it exist:** yes. The bare yes is the person's decision, and the rest answers the third round.
+
+**Read:** the whole diff, in full. Opened outside it: `Echo`, `Addressing`; in part `Meeting`,
+`VenueEndpoint`, `MeetingsEndpoint`, `Sayings`, `passing.py`, the interface, `meetings-http.md`,
+`MeetingSuite`, `HearingFeatures`, `DisclosureFeatures`. The rest of the feature was not read again.
+
+**Size:** 11 files, +131 -43, without this report. No split is needed.
+
+**Whether each resolution holds**
+
+| Third round | Resolution | Holds |
+|---|---|---|
+| Blocking, the question heard back in one stretch with what came next | c7bfde2 | yes: it is no yes, however late it is told |
+| The whole question misheard becomes the person's question | c5cd8a2 | yes, said on the page; see Nits for a second way to it |
+| 0 characters for an answer partly heard | c7bfde2 | **in part**: that case is right now, but an answer given again on a yes is counted twice. See Should fix |
+| "From the seat of the person asked" | c5cd8a2 | yes |
+| The sentence that split two others | c5cd8a2 | yes |
+| The order of rules in `data-model.md` and `research.md` | c5cd8a2 | yes |
+
+### Blocking
+
+None.
+
+### Should fix
+
+- `service/src/main/scala/smith/domain/Meeting.scala:881` — issue (non-blocking): `spokenCharacters`
+  is too high for an answer that was stopped twice. `heardOf` adds up every saying of the answer, also
+  those from before its asker's yes, and each saying starts from the first word. Confirmed on
+  `Meeting`: a seat joins and the answer stops at 35 characters; Carol says yes; it is spoken again,
+  another seat joins and it stops at 30. The second `withheld` holds 65, where the code before this
+  change gave 30. It can be more than the answer has. In the same way, where an edge was lost in the
+  first giving, the count of the second is left out although it is known. No venue has to misbehave
+  for this: two people joining late are enough.
+  Suggestion: count only the sayings of the giving that was withheld, those since its own `Given.at`,
+  and take the last of them and not the sum. An earlier saying within one giving is always one an edge
+  was lost in, so the sum never adds anything there. Test it with a yes between the two stops.
+  Resolved: only the sayings since it was last given count, and the last of them; a test with a yes between the two stops, bc51bde
+- `service/src/main/scala/smith/api/VenueEndpoint.scala:197` — issue (non-blocking, if-minor): no test
+  fails when the length of the stretch is not handed to `spokenAt`. With `lasted` taken out of the
+  endpoint, `HearingFeatures` and `DisclosureFeatures` pass; `EchoSuite` hands `spokenAt` a length of
+  its own, and no other suite of the service names `began` of an utterance. Without it a long echo is
+  no yes, but is kept as the person's words against FR-008.
+  Suggestion: a test that posts an utterance to the endpoint with a `began` in the time the smith was
+  speaking, told more than 2 seconds after it ended, and finds nothing kept.
+  Resolved: that test, red when the length is not handed on, bc51bde
+
+### Nits
+
+- `docs/limitations.md:53` — nitpick (non-blocking): "with one of them misheard" is not the only way.
+  Where the smith's question was cut short and is heard in one stretch with what it said next, every
+  word heard right, it is no run of the full words joined, and is taken as the person's too. Confirmed
+  on `Echo.is`. No yes comes of it. Say "misheard, or cut short and run into what it said next".
+  Resolved: said, bc51bde
+- `docs/limitations.md:51` — nitpick (non-blocking): "More than that is kept and does nothing" holds
+  while a question of the smith's is open to that person, or is being spoken. With none, "Smith, yes,
+  what runs?" is a question and is answered, as the test at `MeetingSuite.scala:526` shows. Add
+  "while it waits for an answer".
+  Resolved: added, bc51bde
+- `service/src/main/scala/smith/domain/Meeting.scala:878` — nitpick (non-blocking): an answer given
+  while no edge had the seat was heard by nobody, but its count is now left out where it was 0, since
+  the returning edge marks it `Left` with the rest. The contract allows it. A saying made after the
+  edge was lost could still count 0.
+  Left: nit. The contract allows the count to be left out, and the answer is still given to its asker
+- `service/src/main/scala/smith/api/VenueEndpoint.scala:23` — nitpick (non-blocking): the comment lost
+  its first half and reads "`at` in seats and in what was spoken, are". It no longer says that `began`
+  and `at` of an utterance are the venue's clock too, and that only the time between them is used.
+  Resolved: rewritten, bc51bde
+
+### Praise
+
+- `service/src/main/scala/smith/domain/Meeting.scala:834` — praise: the yes no longer rests on a clock
+  or on the guard, so a guard that misses an echo costs a stray utterance and not a person's leave.
+- `features/answering/disclosure.feature:110` — praise: the rule is a scenario in words a person would
+  say, it goes through the whole service, and it goes red without the rule.
+
+### Checks applied
+
+General groups: correctness, design and scope, error handling, concurrency and state, security, data
+(stored counts), tests, API and compatibility, documentation, commit hygiene. Skipped: performance,
+dependencies, SQL migrations; nothing here touches them. Language: `pr-review-scala`; no Python
+changed. Project rules: `CLAUDE.md`, the commit hook. There is no `REVIEW.md`, contributing page or
+docs check, and no rule that asks for samples in several languages, so none is owed.
+
+Tests run: `just check` 0 findings in 141 scenarios. In a copy outside the repository: `EchoSuite`,
+`MeetingSuite`, `HearingFeatures` and `DisclosureFeatures` passed. With the look back, the bare yes
+rule outside the question's own time, and both rules of the count taken out, six tests failed, among
+them the new scenario and each test changed or added for these fixes except the one that a text
+meeting still takes "Smith, yes please", which guards what was not to change. The two cases marked
+confirmed were tried with throwaway tests of the domain rules, not through a venue and an edge. Not
+run: the other service suites, which were being run elsewhere, and those of `edge` and `stage`, which
+this diff does not touch.
