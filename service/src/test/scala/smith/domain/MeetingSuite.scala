@@ -523,7 +523,7 @@ class MeetingSuite extends munit.FunSuite:
     play.does(_.spoken("e-1", number, None, 0, play.now))
     play.does(_.spoken("e-1", number, Some(how), characters, play.now))
 
-  test("while it asks something aloud, only a yes and nothing else is one, and asks nothing") {
+  test("in speech a yes and nothing else is one, and more asks nothing") {
     val play   = spoken()
     val (_, n) = answered(play)
     speaks(play, n, SpeakingEnd.Finished, 40)
@@ -538,15 +538,52 @@ class MeetingSuite extends munit.FunSuite:
       assertEquals(play.lastUtterance.kind, UtteranceKind.Said)
     assert(play.meeting.openAsk("carol").isDefined)
     assertEquals(play.meeting.questions.size, questions)
-    // It is over for a while, so more than a yes is a yes again.
     play.does(_.spoken("e-1", asks, Some(SpeakingEnd.Finished), 90, play.now))
-    val still = play.meeting
+    // The question heard with what was said next, which is told long after the question ended.
+    play.wait_(7)
+    for words <- Vector("Smith, yes or Smith, no. orders is running", "Smith, yes please") do
+      play.says("Carol", words)
+      assertEquals(play.lastUtterance.kind, UtteranceKind.Said)
+    assertEquals(play.meeting.questions.size, questions)
+    assert(play.meeting.openAsk("carol").isDefined)
     play.says("Carol", "Smith, yes")
     assertEquals(play.lastUtterance.kind, UtteranceKind.Yes)
-    play.meeting = still
-    play.wait_(3)
+    // With nothing asked, the same words are a question.
+    play.says("Carol", "Smith, yes, what runs?")
+    assertEquals(play.meeting.questions.size, questions + 1)
+  }
+
+  test("in text a yes may have more words after it") {
+    val play = withTwo()
+    play.give(play.asks("Carol"), Disclosure.ToAskerAlone(Set("dev")))
+    assert(play.meeting.openAsk("carol").isDefined)
     play.says("Carol", "Smith, yes please")
     assertEquals(play.lastUtterance.kind, UtteranceKind.Yes)
+  }
+
+  test(
+    "how much was heard is not known of an answer an edge was lost in, though it is said again"
+  ) {
+    for stops <- Vector(false, true) do
+      val play          = spoken()
+      val (question, n) = answered(play)
+      play.does(_.spoken("e-1", n, None, 0, play.now))
+      play.does(_.edgeLost("e-1", play.now))
+      returns(play, "e-2", report("Carol" -> "c1", "Dev" -> "d1"))
+      val audience = play.meeting.audience("carol")
+      play.take(
+        play.meeting
+          .giveAgain(n, audience, Disclosure.ToMeeting, play.now)
+          .toOption
+          .flatten
+          .get
+      )
+      val again = play.meeting.said.last.number
+      play.does(_.seatJoined("Sam", "Sam", play.now, Some("s1")))
+      if stops then
+        play.does(_.spoken("e-2", again, Some(SpeakingEnd.SeatJoined), 0, play.now)): Unit
+      val kept = play.meeting.answer(question).flatMap(_.withheld)
+      assertEquals(kept.map(_.characters), Some(None))
   }
 
   test("an answer that was not spoken to its end is given again, and one that was is not") {

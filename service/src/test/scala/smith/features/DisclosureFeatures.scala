@@ -192,6 +192,10 @@ class DisclosureFeatures extends SpeechFeatures("answering/disclosure.feature"):
     saysHow(meeting, sitter(name), "Smith, yes", "part" -> "0.5"): Unit
     assert(isOpen(name))
   }
+  When("{string} says {string}") { (name: String, words: String) =>
+    says(meeting, seated(name), words): Unit
+    assert(isOpen(name))
+  }
   private var stopping = false
   When("a seat named {string} joins the meeting") { (name: String) =>
     stopping = true

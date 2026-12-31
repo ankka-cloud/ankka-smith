@@ -107,6 +107,13 @@ Feature: What the meeting may hear
     When part of a yes is heard from the seat of "Carol"
     Then the answer is given to the asker alone
 
+  Scenario: a yes with other words gives the meeting nothing in a speech venue
+    Given the meeting is in a speech venue
+    And the smith gave "Carol" an answer to the asker alone
+    And the smith asked "Carol" whether to give the answer to the meeting
+    When "Carol" says "Smith, yes or Smith, no. I am reading."
+    Then the answer is given to the asker alone
+
   Scenario: a seat that joins while an answer is being spoken stops it
     Given the meeting is in a speech venue
     And the smith is speaking an answer to a question of "Carol" to the meeting

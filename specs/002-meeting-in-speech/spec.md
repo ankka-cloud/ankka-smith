@@ -142,6 +142,7 @@ person's code spoken again from the third seat claims nothing.
 - added `features/meeting/claiming.feature`: a claim code heard in part claims nothing
 - added `features/meeting/claiming.feature`: whatever is said from a claimed seat is said by its person
 - added `features/answering/disclosure.feature`: a yes heard in part gives the meeting nothing
+- added `features/answering/disclosure.feature`: a yes with other words gives the meeting nothing in a speech venue
 
 ---
 
@@ -345,8 +346,8 @@ venue unless one below says otherwise. "Said from a seat" there means, here, hea
 - **FR-008**: What the smith itself says MUST NOT be kept as any seat's utterance, and MUST NOT
   count as a claim code or a yes, even when the venue reports it as heard from a seat. Fewer than
   three of its words, or than its name and two more where its name is several words, cannot be told
-  from a person's when they are reported by themselves, and are taken as one's. While the smith's
-  question is being spoken, or was a moment ago, only a yes and no other word MUST count as a yes.
+  from a person's when they are reported by themselves, and are taken as one's. See FR-012
+  for what is then a yes.
 - **FR-009**: Speech the venue could not make out MUST be kept as an utterance without words, and
   the smith MUST NOT reply to it or read anything for it.
 - **FR-010**: No voice is recognised. Everything heard from a claimed seat MUST be taken as said by
@@ -360,7 +361,8 @@ venue unless one below says otherwise. "Said from a seat" there means, here, hea
   code is never matched by likeness. The words of a claim code MUST be ones that are told apart
   when heard.
 - **FR-012**: A yes MUST count only when the words the smith's question said to say, naming the
-  smith, are heard whole from a seat of the person it asked. Anything else is not a yes.
+  smith, are heard whole from a seat of the person it asked. Anything else is not a yes:
+  in a speech venue the name and a yes with any other word is none, whenever it is said.
 
 **Speaking**
 

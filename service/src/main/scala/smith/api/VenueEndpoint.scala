@@ -15,12 +15,12 @@ import smith.domain.*
 
 import java.nio.charset.StandardCharsets.UTF_8
 import java.security.MessageDigest
-import java.time.Instant
+import java.time.{Duration, Instant}
 import java.util.concurrent.Executors
 import scala.concurrent.duration.DurationInt
 import scala.concurrent.{ExecutionContext, Future}
 
-// `began` in an utterance, and `at` in seats and in what was spoken, are the venue's clock. They are
+// `at` in seats and in what was spoken, are the venue's clock. They are
 // taken as the interface has them, and what the service decides it decides by its own.
 
 final case class SeatBody(name: String, voucher: Option[String] = None)
@@ -171,7 +171,7 @@ final class VenueEndpoint(clients: EndpointClients, wiring: Wiring, key: String)
       throw HttpProblem.badRequest(s"an utterance has at most ${VenueEndpoint.Most} characters")
     if body.unclear && body.words.nonEmpty then
       throw HttpProblem.badRequest("what could not be made out has no words")
-    if !isEcho(id, body.words) then hear(id, body)
+    if !isEcho(id, body) then hear(id, body)
     ankka.http.Respond(Heard_(body.utterance), 202)
   }
 
@@ -191,12 +191,14 @@ final class VenueEndpoint(clients: EndpointClients, wiring: Wiring, key: String)
   /**
    * Whether it is the smith's own speech, which nothing is kept of and which says yes to nothing.
    */
-  private def isEcho(id: String, words: String): Boolean =
+  private def isEcho(id: String, body: UtteranceBody): Boolean =
     val meeting = client.meeting(id)
+    // A length is the same by the venue's clock and by the service's.
+    val lasted = body.began.fold(Duration.ZERO)(Duration.between(_, body.at))
     meeting.inSpeech && Echo.is(
-      words,
+      body.words,
       Echo
-        .spokenAt(meeting, now)
+        .spokenAt(meeting, now, lasted)
         .flatMap(n => client.forKeyValueEntity(Numbered(id, n)).call(SaidWords.get).invoke())
         .map(_.words),
       wiring.manner

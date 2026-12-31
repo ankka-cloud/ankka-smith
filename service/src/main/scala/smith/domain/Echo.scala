@@ -60,13 +60,21 @@ object Echo:
     said.head.endsWith(heard.head) && said.last.startsWith(heard.last) &&
       heard.slice(1, heard.size - 1) == said.slice(1, said.size - 1)
 
-  /** What the smith was saying at a time, or had only just stopped saying. */
-  def spokenAt(meeting: Meeting, at: Instant): Vector[Int] =
+  /**
+   * What the smith was saying at a time, or had only just stopped saying, or said while what is
+   * reported then was being heard: a stretch is told once it is over, however long it `lasted`.
+   */
+  def spokenAt(
+      meeting: Meeting,
+      at: Instant,
+      lasted: Duration = Duration.ZERO
+  ): Vector[Int] =
+    val back = Lingers.plus(if lasted.isNegative then Duration.ZERO else lasted)
     meeting.speaking
       .collect {
         case (number, speaking)
             if speaking.began.isDefined &&
-              speaking.ended.forall(ended => at.isBefore(ended.at.plus(Lingers))) =>
+              speaking.ended.forall(ended => at.isBefore(ended.at.plus(back))) =>
           number
       }
       .toVector

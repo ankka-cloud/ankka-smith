@@ -74,4 +74,7 @@ class EchoSuite extends munit.FunSuite:
       speaking = Map(1 -> ended(5), 2 -> ended(1), 3 -> Speaking(Some(at)), 4 -> Speaking())
     )
     assertEquals(Echo.spokenAt(meeting, at), Vector(2, 3))
+    // A stretch of 4 seconds that is told now began while the first was being said.
+    assertEquals(Echo.spokenAt(meeting, at, Duration.ofSeconds(4)), Vector(1, 2, 3))
+    assertEquals(Echo.spokenAt(meeting, at, Duration.ofSeconds(-4)), Vector(2, 3))
   }

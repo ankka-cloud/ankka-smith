@@ -828,9 +828,12 @@ final case class Meeting(
 
     // The order is the rule: a claim code is matched before anything else is made of the words.
     val open = from.subject.flatMap(openAsk)
-    // While its question is spoken, only a yes and nothing else is one: more may be the question
-    // itself, heard back with a word of it wrong, and that asks nothing either.
-    val doubtful = asksAloud(at) && Addressing.answer(said.words, manner.name).isDefined &&
+    // In speech only a yes and nothing else is one: more may be the smith's own question, heard back
+    // with a word of it wrong or with what it said next, and that asks nothing either. It rests on
+    // no clock, since a stretch of speech is told only once it is over.
+    val doubtful = inSpeech && (open.isDefined || asksAloud(at)) && Addressing
+      .answer(said.words, manner.name)
+      .isDefined &&
       !Addressing.bareAnswer(said.words, manner.name)
     val answer = Addressing.answer(said.words, manner.name).filterNot(_ => doubtful)
     if said.unclear then Vector(heard(UtteranceKind.Unclear))
@@ -861,6 +864,21 @@ final case class Meeting(
                   then_(Vector(heard(UtteranceKind.Said, verdict)))(m =>
                     if verdict == Verdict.Asked then m.asked(said.utterance, at) else Vector.empty
                   )
+
+  /**
+   * How much of an answer the meeting had heard by a time, where that is known. It is said again
+   * after an edge was lost, and what was heard of it before that nobody can tell. An edge tells of
+   * a beginning before it tells of a seat, so of what it never said had begun none was heard.
+   */
+  private def heardOf(question: String, by: Instant): Option[Int] =
+    val each = said
+      .filter(s => s.kind == SayingKind.Answer && s.about.contains(question) && !s.at.isAfter(by))
+      .map(s => speaking.getOrElse(s.number, Speaking()))
+      .map(s =>
+        if s.ended.exists(_.how == SpeakingEnd.Left) then s.characters
+        else s.characters.orElse(Option.when(s.began.isEmpty)(0))
+      )
+    Option.when(each.forall(_.isDefined))(each.flatten.sum)
 
   /** Whether the smith is speaking a question that is answered with a yes, or only just was. */
   private def asksAloud(at: Instant): Boolean =
@@ -1179,34 +1197,29 @@ final case class Meeting(
     case SpeakingStopped(number, how, characters, at) =>
       val sofar = speaking.getOrElse(number, Speaking())
       val about = said.find(_.number == number)
-      copy(
-        speaking = speaking.updated(
+      val now   = copy(speaking =
+        speaking.updated(
           number,
           sofar.copy(characters = Some(characters), ended = Some(SpeakingEnded(how, at)))
-        ),
-        answers = answers.map(a =>
-          // Of the speech that was cut short, and not of one that followed its asker's yes.
-          val cut = a.withheld.filter(w =>
-            about.exists(s => s.about.contains(a.question) && !s.at.isAfter(w.at))
-          )
-          cut.fold(a)(w => a.copy(withheld = Some(w.copy(characters = Some(characters)))))
         )
       )
+      now.copy(answers = answers.map(a =>
+        // Of the speech that was cut short, and not of one that followed its asker's yes.
+        val cut = a.withheld.filter(w =>
+          about.exists(s => s.about.contains(a.question) && !s.at.isAfter(w.at))
+        )
+        cut.fold(a)(w =>
+          a.copy(withheld = Some(w.copy(characters = now.heardOf(a.question, w.at))))
+        )
+      ))
     case AnswerWithheld(id, why, couldNotRead, unidentified, at) =>
-      val spoken = said
-        .findLast(s => s.kind == SayingKind.Answer && s.about.contains(id))
-        .flatMap(s => speaking.get(s.number))
-      // An edge tells of a beginning before it tells of a seat, so of what never began none was.
-      val heard =
-        if why == WithheldWhy.SeatJoined && spoken.forall(_.began.isEmpty) then Some(0)
-        else spoken.flatMap(_.characters)
       copy(answers = answers.map { a =>
         if a.question == id && a.toMeeting then
           a.copy(
             how = How.ToAskerAlone,
             couldNotRead = couldNotRead,
             unidentified = unidentified,
-            withheld = Some(Withheld(why, at, heard))
+            withheld = Some(Withheld(why, at, heardOf(id, at)))
           )
         else a
       })
