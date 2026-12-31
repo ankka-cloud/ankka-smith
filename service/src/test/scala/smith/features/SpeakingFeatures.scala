@@ -63,7 +63,8 @@ class SpeakingFeatures extends SpeechFeatures("speech/speaking.feature"):
       client.meeting(meeting).said.find(_.kind == SayingKind.Reading)
     }
     val passed = JavaDuration.between(asked, told.at).toMillis
-    assert(passed >= seconds.toInt * 1000 && passed < seconds.toInt * 1000 + 1000, passed)
+    // By then it has said so, and not at once either.
+    assert(passed >= 2000 && passed < seconds.toInt * 1000 + 500, passed)
     Thread.sleep(1500)
     ready()
     settled(meeting, question): Unit

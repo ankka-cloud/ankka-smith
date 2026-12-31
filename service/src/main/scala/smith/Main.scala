@@ -55,7 +55,7 @@ object Settings:
         list("SMITH_SPEECH_VENUES"),
         limit("SMITH_EDGE_LIMIT", "5m"),
         hold,
-        limit("SMITH_READING_AFTER", "3s"),
+        limit("SMITH_READING_AFTER", "2500ms"),
         list("SMITH_HEARD_AS")
       )
     )

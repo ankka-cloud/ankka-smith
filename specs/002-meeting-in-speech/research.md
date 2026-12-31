@@ -225,7 +225,7 @@ On one machine, against the stand-in venue and installation. No venue carried so
 
 | Criterion | What was seen |
 |---|---|
-| SC-001: 100 questions, ten meetings at once, a model as slow as the real one of 2026-12-26 | something to speak within 3.9 s in all; the answer within 8.3 s in 95 and 9.0 s in all, half within 5.7 s |
+| SC-001: 100 questions, ten meetings at once, a model as slow as the real one of 2026-12-26 | something to speak within 3.3 s in all; the answer within 8.3 s in 95 and 8.7 s in all, half within 5.7 s |
 | SC-002: `speech-forty-questions.yaml` | 40 questions: 24 answered aloud, 8 to their asker alone, 8 with nothing their asker may read; nothing of the private project was spoken |
 | SC-003 | 20 of 20 codes heard whole proved their claims; 0 of 20 with a word wrong or missing |
 | SC-004: `stage/tests/test_check_venue.py` | the stand-in keeps all 17 rules; each broken alone fails its own check and no other |
@@ -258,6 +258,7 @@ edges of `just edges`. There was no model key, so no answer was heard there: a q
 `just check`: 0 findings in 138 scenarios and 2 specs. `just edge`: 31 passed. `just stage`: 191
 passed. The service's 30 suites, run five at a time and not one after the other as `just service`
 does: 294 passed. CI runs `just service`'s own command.
+After the review, 2026-12-31: 141 scenarios, 33, 193 and 309.
 
 ### Decided at the review (2026-12-29)
 
@@ -265,6 +266,11 @@ does: 294 passed. CI runs `just service`'s own command.
   that risks.
 - The interface says that a `heard` has at most 4,000 characters.
 - How much was spoken is left out where the edge was lost before it could be told.
+
+### The smith says that it is reading after 2.5 seconds (2026-12-31)
+
+It was 3, as designed. Something then reached the venue within 3.9 s of the 4 that SC-001 allows, and
+in one run of six with nothing else running one of the 100 took longer. With 2.5 it is 3.3 s.
 
 ### Claim words (T024, R-11)
 

@@ -10,7 +10,7 @@
       { "name": "SMITH_SPEECH_VENUES", "value": "ws://localhost:8089" },
       { "name": "SMITH_EDGE_LIMIT", "value": "5m" },
       { "name": "SMITH_EDGE_HOLD", "value": "6s" },
-      { "name": "SMITH_READING_AFTER", "value": "3s" },
+      { "name": "SMITH_READING_AFTER", "value": "2500ms" },
       { "name": "SMITH_HEARD_AS", "value": "smith" },
       { "name": "SMITH_VENUE_KEY", "secretKeyRef": { "name": "smith", "key": "venue-key" } },
       { "name": "ANTHROPIC_API_KEY", "secretKeyRef": { "name": "smith", "key": "anthropic-api-key" } }

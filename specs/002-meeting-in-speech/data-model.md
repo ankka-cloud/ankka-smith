@@ -78,7 +78,7 @@ implies), `SpeakingBegan`, `SpeakingEnded`, `AnswerWithheld`, `HeardNothing` (fr
   (FR-010).
 - **How a saying to one seat is said in a speech venue**: `how-to-claim` is said to the meeting.
   Everything else said to one seat is not spoken; its person reads it signed in (FR-013).
-- **Reading notice**: 3 seconds (`SMITH_READING_AFTER`) after a question was asked in a speech
+- **Reading notice**: 2.5 seconds (`SMITH_READING_AFTER`) after a question was asked in a speech
   venue and is still `Asked`, the smith says once to the meeting that it is reading (FR-015).
 
 ## EdgeHold (key value, id: the meeting)
@@ -142,7 +142,7 @@ The one thing it does unasked is send the venue a `stop` when a seat speaks or j
 |---|---|---|---|
 | `SMITH_EDGE_LIMIT` | service | `5m` | how long a meeting waits for an edge |
 | `SMITH_EDGE_HOLD` | service | `6s` | how long a hold lives without renewal |
-| `SMITH_READING_AFTER` | service | `3s` | when the smith says it is reading |
+| `SMITH_READING_AFTER` | service | `2500ms` | when the smith says it is reading |
 | `SMITH_HEARD_AS` | service | the value of `SMITH_NAME` | other spellings the smith's name is heard as, comma separated |
 | `SMITH_URL`, `SMITH_VENUE_KEY` | edge | none, required | the service, and what admits a venue |
 | `SMITH_SPEECH_VENUES` | service, edge | none | the speech venues a convener may name: address prefixes, comma separated |

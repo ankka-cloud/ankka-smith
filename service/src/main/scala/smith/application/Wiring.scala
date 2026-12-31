@@ -15,7 +15,7 @@ final case class Speech(
     venues: Vector[String] = Vector.empty,
     edgeLimit: FiniteDuration = 5.minutes,
     edgeHold: FiniteDuration = 6.seconds,
-    readingAfter: FiniteDuration = 3.seconds,
+    readingAfter: FiniteDuration = 2500.millis,
     heardAs: Vector[String] = Vector.empty
 )
 
