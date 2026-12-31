@@ -49,10 +49,11 @@ What the smith does not do, and what it cannot promise.
   or more in a row, and nothing else, are taken for the smith heard through somebody's loudspeaker.
   Where its name is more than one word, it takes the name and two words more.
 - **In speech "Smith, yes please" is not a yes.** Only "Smith, yes" and "Smith, no" answer the smith,
-  with no other word. More than that is kept and does nothing, and the smith does not say so.
-- **The smith's words heard back with one of them misheard are taken as a person's.** A venue is
-  asked not to report the smith's own speech. If one does, and mishears it, the words are kept as
-  said from that seat, and where they name the smith it may answer them as that person's question.
+  with no other word. While it waits for an answer more than that is kept and does nothing,
+  and the smith does not say so.
+- **The smith's words heard back wrong are taken as a person's.** A venue is asked not to report the
+  smith's own speech. If one does, and mishears a word of it, or runs a speech that was cut short
+  into what the smith said next, the words are kept as said from that seat, and where they name the smith it may answer them as that person's question.
 - **Two of the smith's words heard back can be a yes.** A venue is asked not to report the smith's
   own speech. If one does, and reports only "Smith, yes" out of "Say Smith, yes or Smith, no", from
   the seat of anybody the smith has asked something, it counts as their yes to what they were asked:

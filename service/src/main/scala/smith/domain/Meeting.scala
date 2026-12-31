@@ -866,19 +866,23 @@ final case class Meeting(
                   )
 
   /**
-   * How much of an answer the meeting had heard by a time, where that is known. It is said again
-   * after an edge was lost, and what was heard of it before that nobody can tell. An edge tells of
-   * a beginning before it tells of a seat, so of what it never said had begun none was heard.
+   * How much of an answer the meeting had heard by a time, since it was last given, where that is
+   * known. It is said again after an edge was lost, and what was heard before that nobody can tell.
+   * An edge tells of a beginning before it tells of a seat, so of what it never said had begun none
+   * was heard.
    */
   private def heardOf(question: String, by: Instant): Option[Int] =
-    val each = said
-      .filter(s => s.kind == SayingKind.Answer && s.about.contains(question) && !s.at.isAfter(by))
+    // Given again on its asker's yes, it is said from its first word.
+    val since = answer(question).map(_.at)
+    val each  = said
+      .filter(s => s.kind == SayingKind.Answer && s.about.contains(question))
+      .filter(s => !s.at.isAfter(by) && !since.exists(s.at.isBefore))
       .map(s => speaking.getOrElse(s.number, Speaking()))
       .map(s =>
         if s.ended.exists(_.how == SpeakingEnd.Left) then s.characters
         else s.characters.orElse(Option.when(s.began.isEmpty)(0))
       )
-    Option.when(each.forall(_.isDefined))(each.flatten.sum)
+    if each.forall(_.isDefined) then each.lastOption.flatten else None
 
   /** Whether the smith is speaking a question that is answered with a yes, or only just was. */
   private def asksAloud(at: Instant): Boolean =

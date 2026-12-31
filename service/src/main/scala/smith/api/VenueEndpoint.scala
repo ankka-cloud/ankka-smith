@@ -20,8 +20,8 @@ import java.util.concurrent.Executors
 import scala.concurrent.duration.DurationInt
 import scala.concurrent.{ExecutionContext, Future}
 
-// `at` in seats and in what was spoken, are the venue's clock. They are
-// taken as the interface has them, and what the service decides it decides by its own.
+// `at` and `began` are the venue's clock. They are taken as the interface has them, and what the
+// service decides it decides by its own: of an utterance it uses only the time between the two.
 
 final case class SeatBody(name: String, voucher: Option[String] = None)
 final case class UtteranceBody(

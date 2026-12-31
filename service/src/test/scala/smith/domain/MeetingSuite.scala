@@ -561,6 +561,24 @@ class MeetingSuite extends munit.FunSuite:
     assertEquals(play.lastUtterance.kind, UtteranceKind.Yes)
   }
 
+  test("how much was heard of an answer given again on a yes is counted from then") {
+    val play                                                         = spoken()
+    val (question, n)                                                = answered(play)
+    def cut(number: Int, seat: String, characters: Int): Option[Int] =
+      play.does(_.spoken("e-1", number, None, 0, play.now))
+      play.does(_.seatJoined(seat, seat, play.now, Some(seat)))
+      play.does(_.spoken("e-1", number, Some(SpeakingEnd.SeatJoined), characters, play.now))
+      play.meeting.answer(question).flatMap(_.withheld).flatMap(_.characters)
+    assertEquals(cut(n, "Sam", 35), Some(35))
+    val ask = play.meeting.openAsk("carol").get
+    play.says("Carol", "Smith, yes")
+    val asked = play.meeting.audience("carol")
+    play.take(play.meeting.release(ask.id, asked, ask.couldNotRead, play.now).toOption.flatten.get)
+    val again = play.meeting.said.last
+    assertEquals(again.kind, SayingKind.Answer)
+    assertEquals(cut(again.number, "Eve", 30), Some(30))
+  }
+
   test(
     "how much was heard is not known of an answer an edge was lost in, though it is said again"
   ) {

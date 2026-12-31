@@ -364,6 +364,27 @@ class SpeechCriteriaSuite extends SpeechFixture:
     assert(all.exists(_(0).words == Odd))
   }
 
+  test("FR-008: a stretch told long after the smith said its words is still the smith's") {
+    val meeting = begun()
+    val said    = toMeeting(meeting).last.words
+    // Longer than its words linger.
+    Thread.sleep(3000)
+    val at                                                   = clock.instant()
+    def tells(id: String, began: Instant): Option[Utterance] =
+      val body = Json.obj(
+        "utterance" -> Json.str(id),
+        "seat"      -> Json.str(rooms(meeting).sitters("Dev").id),
+        "words"     -> Json.str(said),
+        "began"     -> Json.str(began.toString),
+        "at"        -> Json.str(at.toString)
+      )
+      send("POST", s"/venue/meetings/$meeting/utterances", venue, Some(body)).ok: Unit
+      client.meeting(meeting).utterance(id)
+    assertEquals(tells("began-then", at.minusSeconds(20)), None)
+    // The same words, begun just now, are somebody's who says them after it.
+    assert(tells("began-now", at).isDefined)
+  }
+
 /** The criteria a scene shows, played by the stage in its own venue. */
 class SpeechScenesCriteriaSuite extends ScenePeople:
 
