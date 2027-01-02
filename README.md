@@ -4,8 +4,10 @@ A colleague you invite to a meeting, who knows what your systems on
 [ankka](https://github.com/ankka-cloud/ankka) are doing and can have a new one built while you talk.
 
 A meeting held in text is built, and so is the smith's side of one held in speech: the service, the
-edge that has the smith's seat, and a stage that plays people in both. A venue that carries sound,
-the surface's renders and having a system built are not. There is no release.
+edge that has the smith's seat, and a stage that plays people in both. The venue that carries sound
+is [ankka-meet](https://github.com/ankka-cloud/ankka-meet); the smith has taken a seat in it with no
+sound, and not yet with. The surface's renders and having a system built are not built. There is no
+release.
 [Limitations](docs/limitations.md) says what it does not do.
 
 ## What it is for
@@ -70,8 +72,8 @@ uv run --project stage smith-stage play stage/scenes/two-people.yaml --people pe
 ### In speech
 
 A speech venue hears and speaks, and tells the smith words by
-[an interface](specs/002-meeting-in-speech/contracts/venue-interface.md). None exists yet, so the
-stage has a stand-in for one, in which what is said is typed:
+[an interface](specs/002-meeting-in-speech/contracts/venue-interface.md). The stage has a stand-in
+for one, in which what is said is typed:
 
 ```bash
 uv run --project stage smith-stage speech-venue --port 8089    # the stand-in venue
@@ -82,6 +84,26 @@ uv run --project stage smith-stage sit --venue speech --meeting m1 --name Carol
 
 [Its quickstart](specs/002-meeting-in-speech/quickstart.md) goes on from there, stops an edge in the
 middle and plays scenes. Whoever builds a venue checks it with `smith-stage check-venue`.
+
+### In ankka-meet
+
+[ankka-meet](https://github.com/ankka-cloud/ankka-meet) is the family's speech venue. With its made
+media server there is no sound and a seat's words are typed, as in the stand-in:
+
+```bash
+docker run --rm -p 127.0.0.1:8080:8080 -e MEET_MEDIA=made -e MEET_HEARING=made -e MEET_SPEAKING=made \
+  -e MEET_KEYS=local ghcr.io/ankka-cloud/ankka-meet:0.1.0
+curl -s -X POST http://localhost:8080/meetings                 # the meeting's id and its address
+just edges
+uv run --project stage smith-stage invite --as carol --venue speech --at <the address>
+uv run --project stage smith-stage sit --venue speech --at http://localhost:8080 --meeting <the id> --name Carol
+```
+
+That was tried against `0.1.0` on 2027-01-02: the smith's arrival was spoken, a seat was claimed by
+a code said from it, a question was heard as its person's, and speaking over the smith stopped it.
+With sound, ankka-meet runs with LiveKit, Deepgram and ElevenLabs
+([its documentation](https://docs.meet.ankka.cloud/)), people join from a browser by the meeting's
+link, and the edge's `SMITH_SPEECH_VENUE_KEY` is one of its `MEET_KEYS`. That has not been tried.
 
 `people.yaml` says who plays whom and holds their tokens, so git ignores it.
 

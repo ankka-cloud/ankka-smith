@@ -4,7 +4,7 @@
 cd "$(dirname "$0")/.." || exit
 export SMITH_URL="${SMITH_URL:-http://localhost:9000}"
 export SMITH_VENUE_KEY="${SMITH_VENUE_KEY:-local-venue}"
-export SMITH_SPEECH_VENUES="${SMITH_SPEECH_VENUES:-ws://localhost:8089}"
+export SMITH_SPEECH_VENUES="${SMITH_SPEECH_VENUES:-ws://localhost:8089,ws://localhost:8080}"
 export SMITH_SPEECH_VENUE_KEY="${SMITH_SPEECH_VENUE_KEY:-local}"
 uv sync --quiet --project edge || exit
 

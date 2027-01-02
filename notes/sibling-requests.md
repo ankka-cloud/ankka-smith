@@ -94,7 +94,18 @@ there for the surface to follow what the smith is speaking about.
 
 ## The family's speech venue
 
-There is no such project yet. The person decided on 2026-12-27 that the family has a conferencing
+**Answered** by [ankka-meet](https://github.com/ankka-cloud/ankka-meet), whose `v0.1.0` (2027-01-02)
+keeps the interface and runs `check-venue` in its CI at this repository's commit `8f56b00`. It hears
+with Deepgram and speaks with ElevenLabs, on LiveKit behind a port of its own. The smith took a seat
+in it on 2027-01-02 with no sound; with sound is not yet tried.
+
+**Open: a word for "could not speak".** The interface has none, so ankka-meet ends the smith's
+stream with status 1011 and the smith loses its seat. A word for it is the two projects' to agree.
+
+**Open: no video.** The interface carries none; the smith's video needs a part agreed with
+ankka-meet.
+
+As it was asked: there was no such project. The person decided on 2026-12-27 that the family has a conferencing
 system of its own, rather than the smith joining a meeting product: those give a participant that is
 not a person no way in that lets the smith work as it must. Spec 002 is the smith's side of it.
 
