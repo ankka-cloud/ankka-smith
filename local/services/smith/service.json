@@ -7,7 +7,7 @@
     "actsForPeople": true,
     "env": [
       { "name": "SMITH_NAME", "value": "smith" },
-      { "name": "SMITH_SPEECH_VENUES", "value": "ws://localhost:8089" },
+      { "name": "SMITH_SPEECH_VENUES", "value": "ws://localhost:8089,ws://localhost:8080" },
       { "name": "SMITH_EDGE_LIMIT", "value": "5m" },
       { "name": "SMITH_EDGE_HOLD", "value": "6s" },
       { "name": "SMITH_READING_AFTER", "value": "2500ms" },

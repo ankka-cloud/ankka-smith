@@ -34,10 +34,14 @@ What the smith does not do, and what it cannot promise.
 
 ## In a speech venue
 
-- **No venue that carries sound exists yet.** The smith is told words and gives words; turning sound
-  into them and back is the venue's. Everything here was tried against the stage's stand-in, which
-  keeps the [interface](../specs/002-meeting-in-speech/contracts/venue-interface.md) and carries no
-  sound. How well a venue hears, how the smith sounds and how a meeting with it feels are not known.
+- **Nothing here has been tried with sound.** The smith is told words and gives words; turning sound
+  into them and back is the venue's. Everything was tried against the stage's stand-in and, on
+  2027-01-02, against [ankka-meet](https://github.com/ankka-cloud/ankka-meet) `0.1.0` with its made
+  media server. Both keep the [interface](../specs/002-meeting-in-speech/contracts/venue-interface.md)
+  and carried no sound. How well a venue hears, how the smith sounds and how a meeting with it feels
+  are not known.
+- **When ankka-meet cannot speak, the smith loses its seat.** The interface has no word for it, and
+  what the smith does next has not been tried.
 - **What was misheard is taken as said.** The record holds the words the venue heard, which may not
   be the ones spoken.
 - **Whoever speaks from a claimed seat speaks as its person**, with what that person may read, a yes

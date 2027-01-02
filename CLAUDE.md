@@ -4,8 +4,8 @@ ankka-smith: a participant in a meeting that answers from an ankka installation'
 and has new ones built by ankka-forge. An ankka service (`service/`, Scala), a media edge (`edge/`,
 Python), the renders of the meeting's surface (`screen/`, TypeScript) and staged participants
 (`stage/`). Built: `service/`, `stage/` and `edge/`, a meeting held in text (`specs/001-*`) and in
-speech (`specs/002-*`), against a stand-in venue: none that carries sound exists. Not built:
-`screen/`.
+speech (`specs/002-*`). The venue that carries sound is ankka-meet: the smith has taken a seat in
+its `0.1.0` with no sound (2027-01-02), and not yet with. Not built: `screen/`.
 
 Read before anything here:
 
@@ -16,9 +16,10 @@ Read before anything here:
 - ankka-surface's `specs/001-surface/contracts/surface-http.md` and `DECISIONS.md`: the surface,
   and that one person steering it is all it was designed for.
 - `specs/002-meeting-in-speech/contracts/venue-interface.md`: what a speech venue and the smith tell
-  each other. The family's venue is built against it, so it changes only by agreement.
-- The family's `ankka-brain/conventions.md` before writing code, and `voice.md` before writing
-  anything a person outside reads.
+  each other. ankka-meet keeps it and runs `smith-stage check-venue` in its CI, so it changes only
+  by agreement with ankka-meet.
+- The family's `../ankka-brain/conventions.md` before writing code, and `voice.md` there before
+  writing anything a person outside reads. `repos/ankka-smith.md` there is this repository's page.
 
 ## Principles
 
