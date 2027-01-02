@@ -3,8 +3,9 @@
 ankka-smith: a participant in a meeting that answers from an ankka installation's running systems
 and has new ones built by ankka-forge. An ankka service (`service/`, Scala), a media edge (`edge/`,
 Python), the renders of the meeting's surface (`screen/`, TypeScript) and staged participants
-(`stage/`). Built: `service/` and `stage/`, a meeting held in text (`specs/001-*`). Not built: `edge/`
-and `screen/`.
+(`stage/`). Built: `service/`, `stage/` and `edge/`, a meeting held in text (`specs/001-*`) and in
+speech (`specs/002-*`), against a stand-in venue: none that carries sound exists. Not built:
+`screen/`.
 
 Read before anything here:
 
@@ -14,6 +15,8 @@ Read before anything here:
   `docs/reference/limitations.md`: what a forge instance takes and refuses.
 - ankka-surface's `specs/001-surface/contracts/surface-http.md` and `DECISIONS.md`: the surface,
   and that one person steering it is all it was designed for.
+- `specs/002-meeting-in-speech/contracts/venue-interface.md`: what a speech venue and the smith tell
+  each other. The family's venue is built against it, so it changes only by agreement.
 - The family's `ankka-brain/conventions.md` before writing code, and `voice.md` before writing
   anything a person outside reads.
 
@@ -50,6 +53,8 @@ Read before anything here:
 just check    # the living features, the glossary and the specs that name them
 just service  # every scenario against the whole service; needs Docker and uv
 just stage    # the stage's own tests
+just edge     # the edge's own tests, against the stage's stand-in venue
+just edges    # two edges kept running beside a service on this machine
 just hooks    # the commit hooks, once per clone
 ```
 
@@ -73,5 +78,11 @@ Write one here, dated, the day it costs time.
 - 2026-12-26: **a workflow's leaves, services and secrets work only on its step's own thread.** ankka
   refuses them on a thread the step started, and `Disclosing` once took that for "cannot say": every
   answer went to the asker alone, on an installation only. `StandInInstallation` now refuses it too.
+- 2026-12-29: **an edge exits when its meeting ends.** Whatever runs it must start it again, or the
+  next meeting has none. Kill one with `kill -9` on its own process: `uv run` leaves it running.
+- 2026-12-29: **what is said to one seat is not spoken in a speech venue.** A scene that expects the
+  smith to `spoke` a refusal waits for nothing; it is in `says`.
+- 2026-12-29: **a claim code's words must not sound alike.** `claim-words.txt` was cut to 1,401 for
+  it, by the method in `specs/002-*/research.md`. Do not add a word without it.
 - 2026-12-25: **the fixture signs everyone in.** After a change to `SmithFixture`, run every suite and
   not only the one in hand.

@@ -6,7 +6,9 @@ import smith.application.*
 import smith.application.Calls.*
 import smith.domain.*
 
-class WordsFeatures extends Features("meeting/words.feature"):
+import scala.util.Try
+
+class WordsFeatures extends SpeechFeatures("meeting/words.feature"):
 
   private var spoken = ""
 
@@ -52,6 +54,10 @@ class WordsFeatures extends Features("meeting/words.feature"):
     assert(numbers.nonEmpty)
     assertEquals(numbers.flatMap(u => client.words(meeting, u.number)), Vector.empty)
     soonest("the record holds none of them")(utterances(name).flatMap(wordsOf).isEmpty)
+    // Nor does any event, of this meeting or another: the same words are kept in other scenarios,
+    // each where they can be removed. `SpeechCriteriaSuite` looks everywhere for words said once.
+    val found = Try(testKit.assertNoPersonalValue("which services are running")).failed.toOption
+    assert(!found.exists(_.getMessage.contains("event_journal")), found)
   }
   Then("the meeting still shows that {string} said something at that time") { (name: String) =>
     val entry = utterances(name).last
@@ -103,11 +109,11 @@ class WordsFeatures extends Features("meeting/words.feature"):
     assertEquals(wordsOf(utterances(name).last), Some("Smith, which services are running?"))
   }
 
-  private var before: Meeting = null
+  private var ended: Meeting = null
   Given("the meeting has ended") { () =>
     as("Carol", "POST", s"/meetings/$meeting/end").ok: Unit
     said(meeting): Unit
-    before = client.meeting(meeting)
+    ended = client.meeting(meeting)
   }
   When("{string} removes the meeting") { (name: String) =>
     as(name, "DELETE", s"/meetings/$meeting").ok: Unit
@@ -115,10 +121,10 @@ class WordsFeatures extends Features("meeting/words.feature"):
   Then("no utterance, answer or basis of the meeting is kept") { () =>
     assertEquals(as("Carol", "GET", s"/meetings/$meeting/record").status, 404)
     assertEquals(client.meetingIfAny(meeting), None)
-    assert(before.utterances.nonEmpty && before.said.nonEmpty && before.answers.nonEmpty)
-    val words = before.utterances.flatMap(u => client.words(meeting, u.number))
+    assert(ended.utterances.nonEmpty && ended.said.nonEmpty && ended.answers.nonEmpty)
+    val words = ended.utterances.flatMap(u => client.words(meeting, u.number))
     assertEquals(words, Vector.empty)
-    val told = before.said.flatMap(s =>
+    val told = ended.said.flatMap(s =>
       client.forKeyValueEntity(Numbered(meeting, s.number)).call(SaidWords.get).invoke()
     )
     assertEquals(told, Vector.empty)
@@ -131,5 +137,14 @@ class WordsFeatures extends Features("meeting/words.feature"):
         .flatMap(_.anchor)
         .exists(_.id.startsWith(meeting))
     }
-    assertEquals(testKit.leaves.standing.filter(before.toEnd.contains), Vector.empty)
+    assertEquals(testKit.leaves.standing.filter(ended.toEnd.contains), Vector.empty)
+  }
+
+  private var read = Vector.empty[Json]
+  When("{string} reads their utterances") { (name: String) =>
+    read = record(name).filter(_("person").flatMap(_.asString).contains(subject(name)))
+  }
+  Then("{string} is given the words the smith heard") { (_: String) =>
+    val entry = read.find(_("utterance").flatMap(_.asString).contains(spoken)).get
+    assertEquals(wordsOf(entry), Some("Smith, which services are running?"))
   }

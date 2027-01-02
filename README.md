@@ -3,8 +3,9 @@
 A colleague you invite to a meeting, who knows what your systems on
 [ankka](https://github.com/ankka-cloud/ankka) are doing and can have a new one built while you talk.
 
-A meeting held in text is built: the service, and a stage that plays people in it. Speech, a real
-meeting, the surface's renders and having a system built are not. There is no release.
+A meeting held in text is built, and so is the smith's side of one held in speech: the service, the
+edge that has the smith's seat, and a stage that plays people in both. A venue that carries sound,
+the surface's renders and having a system built are not. There is no release.
 [Limitations](docs/limitations.md) says what it does not do.
 
 ## What it is for
@@ -46,7 +47,7 @@ present, with what that person is allowed and no more.
 | Path | What it holds, or will | Written in |
 |---|---|---|
 | `service/` | the meeting's record, the agents and the durable work, as an ankka service | Scala |
-| `edge/` (not built) | the meeting, the speech and the face: joins a call, hears, speaks; holds nothing | Python |
+| `edge/` | the smith's seat in a speech venue: passes words between the venue and the service, and holds nothing | Python |
 | `screen/` (not built) | the renders of the meeting's surface: the smith's video, a shared screen, a phone | TypeScript |
 | `stage/` | staged participants that play a written scene, in text, in speech or in a real meeting | with the half each level drives |
 
@@ -66,6 +67,22 @@ a seat at a terminal, claim it, and ask. A scene plays the people instead:
 uv run --project stage smith-stage play stage/scenes/two-people.yaml --people people.yaml
 ```
 
+### In speech
+
+A speech venue hears and speaks, and tells the smith words by
+[an interface](specs/002-meeting-in-speech/contracts/venue-interface.md). None exists yet, so the
+stage has a stand-in for one, in which what is said is typed:
+
+```bash
+uv run --project stage smith-stage speech-venue --port 8089    # the stand-in venue
+just edges                                                     # two edges beside the service
+uv run --project stage smith-stage invite --as carol --venue speech --at ws://localhost:8089/meetings/m1
+uv run --project stage smith-stage sit --venue speech --meeting m1 --name Carol
+```
+
+[Its quickstart](specs/002-meeting-in-speech/quickstart.md) goes on from there, stops an edge in the
+middle and plays scenes. Whoever builds a venue checks it with `smith-stage check-venue`.
+
 `people.yaml` says who plays whom and holds their tokens, so git ignores it.
 
 ## Working here
@@ -75,6 +92,7 @@ just hooks    # the commit hooks, once per clone
 just check    # the living features, the glossary and the specs that name them
 just service  # every scenario against the whole service; needs Docker and uv
 just stage    # the stage's own tests
+just edge     # the edge's own tests, against the stage's stand-in venue
 ```
 
 Feature work is [spec-kit](https://github.com/github/spec-kit): one branch and one directory under

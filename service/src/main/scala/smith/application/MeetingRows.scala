@@ -2,6 +2,9 @@ package smith.application
 
 import ankka.core.{Codecs, ComponentId}
 import ankka.sdk.*
+import smith.domain.MeetingEvent
+
+import java.time.Instant
 
 /** What was said in a meeting, by its number there. */
 final class UtteranceRowsView extends View[Uttered, Uttered]:
@@ -39,3 +42,28 @@ object AnswerRows
       Codecs.serializer[Answer]("answer-row")
     ):
   def create(context: ViewComponentContext) = new AnswerRowsView
+
+/** A meeting in a speech venue that has not ended. `held` is whether an edge has its seat. */
+final case class Wanted(meeting: String, address: String, since: Instant, held: Boolean)
+
+/** What an edge with no meeting looks for. */
+final class WantedRowsView extends View[MeetingEvent, Wanted]:
+  import MeetingEvent.*
+  def onChange(event: MeetingEvent): Effect = event match
+    case Invited(id, _, _, _, at, Some(address)) =>
+      effects.updateRow(Wanted(id, address, at, held = false))
+    case _: EdgeTook                 => holds(true)
+    case _: (EdgeLost | EdgeRefused) => holds(false)
+    case _: (Ended | Removed)        => effects.deleteRow()
+    case _                           => effects.ignore()
+
+  private def holds(held: Boolean): Effect =
+    rowState.fold(effects.ignore())(row => effects.updateRow(row.copy(held = held)))
+
+object WantedRows
+    extends View.Companion[WantedRowsView, MeetingEvent, Wanted](
+      ComponentId("wanted-rows"),
+      ChangeSource.eventsOf(MeetingEntity),
+      Codecs.serializer[Wanted]("wanted-row")
+    ):
+  def create(context: ViewComponentContext) = new WantedRowsView

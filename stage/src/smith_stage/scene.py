@@ -29,7 +29,10 @@ class Participant:
 
 @dataclass(frozen=True)
 class Cue:
-    """What a line waits for. `kind` is start, reply, reply-to, surface or after."""
+    """What a line waits for.
+
+    `kind` is start, reply, reply-to, surface, after, spoken, speaking or with.
+    """
 
     kind: str
     of: str | float | None = None
@@ -45,6 +48,10 @@ class Line:
     cue: Cue
     says: str
     expect: dict[str, Any] = field(default_factory=dict)
+    heard: dict[str, Any] = field(default_factory=dict)
+    """How a speech venue hears it: in part, or not to be made out."""
+    stops_edge: bool = False
+    """Not said by anybody: the edge that has the seat is killed when its cue comes."""
 
 
 @dataclass(frozen=True)
@@ -58,6 +65,19 @@ class Scene:
     @property
     def convener(self) -> Participant:
         return next(p for p in self.participants.values() if p.convenes)
+
+    @property
+    def only_in_speech(self) -> str | None:
+        """What a text venue cannot play of it."""
+        for line in self.lines:
+            for is_there, what in (
+                (line.stops_edge, "edge"),
+                (line.heard, "heard"),
+                (line.cue.kind == "with", "with"),
+            ):
+                if is_there:
+                    return f"line {line.id} has {what}, which is for a speech venue"
+        return None
 
     def arrives_late(self, name: str) -> bool:
         """Whether the claim code is a line of theirs: they take their seat when it comes."""
@@ -133,7 +153,9 @@ def participant(name: str, value: Any) -> Participant:
 
 
 def line(value: Any, number: int, participants: dict[str, Participant], before: list[Line]) -> Line:
-    given = keys(value, f"line {number}", {"id", "from", "cue", "says"}, {"expect"})
+    if isinstance(value, dict) and "edge" in value:
+        return edge(value, number, before)
+    given = keys(value, f"line {number}", {"id", "from", "cue", "says"}, {"expect", "heard"})
     id, speaker, says = str(given["id"]), str(given["from"]), given["says"]
     need(id not in [b.id for b in before], f"line {id} is there twice")
     need(speaker in participants, f"line {id} is from {speaker}, who is not a participant")
@@ -144,19 +166,60 @@ def line(value: Any, number: int, participants: dict[str, Participant], before: 
     )
     first = not any(b.speaker == speaker and CLAIM_CODE in b.says for b in before)
     need(CLAIM_CODE not in says or first, f"line {id} says the claim code of {speaker} again")
-    return Line(id, speaker, cue(given["cue"], id, before), says, expect(given.get("expect"), id))
+    how = heard(given.get("heard"), id)
+    wanted = expect(given.get("expect"), id)
+    need("claims-again" not in wanted, f"line {id} expects claims-again, which an edge: stop does")
+    return Line(id, speaker, cue(given["cue"], id, before), says, wanted, how)
+
+
+def edge(value: Any, number: int, before: list[Line]) -> Line:
+    given = keys(value, f"line {number}", {"id", "edge", "cue"}, {"expect"})
+    id = str(given["id"])
+    need(id not in [b.id for b in before], f"line {id} is there twice")
+    need(given["edge"] == "stop", f"line {id} has an edge that does not stop")
+    wanted = expect(given.get("expect"), id)
+    need(wanted.keys() <= {"claims-again"}, f"line {id} stops the edge: it expects claims-again")
+    when = cue(given["cue"], id, before)
+    need(when.kind != "with", f"line {id} stops the edge, which is not said with a line")
+    return Line(id, "", when, "", wanted, stops_edge=True)
+
+
+def heard(value: Any, line: str) -> dict[str, Any]:
+    if value is None:
+        return {}
+    given = keys(value, f"heard of line {line}", set(), {"part", "unclear"})
+    need(len(given) == 1, f"line {line} is heard in part or is unclear, one of the two")
+    if "unclear" in given:
+        need(given["unclear"] is True, f"line {line} has unclear, which can only be true")
+    else:
+        part = given["part"]
+        number = isinstance(part, int | float) and not isinstance(part, bool)
+        need(number and 0 < part < 1, f"line {line} has a part that is not between 0 and 1")
+    return given
 
 
 def cue(value: Any, line: str, before: list[Line]) -> Cue:
-    if value in ("start", "reply"):
-        need(value != "reply" or before, f"line {line} waits for a reply, and nothing is said yet")
+    if value in ("start", "reply", "spoken"):
+        need(value == "start" or before, f"line {line} waits for a reply, and nothing is said yet")
         return Cue(value)
     need(isinstance(value, dict) and len(value) == 1, f"line {line} has a cue that is not one")
     kind, of = next(iter(value.items()))
     match kind:
         case "reply-to":
-            known = [b.id for b in before]
+            known = [b.id for b in before if not b.stops_edge]
             need(str(of) in known, f"line {line} waits for a reply to {of}, no line before it")
+            return Cue(kind, str(of))
+        case "spoken" | "speaking":
+            known = [b.id for b in before if not b.stops_edge]
+            need(str(of) in known, f"line {line} waits for a reply to {of}, no line before it")
+            return Cue(kind, str(of))
+        case "with":
+            last = before[-1] if before else None
+            beside = last and not last.stops_edge and str(of) in (last.id, last.cue.of)
+            need(
+                beside and (str(of) == last.id or last.cue.kind == "with"),
+                f"line {line} is said with {of}, which is not the line before it",
+            )
             return Cue(kind, str(of))
         case "surface":
             need(of in SHAPES, f"line {line} waits for the shape {of}, which no surface has")
@@ -188,6 +251,9 @@ EXPECTATIONS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "basis": (strings, "a list of readings"),
     "surface": (surface, "a shape, and what it is about"),
     "meeting-names-none-of": (strings, "a list of words"),
+    "spoke": (lambda v: isinstance(v, str), "text"),
+    "spoke-nothing": (lambda v: v is True, "true"),
+    "claims-again": (lambda v: v is False, "false"),
 }
 
 
@@ -196,10 +262,16 @@ def expect(value: Any, line: str) -> dict[str, Any]:
     for name, wanted in given.items():
         right, kind = EXPECTATIONS[name]
         need(right(wanted), f"line {line} expects {name}, which must be {kind}")
-    of_a_reply = given.keys() - {"replies", "surface", "meeting-names-none-of"}
+    of_a_reply = given.keys() - {
+        *("replies", "surface", "meeting-names-none-of", "spoke-nothing", "claims-again")
+    }
     need(
         given.get("replies") is not False or not of_a_reply,
         f"line {line} expects no reply, and something of the reply",
+    )
+    need(
+        "spoke-nothing" not in given or "spoke" not in given,
+        f"line {line} expects nothing to be spoken, and something",
     )
     return given
 

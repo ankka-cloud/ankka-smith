@@ -7,13 +7,14 @@ import smith.domain.*
 
 import java.util.concurrent.{CountDownLatch, TimeUnit}
 
-class DisclosureFeatures extends Features("answering/disclosure.feature"):
+class DisclosureFeatures extends SpeechFeatures("answering/disclosure.feature"):
 
   private var calls = CountDownLatch(0)
   private var reply = CountDownLatch(0)
 
   override def beforeEach(context: BeforeEach): Unit =
     super.beforeEach(context)
+    stopping = false
     calls = CountDownLatch(1)
     reply = CountDownLatch(1)
 
@@ -60,7 +61,12 @@ class DisclosureFeatures extends Features("answering/disclosure.feature"):
     Thread.sleep(800)
     assertEquals(howGiven(meeting, question), Some(How.ToAskerAlone))
     val text = client.answer(meeting, question).text.get
-    assert(!said(meeting).exists(_.words.contains(text)))
+    // Said once where a seat came while it was being spoken, which was not to its end.
+    val told = said(meeting).filter(_.words.contains(text)).map(_.number)
+    if stopping then assertEquals(told.size, 1) else assertEquals(told, Vector.empty)
+    if inSpeech then
+      for s <- spoke(meeting).filter(_.words.contains(text)) do
+        assert(s.state != "finished" && s.characters < text.length, s)
     assert(mine("Carol").flatMap(_("text")).flatMap(_.asString).contains(text))
   }
   Then("the smith tells the meeting that it gave {string} an answer not everyone present may read") {
@@ -180,4 +186,22 @@ class DisclosureFeatures extends Features("answering/disclosure.feature"):
       // Everybody may make the reading: only what was in front of the model keeps it private.
       val askings = client.answer(meeting, question).askings
       assertEquals(askings.map(_.mayRead), Vector(MayRead.Yes))
+  }
+
+  When("part of a yes is heard from the seat of {string}") { (name: String) =>
+    saysHow(meeting, sitter(name), "Smith, yes", "part" -> "0.5"): Unit
+    assert(isOpen(name))
+  }
+  When("{string} says {string}") { (name: String, words: String) =>
+    says(meeting, seated(name), words): Unit
+    assert(isOpen(name))
+  }
+  private var stopping = false
+  When("a seat named {string} joins the meeting") { (name: String) =>
+    stopping = true
+    seatNamed(name): Unit
+  }
+  Then("the smith tells the meeting that the rest of the answer went to the asker alone") { () =>
+    val told = soon("the meeting is told")(toMeeting(meeting).find(_.kind == "rest-alone"))
+    assert(told.words.contains("the rest of the answer to Carol alone"), told.words)
   }

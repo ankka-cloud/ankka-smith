@@ -77,6 +77,39 @@ def test_a_participant_whose_claim_code_is_a_line_takes_their_seat_then():
     assert scene.arrives_late("dev") and not scene.arrives_late("carol")
 
 
+def stops(**changes):
+    """The contract's scene with an edge that stops in place of its second line."""
+    top = yaml.safe_load(with_line())
+    stop = {"id": "e1", "edge": "stop", "cue": {"speaking": "l1"}, **changes}
+    top["lines"] = [top["lines"][0], stop]
+    return yaml.safe_dump(top)
+
+
+def test_what_a_scene_in_speech_may_add_is_read():
+    line = parse(with_line(heard={"part": 0.5}, expect={"spoke-nothing": True})).lines[1]
+    assert line.heard == {"part": 0.5} and line.expect == {"spoke-nothing": True}
+    assert parse(with_line(cue={"with": "l1"})).lines[1].cue.kind == "with"
+    assert parse(with_line(cue="spoken")).lines[1].cue.of is None
+    stop = parse(stops(expect={"claims-again": False})).lines[1]
+    assert stop.stops_edge and (stop.cue.kind, stop.cue.of) == ("speaking", "l1")
+
+
+@pytest.mark.parametrize(
+    ("text", "what"),
+    [
+        (stops(), "e1 has edge"),
+        (with_line(heard={"unclear": True}), "l2 has heard"),
+        (with_line(cue={"with": "l1"}), "l2 has with"),
+    ],
+)
+def test_what_only_a_speech_venue_can_play_is_known(text, what):
+    assert what in parse(text).only_in_speech
+
+
+def test_a_scene_for_a_text_venue_has_nothing_only_a_speech_venue_plays():
+    assert parse(with_line(cue="spoken", expect={"spoke": "x"})).only_in_speech is None
+
+
 @pytest.mark.parametrize(
     ("text", "why"),
     [
@@ -128,6 +161,26 @@ def test_a_participant_whose_claim_code_is_a_line_takes_their_seat_then():
         (with_line(expect={"replies": "yes"}), "replies, which must be true or false"),
         (with_line(expect={"replies": False, "says": "x"}), "expects no reply, and something"),
         (with_line(expect={"surface": {"shape": "moon"}}), "surface, which must be"),
+        (with_line(cue={"spoken": "l9"}), "a reply to l9"),
+        (with_line(cue={"speaking": "l2"}), "a reply to l2"),
+        (with_line(cue={"with": "l9"}), "said with l9, which is not the line before it"),
+        (with_line(heard={}), "heard in part or is unclear"),
+        (with_line(heard={"part": 0.5, "unclear": True}), "heard in part or is unclear"),
+        (with_line(heard={"unclear": False}), "can only be true"),
+        (with_line(heard={"part": 1}), "not between 0 and 1"),
+        (with_line(heard={"part": True}), "not between 0 and 1"),
+        (with_line(heard={"loud": 1}), "loud, which is not a key"),
+        (with_line(expect={"spoke": 1}), "spoke, which must be text"),
+        (with_line(expect={"spoke-nothing": False}), "spoke-nothing, which must be true"),
+        (with_line(expect={"spoke-nothing": True, "spoke": "x"}), "nothing to be spoken, and"),
+        (with_line(expect={"replies": False, "spoke": "x"}), "expects no reply, and something"),
+        (with_line(expect={"claims-again": False}), "which an edge: stop does"),
+        (stops(edge="start"), "an edge that does not stop"),
+        (stops(says="x"), "says, which is not a key"),
+        (stops(id="l1"), "l1 is there twice"),
+        (stops(expect={"replies": False}), "it expects claims-again"),
+        (stops(expect={"claims-again": True}), "claims-again, which must be false"),
+        (stops(cue={"with": "l1"}), "not said with a line"),
     ],
 )
 def test_a_scene_that_cannot_be_played_is_refused_with_why(text, why):

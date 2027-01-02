@@ -1,6 +1,6 @@
 # What the smith asks of its siblings
 
-What later features of the smith need from ankka-forge and ankka-surface. Spec 001 needs none of it:
+What later features of the smith need from ankka-forge, ankka-surface and a speech venue. Spec 001 needs none of it:
 the smith only reads, and it alone steers a meeting's surface. Both repositories answered on
 2026-12-26; each entry is kept as it was asked, with its answer under it. A feature here that
 depends on one of these is designed against that repository's approved contract, never against its
@@ -91,3 +91,31 @@ So a tap that confirms must name the question it answers, and not only the surfa
 The shapes, what they are about and the device classes for the smith's video and a shared screen
 are this repository's vocabulary, which ankka-surface leaves to its consumer. The focus lane is
 there for the surface to follow what the smith is speaking about.
+
+## The family's speech venue
+
+There is no such project yet. The person decided on 2026-12-27 that the family has a conferencing
+system of its own, rather than the smith joining a meeting product: those give a participant that is
+not a person no way in that lets the smith work as it must. Spec 002 is the smith's side of it.
+
+### Keep the interface
+**Asked**: everything in
+[venue-interface.md](../specs/002-meeting-in-speech/contracts/venue-interface.md), the 17 rules V-01
+to V-17 among them. The venue hears and speaks, tells the smith who is there and what each seat
+said, and speaks the smith's words by their marks. It gives the smith no sound. The rules that keep
+what is private private are V-09, a seat that joins stops the smith, and V-14, a smith whose stream
+ended says nothing more.
+
+**How to check it**: `smith-stage check-venue --address <a meeting> --key <its key> --seats <routes>`
+says of each rule whether it is kept, and exits `0` only when all are. It says words from seats, so
+the venue needs the routes for seats of
+[stand-in-venue.md](../specs/002-meeting-in-speech/contracts/stand-in-venue.md) while it is checked.
+The stage's stand-in, `smith-stage speech-venue`, passes it and is there to read.
+
+### Hearing and speaking
+The person's first choice is Deepgram for hearing and ElevenLabs for speaking (2026-12-27). Nothing
+here depends on either.
+
+### Say what becomes of the sound
+The smith says that it keeps the words it hears. That a meeting's sound goes to those who hear and
+speak for the venue is the venue's to say to the people in it.

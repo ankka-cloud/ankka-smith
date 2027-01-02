@@ -4,7 +4,7 @@ import ankka.auth.oidc.{Issuer, Oidc, OidcConfig}
 import ankka.core.*
 import ankka.core.Serializers.given
 import ankka.http.{HttpEndpoint, HttpServer}
-import ankka.runtime.ProjectionRuntime
+import ankka.runtime.{ProjectionRuntime, TimerRuntime}
 import ankka.sdk.*
 import ankka.surface.*
 import ankka.testkit.{AnkkaTestKit, LogCapturing, ScriptedService}
@@ -12,6 +12,7 @@ import ankka.testkit.{AnkkaTestKit, LogCapturing, ScriptedService}
 import java.net.URI
 import java.net.http.{HttpClient, HttpRequest, HttpResponse}
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicInteger
 import scala.concurrent.duration.DurationInt
 
 /**
@@ -26,6 +27,7 @@ class VerifyFirstSuite extends munit.FunSuite with LogCapturing:
 
   private val other                 = ScriptedService.start()
   private val server                = HttpServer.at("127.0.0.1", 0)(_ => Route())
+  private val timers                = TimerRuntime(250.millis)
   private var testKit: AnkkaTestKit = null
   private val http                  = HttpClient.newHttpClient()
   private var leaves: Leaves        = null
@@ -36,7 +38,8 @@ class VerifyFirstSuite extends munit.FunSuite with LogCapturing:
         Note.descriptor,
         NoteRows.descriptor,
         TestSurfaces.descriptor,
-        TestSurfaceRows.descriptor
+        TestSurfaceRows.descriptor,
+        Ticks.descriptor
       ),
       Seq(
         HttpServer.at("127.0.0.1", 0) { clients =>
@@ -45,7 +48,8 @@ class VerifyFirstSuite extends munit.FunSuite with LogCapturing:
           Route()
         },
         server,
-        ProjectionRuntime()
+        ProjectionRuntime(),
+        timers
       ),
       localServices = Map("orders" -> other.address)
     )
@@ -137,6 +141,52 @@ class VerifyFirstSuite extends munit.FunSuite with LogCapturing:
     assertEquals(send("GET", "/verify/own", testKit.asPerson("carol"))._1, 200)
   }
 
+  // Of specs/002-meeting-in-speech/research.md.
+
+  test("7. a route may hold a call for seconds, and a hundred held at once hold up no other") {
+    val as      = testKit.asPerson("carol")
+    val request = HttpRequest
+      .newBuilder(URI.create(s"http://127.0.0.1:${server.boundPort.get}/verify/held"))
+      .header(as._1, as._2)
+      .build()
+    val began = System.nanoTime()
+    val held  = Vector.fill(100)(http.sendAsync(request, HttpResponse.BodyHandlers.ofString()))
+    assertEquals(send("GET", "/verify/who", as)._1, 200)
+    val other = (System.nanoTime() - began) / 1000000
+    held.foreach(h => assertEquals(h.get(20, java.util.concurrent.TimeUnit.SECONDS).body, "held"))
+    val all = (System.nanoTime() - began) / 1000000
+    assert(other < 1500, s"another call took $other ms")
+    assert(all >= 2000 && all < 6000, s"they took $all ms")
+  }
+
+  test("8. fifty timers of two seconds each are all run every two seconds") {
+    ticks.set(0)
+    (1 to 50).foreach { n =>
+      timers.timerScheduler.createRecurringTimer(
+        s"tick/$n",
+        2.seconds,
+        2.seconds,
+        Ticks.tick.deferred
+      )
+    }
+    Thread.sleep(7500)
+    (1 to 50).foreach(n => timers.timerScheduler.delete(s"tick/$n"))
+    val ran = ticks.get
+    assert(ran >= 100 && ran <= 200, s"they ran $ran times in 7.5 seconds")
+  }
+
+  test("9. a body that is not JSON is seen as such by the route it is sent to") {
+    val as      = testKit.asPerson("carol")
+    val request = HttpRequest
+      .newBuilder(URI.create(s"http://127.0.0.1:${server.boundPort.get}/verify/kind"))
+      .header(as._1, as._2)
+      .header("content-type", "audio/wav")
+      .POST(HttpRequest.BodyPublishers.ofByteArray(Array[Byte](1, 2, 3)))
+      .build()
+    val answer = http.send(request, HttpResponse.BodyHandlers.ofString())
+    assertEquals((answer.statusCode, answer.body), (200, "audio/wav"))
+  }
+
   private var viewClient: ankka.runtime.ViewClient = null
 
 object VerifyFirstSuite:
@@ -149,7 +199,23 @@ object VerifyFirstSuite:
     )
     get("/who")(() => principal.subject)
     get("/read")(() => "read")
+    get("/held") { () =>
+      Thread.sleep(2000)
+      "held"
+    }
+    postBody("/kind")((_: String) => request.header("content-type").getOrElse(""))
     refusingActingServices(get("/own")(() => "own"))
+
+  private val ticks = AtomicInteger()
+
+  final class Tick(@scala.annotation.unused context: TimedActionContext) extends TimedAction:
+    def tick: Effect =
+      ticks.incrementAndGet(): Unit
+      effects.done()
+
+  object Ticks extends TimedAction.Companion[Tick](ComponentId("verify-tick")):
+    def create(context: TimedActionContext) = new Tick(context)
+    val tick                                = handler("tick")(_.tick)
 
   final case class Words(words: String)
 

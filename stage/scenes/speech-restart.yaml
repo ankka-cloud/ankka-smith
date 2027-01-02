@@ -1,0 +1,27 @@
+# The edge is killed while the venue speaks an answer. Another takes the seat, the answer is spoken
+# again from its start, and nobody has to claim their seat again.
+scene: the edge is restarted
+limit: 120s
+participants:
+  carol: {plays: carol, convenes: true}
+  dev: {plays: dev}
+lines:
+  - id: l1
+    from: carol
+    cue: start
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"
+  - id: e1
+    edge: stop
+    cue: {speaking: l1}
+    expect:
+      claims-again: false
+  - id: l2
+    from: dev
+    cue: {spoken: l1}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"

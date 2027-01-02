@@ -16,11 +16,15 @@ class Reply:
     at: str
     given: str | None = None
     basis: list[str] | None = None
+    speech: str | None = None
+    spoke: dict[str, Any] | None = None
+    """What of it a speech venue was given to speak, how much it spoke and why it stopped."""
 
     def json(self) -> dict[str, Any]:
         told = {"kind": self.kind, "words": self.words}
         answer = {} if self.given is None else {"given": self.given, "basis": self.basis}
-        return {**told, **answer, "at": self.at}
+        spoke = {"spoke": self.spoke} if self.spoke else {}
+        return {**told, **answer, **spoke, "at": self.at}
 
 
 @dataclass
@@ -34,6 +38,12 @@ class Played:
     expectations: list[dict[str, Any]] = field(default_factory=list)
     missed_cue: str | None = None
     surface: dict[str, Any] | None = None
+    in_speech: bool = False
+    spoke: list[str] = field(default_factory=list)
+    """What the venue was given to speak after it, in a speech venue."""
+    spoke_again: str | None = None
+    lost: list[str] | None = None
+    """Whose seat became unidentified when the edge was stopped, once another has the seat."""
 
     def add(self, reply: Reply) -> None:
         self.replies.append(reply)
@@ -91,6 +101,16 @@ def judge(played: Played, told_the_meeting: list[str]) -> list[dict[str, Any]]:
             case "basis":
                 got = answer.basis if answer else None
                 return got, got is not None and sorted(got) == sorted(wanted)
+            case "spoke":
+                # In a text venue what is said is what is spoken.
+                got = " ".join(played.spoke) if played.in_speech else words
+                return got or None, wanted.lower() in got.lower()
+            case "spoke-nothing":
+                got = played.spoke if played.in_speech else [r.words for r in played.replies]
+                return got, not got
+            case "claims-again":
+                # Not known, when no edge came: that is not that nobody has to claim again.
+                return played.lost if played.lost is None else bool(played.lost), played.lost == []
             case "surface":
                 got = played.surface or None
                 return got, got is not None and holds(wanted, got)
@@ -113,16 +133,24 @@ def report(scene: Scene, lines: list[Played]) -> dict[str, Any]:
         "lines": [
             {
                 "id": p.line.id,
-                "from": p.line.speaker,
-                # As the scene has it: a claim code is never in a report.
-                "says": p.line.says,
-                "at": p.at,
-                "replies": [r.json() for r in p.replies],
+                **said_or_stopped(p),
                 "expectations": p.expectations,
             }
             for p in lines
         ],
         **({"failure": failure} if failure else {}),
+    }
+
+
+def said_or_stopped(p: Played) -> dict[str, Any]:
+    if p.line.stops_edge:
+        return {"edge": "stop", "at": p.at, "spokeAgainAt": p.spoke_again}
+    return {
+        "from": p.line.speaker,
+        # As the scene has it: a claim code is never in a report.
+        "says": p.line.says,
+        "at": p.at,
+        "replies": [r.json() for r in p.replies],
     }
 
 

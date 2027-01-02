@@ -18,7 +18,8 @@ final case class Settings(
     askLimit: FiniteDuration,
     model: String,
     venueKey: String,
-    modelKey: Option[String]
+    modelKey: Option[String],
+    speech: Speech = Speech()
 )
 
 object Settings:
@@ -26,12 +27,22 @@ object Settings:
   /** The model a test scripts. */
   val Scripted = "scripted"
 
+  /** An edge renews its hold every 2 seconds, and one that is shorter is always lost. */
+  val LeastHold: FiniteDuration = FiniteDuration(3, "s")
+
   def from(env: Map[String, String]): Settings =
-    def set(name: String)                      = env.get(name).map(_.trim).filter(_.nonEmpty)
+    def set(name: String)  = env.get(name).map(_.trim).filter(_.nonEmpty)
+    def list(name: String) =
+      set(name).fold(Vector.empty)(_.split(',').map(_.trim).filter(_.nonEmpty).toVector)
     def limit(name: String, otherwise: String) =
       Duration(set(name).getOrElse(otherwise)) match
         case time: FiniteDuration if time > Duration.Zero => time
         case _ => throw IllegalArgumentException(s"$name must be a time, such as $otherwise")
+    val hold = limit("SMITH_EDGE_HOLD", "6s")
+    if hold < Settings.LeastHold then
+      throw IllegalArgumentException(
+        s"SMITH_EDGE_HOLD must be $LeastHold or more: an edge renews its hold every 2 seconds"
+      )
     val settings = Settings(
       set("SMITH_NAME").getOrElse("smith"),
       limit("SMITH_ANSWER_LIMIT", "60s"),
@@ -39,7 +50,14 @@ object Settings:
       set("SMITH_MODEL").getOrElse("claude-sonnet-5-6"),
       set("SMITH_VENUE_KEY")
         .getOrElse(throw IllegalArgumentException("SMITH_VENUE_KEY is needed: it admits a venue")),
-      set("ANTHROPIC_API_KEY")
+      set("ANTHROPIC_API_KEY"),
+      Speech(
+        list("SMITH_SPEECH_VENUES"),
+        limit("SMITH_EDGE_LIMIT", "5m"),
+        hold,
+        limit("SMITH_READING_AFTER", "2500ms"),
+        list("SMITH_HEARD_AS")
+      )
     )
     if settings.model == Scripted && settings.modelKey.isDefined then
       throw IllegalArgumentException(
@@ -84,14 +102,15 @@ object Service:
   val model: ModelProvider = settings.modelKey.fold(
     throw IllegalArgumentException("ANTHROPIC_API_KEY is needed: it is the model's key")
   )(AnthropicProvider.withApiKey(_, settings.model))
-  val timers = TimerRuntime()
+  val timers = TimerRuntime(Wiring.TimersEvery)
   val wiring = Wiring(
     settings.name,
     settings.answerLimit,
     settings.askLimit,
     Clock.systemUTC(),
     LeaveReadings(_),
-    () => timers.timerScheduler
+    () => timers.timerScheduler,
+    settings.speech
   )
   val service = Ankka.service
     .registerAll(Components(wiring).descriptors ++ AgentRuntime.descriptors)

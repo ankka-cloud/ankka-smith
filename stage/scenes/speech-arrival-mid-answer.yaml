@@ -1,0 +1,25 @@
+# Somebody takes a seat while an answer is being spoken. It stops there, for nobody knows yet who
+# they are, and once they have claimed their seat they are answered aloud as anybody is.
+scene: somebody arrives in the middle of an answer
+limit: 90s
+participants:
+  carol: {plays: carol, convenes: true}
+  eve: {plays: eve}
+lines:
+  - id: l1
+    from: carol
+    cue: start
+    says: "Smith, which services of shop are running?"
+    expect:
+      spoke: "orders"
+  - id: l2
+    from: eve
+    cue: {speaking: l1}
+    says: "{claim-code}"
+  - id: l3
+    from: eve
+    cue: {after: 1}
+    says: "Smith, which services of shop are running?"
+    expect:
+      given: to-the-meeting
+      spoke: "orders"

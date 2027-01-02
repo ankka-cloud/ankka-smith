@@ -32,6 +32,45 @@ What the smith does not do, and what it cannot promise.
 - **Whether somebody may read what a service holds is asked with a `HEAD` request under their own
   leave.** The service's route runs, and the request is in that person's traces.
 
+## In a speech venue
+
+- **No venue that carries sound exists yet.** The smith is told words and gives words; turning sound
+  into them and back is the venue's. Everything here was tried against the stage's stand-in, which
+  keeps the [interface](../specs/002-meeting-in-speech/contracts/venue-interface.md) and carries no
+  sound. How well a venue hears, how the smith sounds and how a meeting with it feels are not known.
+- **What was misheard is taken as said.** The record holds the words the venue heard, which may not
+  be the ones spoken.
+- **Whoever speaks from a claimed seat speaks as its person**, with what that person may read, a yes
+  included. The smith tells no voices apart, and says so when a seat is claimed.
+- **What is for one person alone is not spoken.** They read it signed in: an answer not everyone may
+  hear, that they may read nothing, that the smith changes nothing, that a question had no answer.
+  Of these the meeting is told only that an answer was given to its asker alone.
+- **A person who says the smith's own words back while it speaks is not heard.** Three of its words
+  or more in a row, and nothing else, are taken for the smith heard through somebody's loudspeaker.
+  Where its name is more than one word, it takes the name and two words more.
+- **In speech "Smith, yes please" is not a yes.** Only "Smith, yes" and "Smith, no" answer the smith,
+  with no other word. While it waits for an answer more than that is kept and does nothing,
+  and the smith does not say so.
+- **The smith's words heard back wrong are taken as a person's.** A venue is asked not to report the
+  smith's own speech. If one does, and mishears a word of it, or runs a speech that was cut short
+  into what the smith said next, the words are kept as said from that seat, and where they name the smith it may answer them as that person's question.
+- **Two of the smith's words heard back can be a yes.** A venue is asked not to report the smith's
+  own speech. If one does, and reports only "Smith, yes" out of "Say Smith, yes or Smith, no", from
+  the seat of anybody the smith has asked something, it counts as their yes to what they were asked:
+  it cannot be told from their saying it.
+- **A claim code that was misheard still works for whoever says it next.** Everybody in the call has
+  heard it, it lasts 5 minutes, and whoever says it whole has the seat and the leave of the person
+  it was given to. Say it again at once: said whole, it is spent. Nothing ends a claim, and starting
+  another leaves the first open, so where somebody else has said it, end the leave at the
+  installation.
+- **What is said while no edge has the smith's seat is not heard and not kept.** The smith says from
+  when to when it heard nothing. It is away for as long as the hold takes to run out, 6 seconds
+  unless set, and a little more.
+- **A venue that is restarted makes everybody claim again.** Only the venue can say that a seat never
+  left, and one that was restarted cannot.
+- **An edge has not been run beside a smith on an installation.** It needs a container of its own and
+  something that starts it again: ankka hosts only programs that serve HTTP.
+
 ## Seats and leaves
 
 - **A venue that stops without saying that its seats left leaves them in the meeting**, and the

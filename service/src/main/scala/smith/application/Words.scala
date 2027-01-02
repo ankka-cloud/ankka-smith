@@ -53,14 +53,27 @@ final case class SmithWords(
     kind: String,
     words: String,
     replyTo: Option[String],
-    at: java.time.Instant
+    at: java.time.Instant,
+    /** The words with the smith's marks, for a venue that speaks them. */
+    marked: Option[String] = None,
+    /** How much of it a speech venue spoke, where that has ended. */
+    spoken: Option[SpokenPart] = None
 )
+
+final case class SpokenPart(characters: Option[Int], ended: String)
 
 final class SaidWords(@scala.annotation.unused context: KeyValueEntityContext)
     extends KeyValueEntity[Option[SmithWords]]:
   def emptyState: Option[SmithWords]       = None
   def put(words: SmithWords): Effect[Done] =
-    effects.updateState(Some(words)).thenReply(_ => Done)
+    // Written again when its event is delivered again, which knows nothing of how it was spoken.
+    val spoken = words.spoken.orElse(currentState.flatMap(_.spoken))
+    effects.updateState(Some(words.copy(spoken = spoken))).thenReply(_ => Done)
+
+  def spoke(part: SpokenPart): Effect[Done] = currentState match
+    case None        => effects.reply(Done)
+    case Some(words) =>
+      effects.updateState(Some(words.copy(spoken = Some(part)))).thenReply(_ => Done)
   def get: ReadOnlyEffect[Option[SmithWords]] = effects.reply(currentState)
   def remove: Effect[Done]                    = effects.deleteEntity().thenReply(_ => Done)
 
@@ -69,10 +82,12 @@ object SaidWords
       ComponentId("said-words"),
       Codecs.serializer[Option[SmithWords]]("said-words")
     ):
+  given Serializer[SpokenPart]               = Codecs.serializer[SpokenPart]("spoken-part")
   given Serializer[SmithWords]               = Codecs.serializer[SmithWords]("smith-words")
   given Serializer[Option[SmithWords]]       = Codecs.serializer[Option[SmithWords]]("said-words")
   def create(context: KeyValueEntityContext) = new SaidWords(context)
   val put                                    = command("put")(_.put)
+  val spoke                                  = command("spoke")(_.spoke)
   val get                                    = query("get")(_.get)
   val remove                                 = command("remove")(_.remove)
 

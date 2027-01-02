@@ -97,3 +97,10 @@ abstract class Features(file: String) extends GherkinSuite(s"../features/$file")
     present(one)
     present(other)
   }
+
+  /** The meeting is one the convener invited the smith to; a suite may move it to another venue. */
+  protected def present_ : Vector[String] =
+    val seats = client.meeting(meeting).seatsHere
+    seated.toVector.sortBy(_(1)).collect {
+      case (name, id) if seats.exists(s => s.id == id && s.subject.isDefined) => name
+    }

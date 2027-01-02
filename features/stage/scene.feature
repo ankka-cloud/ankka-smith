@@ -71,3 +71,41 @@ Feature: A scene played by staged participants
     And the smith answers from a scripted model
     When the stage plays the scene twice
     Then both reports hold the same lines, replies and results
+
+  Scenario: the stage plays a scene in a speech venue
+    Given a scene with staged participants that play "Carol" and "Dev"
+    When the stage plays the scene in a speech venue
+    Then every line of the scene is heard from the seat of its staged participant
+    And the scene ends as passed
+
+  Scenario: a staged participant claims its seat by speaking its claim code
+    Given a scene with a staged participant that plays "Carol"
+    When the stage plays the scene in a speech venue
+    Then the staged participant starts a claim as "Carol"
+    And the claim code is heard from the seat of the staged participant
+
+  Scenario: an expectation of what the smith spoke is held against what the stage heard
+    Given a scene that expects the smith to speak "payroll" after the first line
+    And the stage hears the smith speak nothing after the first line
+    When the stage plays the scene in a speech venue
+    Then the scene ends as failed
+    And the report names the line, what was expected and what the stage heard
+
+  Scenario: a scene stops the edge and starts another at a cue
+    Given a scene that stops the edge and starts another when the smith finishes its reply to the first line
+    When the stage plays the scene in a speech venue
+    Then the edge is stopped and another is started after the reply to the first line and not before
+    And the scene ends as passed
+
+  Scenario: a scene written for a text venue plays in a speech venue
+    Given a scene that ends as passed in a text venue
+    And the smith answers from a scripted model
+    When the stage plays the scene in a speech venue
+    Then the scene ends as passed
+    And the report holds the same lines, replies and results
+
+  Scenario: the stage checks a speech venue against the interface
+    Given a speech venue that keeps every rule of the interface but one
+    When the stage checks the speech venue against the interface
+    Then the report names that rule as broken
+    And the report names every other rule as kept

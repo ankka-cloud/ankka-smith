@@ -54,7 +54,7 @@ installation's issuer. No event holds words.
      the first other word is "yes" or "no": `YesSaid` or `NoSaid` (FR-033, FR-035);
   4. otherwise `Said`, and the reply says whether the smith is addressed by name, is a candidate
      follow-up, or must be judged (FR-010).
-- **A claim code** is 3 words from a list of 2,048, drawn with a secure random source: 33 bits,
+- **A claim code** is 4 words from a list of 1,401, drawn with a secure random source: 41.8 bits,
   one use, 5 minutes (FR-006). Only its hash is stored.
 - **Presence at a moment**: the subjects with a seat in the meeting, and whether any seat in the
   meeting has no subject (FR-018).

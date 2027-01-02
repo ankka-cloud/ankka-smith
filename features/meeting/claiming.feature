@@ -77,3 +77,25 @@ Feature: A person claims a seat
     Given the seat named "Dev" was the seat of "Dev" and has left the meeting
     When a seat named "Dev" joins the meeting
     Then the seat named "Dev" is an unidentified seat
+
+  Scenario: a claim is proved when its claim code is heard from the seat
+    Given the meeting is in a speech venue
+    And "Dev" has started a claim in the meeting
+    When the whole claim code of "Dev" is heard from the seat named "Dev"
+    Then the seat named "Dev" is the seat of "Dev"
+    And "Dev" is present
+    And no utterance holds the claim code
+    And the smith tells the meeting that whatever is said from the seat named "Dev" is said by "Dev"
+
+  Scenario: a claim code heard in part claims nothing
+    Given the meeting is in a speech venue
+    And "Dev" has started a claim in the meeting
+    When part of the claim code of "Dev" is heard from the seat named "Dev"
+    Then the seat named "Dev" is an unidentified seat
+    And the smith tells the seat how a person claims a seat
+
+  Scenario: whatever is said from a claimed seat is said by its person
+    Given the meeting is in a speech venue
+    And the seat named "Dev" is the seat of "Dev"
+    When someone who is not "Dev" says "we should ask about stock" from the seat named "Dev"
+    Then that utterance is an utterance of "Dev"

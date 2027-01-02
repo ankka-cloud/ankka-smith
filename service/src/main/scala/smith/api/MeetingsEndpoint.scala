@@ -1,5 +1,6 @@
 package smith.api
 
+import ankka.core.shape.ShapeOf
 import ankka.core.{Codecs, CommandError, Done, ErrorCode}
 import ankka.http.{Acl, EndpointClients, HttpEndpoint, HttpProblem, Respond, asSse}
 import ankka.sdk.{LeaveOutcome, LeaveTerms, LeavesUnavailable, WatchEvent}
@@ -16,16 +17,30 @@ import java.util.concurrent.Executors
 import scala.concurrent.duration.DurationInt
 import scala.concurrent.{ExecutionContext, Future}
 
-final case class InviteBody(venue: String, addressing: Option[String] = None)
+final case class InviteBody(
+    venue: String,
+    addressing: Option[String] = None,
+    at: Option[String] = None
+)
 final case class AddressingBody(addressing: String)
 final case class InvitedView(id: String, convener: String, addressing: String)
 final case class SeatView(seat: String, name: String, claimed: Boolean, yours: Boolean)
+final case class VenueView(kind: String, at: Option[String] = None)
+final case class AwayView(since: Instant, until: Instant)
+
+/** Of a meeting in a speech venue: whether an edge has the smith's seat, or since when none has. */
+final case class EdgeView(holds: Option[Boolean] = None, away: Option[AwayView] = None)
+final case class CannotSitView(why: String, at: Instant)
+final case class EndedView(at: Instant, why: Option[String])
 final case class MeetingView(
     id: String,
     convener: String,
     addressing: String,
-    ended: Option[Instant],
-    seats: Vector[SeatView]
+    ended: Option[EndedView],
+    seats: Vector[SeatView],
+    venue: VenueView,
+    edge: Option[EdgeView],
+    cannotSit: Option[CannotSitView]
 )
 final case class ClaimStartedView(
     claim: String,
@@ -47,6 +62,8 @@ final case class AskView(
     unidentified: Vector[String],
     open: Boolean
 )
+final case class WithheldView(why: String, at: Instant, spokenCharacters: Option[Int])
+final case class SpokenView(characters: Option[Int], ended: String)
 final case class AnswerView(
     answer: String,
     question: String,
@@ -57,7 +74,8 @@ final case class AnswerView(
     basis: Vector[ReadingView],
     askings: Vector[AskingView],
     yes: Option[YesView] = None,
-    ask: Option[AskView] = None
+    ask: Option[AskView] = None,
+    withheld: Option[WithheldView] = None
 )
 
 /** One thing in the record: what a seat said, an answer, or what else the smith said. */
@@ -70,7 +88,9 @@ final case class EntryView(
     name: Option[String] = None,
     person: Option[String] = None,
     words: Option[String] = None,
-    answer: Option[AnswerView] = None
+    answer: Option[AnswerView] = None,
+    unclear: Option[Boolean] = None,
+    spoken: Option[SpokenView] = None
 )
 final case class RecordView(entries: Vector[EntryView])
 final case class AnswersView(answers: Vector[AnswerView])
@@ -107,13 +127,26 @@ final class MeetingsEndpoint(clients: EndpointClients, wiring: Wiring, val acl: 
   // ── The meeting ────────────────────────────────────────────────────────────
 
   postBody("/") { (body: InviteBody) =>
-    if body.venue != "text" then
-      throw HttpProblem.badRequest(s"\"${body.venue}\" is not a venue here; use \"text\"")
+    val address = body.venue match
+      case "text"   => None
+      case "speech" => Some(inAVenue(body.at))
+      case other    =>
+        throw HttpProblem.badRequest(s"\"$other\" is not a venue here; use \"text\" or \"speech\"")
     val way = body.addressing.fold(Addressing.ByName)(addressing)
     val id  = UUID.randomUUID.toString
-    client.act(id, Act.Invite(body.venue, me, way, now)): Unit
+    client.act(id, Act.Invite(body.venue, me, way, now, address)): Unit
     Respond(InvitedView(id, me, Addressing.wire(way)), 201)
   }
+
+  /** The address of a meeting in a speech venue the operator has listed. */
+  private def inAVenue(at: Option[String]): String =
+    at.map(_.trim).filter(SpeechVenues.lists(wiring.speech.venues, _)).getOrElse {
+      val known = wiring.speech.venues.map(v => s"\"$v\"").mkString(", ")
+      throw HttpProblem.badRequest(
+        if known.isEmpty then "this installation lists no speech venue"
+        else s"\"at\" must be a meeting's address in one of $known"
+      )
+    }
 
   get("/{id}") { (id: String) =>
     val meeting = client.meeting(id)
@@ -122,12 +155,21 @@ final class MeetingsEndpoint(clients: EndpointClients, wiring: Wiring, val acl: 
       id,
       meeting.convener,
       Addressing.wire(meeting.addressing),
-      meeting.ended,
+      meeting.ended.map(at => EndedView(at, meeting.endedWhy.map(why))),
       meeting.seatsHere.map(s =>
         SeatView(s.id, s.name, s.subject.isDefined, s.subject.contains(me))
-      )
+      ),
+      VenueView(if meeting.inSpeech then "speech" else "text", meeting.address),
+      Option.when(meeting.inSpeech && meeting.attended)(edge(meeting)),
+      meeting.cannotSit.map(c => CannotSitView(c.why, c.at))
     )
   }
+
+  private def edge(meeting: Meeting): EdgeView = meeting.away match
+    case None        => EdgeView(holds = Some(true))
+    case Some(since) =>
+      val until = since.plusMillis(wiring.speech.edgeLimit.toMillis)
+      EdgeView(away = Some(AwayView(since, until)))
 
   putBody("/{id}/addressing") { (id: String, body: AddressingBody) =>
     client.act(id, Act.SetAddressing(me, addressing(body.addressing), now)): Unit
@@ -202,6 +244,11 @@ final class MeetingsEndpoint(clients: EndpointClients, wiring: Wiring, val acl: 
     val words   = library.words(meeting)
     val answers = library.answers(meeting)
     val said    = library.said(meeting)
+    // Where it was spoken to its end there is nothing to say of it.
+    def partly(number: Int) = for
+      speaking <- meeting.speaking.get(number)
+      ended    <- speaking.ended if ended.how != SpeakingEnd.Finished
+    yield SpokenView(speaking.characters, VenueEndpoint.wire(ended.how))
     RecordView(entries.map {
       case e @ Entry.Spoken(u) =>
         EntryView(
@@ -212,17 +259,25 @@ final class MeetingsEndpoint(clients: EndpointClients, wiring: Wiring, val acl: 
           seat = Some(u.seat),
           name = meeting.seat(u.seat).map(_.name),
           person = u.subject,
-          words = words.getOrElse(u.number, None)
+          words = words.getOrElse(u.number, None),
+          unclear = Option.when(u.kind == UtteranceKind.Unclear)(true)
         )
       case e @ Entry.Answered(how) =>
         EntryView(
           e.seq,
           "answer",
           how.at,
-          answer = Some(view(meeting, answers(how.question), how))
+          answer = Some(view(meeting, answers(how.question), how)),
+          spoken = meeting.spokenOf(how).flatMap(partly)
         )
       case e @ Entry.Told(saying) =>
-        EntryView(e.seq, "said", saying.at, words = Some(said(saying.number)))
+        EntryView(
+          e.seq,
+          "said",
+          saying.at,
+          words = Some(said(saying.number)),
+          spoken = partly(saying.number)
+        )
     })
   }
 
@@ -346,6 +401,13 @@ object MeetingsEndpoint:
   private val threads: ExecutionContext =
     ExecutionContext.fromExecutor(Executors.newVirtualThreadPerTaskExecutor())
 
+  // Each once, here: worked out at every route that uses it, they are more than one method holds.
+  given ShapeOf[AnswerView]  = ShapeOf.derived
+  given ShapeOf[EntryView]   = ShapeOf.derived
+  given ShapeOf[RecordView]  = ShapeOf.derived
+  given ShapeOf[MeetingView] = ShapeOf.derived
+  given ShapeOf[Surface]     = ShapeOf.derived
+
   given JsonValueCodec[InviteBody]       = Codecs.make[InviteBody]
   given JsonValueCodec[AddressingBody]   = Codecs.make[AddressingBody]
   given JsonValueCodec[InvitedView]      = Codecs.make[InvitedView]
@@ -363,6 +425,12 @@ object MeetingsEndpoint:
     case ClaimState.Proved     => "proved"
     case ClaimState.Refused    => "refused"
     case ClaimState.RanOut     => "ran-out"
+
+  private def why(why: EndedWhy): String = why match
+    case EndedWhy.ByConvener     => "by-convener"
+    case EndedWhy.LastSeatLeft   => "last-seat-left"
+    case EndedWhy.NoEdge         => "no-edge"
+    case EndedWhy.RemovedByVenue => "removed-by-venue"
 
   private def how(how: How): String = how match
     case How.ToMeeting      => "to-the-meeting"
@@ -400,5 +468,11 @@ object MeetingsEndpoint:
         AskingView(a.about, a.of, a.how.toString.toLowerCase, may, a.at)
       },
       given_.yes.map(y => YesView(y.by, y.at, given_.couldNotRead.toVector.sorted)),
-      ask
+      ask,
+      given_.withheld.map { w =>
+        val why = w.why match
+          case WithheldWhy.SeatJoined   => "seat-joined"
+          case WithheldWhy.EdgeReturned => "edge-returned"
+        WithheldView(why, w.at, w.characters)
+      }
     )

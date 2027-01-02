@@ -2,6 +2,9 @@ package smith.application
 
 import smith.domain.*
 
+import java.time.format.DateTimeFormatter
+import java.time.{Instant, ZoneOffset}
+
 /** What the smith says, word for word, for everything but an answer. */
 object Sayings:
 
@@ -14,10 +17,23 @@ object Sayings:
     case SayingKind.Arrived | SayingKind.MayRead        => "arrived"
     case SayingKind.Changes                             => "changes"
     case SayingKind.Unanswered | SayingKind.NotReleased => "unanswered"
+    case SayingKind.Reading                             => "reading"
+    case SayingKind.HeardNothing                        => "heard-nothing"
+    case SayingKind.Claimed                             => "claimed"
+    case SayingKind.RestAlone                           => "rest-alone"
+
+  /** A time as it is said, which `Marks` has read as one. */
+  private def clock(at: Instant): String =
+    DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneOffset.UTC).format(at)
 
   private def howToClaim(meeting: Meeting): String =
-    s"To claim a seat, sign in to the installation and start a claim in the meeting ${meeting.id}, " +
-      "give the smith leave, and then say the claim code from your seat."
+    // Read aloud, an id is no help; whoever is in the meeting has where it is.
+    if meeting.inSpeech then
+      "To claim a seat, sign in to the installation and start a claim in this meeting. Give the " +
+        "smith leave, and then say the claim code from your seat."
+    else
+      s"To claim a seat, sign in to the installation and start a claim in the meeting ${meeting.id}, " +
+        "give the smith leave, and then say the claim code from your seat."
 
   private def unidentified(meeting: Meeting, seats: Set[String]): Vector[String] =
     seats.toVector.sorted.flatMap(meeting.seat).map(_.name)
@@ -28,16 +44,36 @@ object Sayings:
   def words(meeting: Meeting, saying: Saying, name: String, answer: => Option[Answer]): String =
     val about = saying.about.getOrElse("")
     saying.kind match
+      case SayingKind.Arrival if meeting.inSpeech =>
+        s"I am the smith, ${name.capitalize}. I answer questions about what is running here. I " +
+          "answer only a person who has claimed a seat, and only with what that person may read. " +
+          s"${howToClaim(meeting)} I keep the words I hear. To take yours back, sign in and take " +
+          "back your words in this meeting."
       case SayingKind.Arrival =>
         s"I am the smith, ${name.capitalize}. I answer questions about what is running here, only " +
           s"for a person who has claimed a seat, and only with what that person may read. " +
           howToClaim(meeting)
+      case SayingKind.HowToClaim if meeting.inSpeech =>
+        val seat =
+          meeting.seat(about).fold("The seat that spoke")(s => s"The seat named \"${s.name}\"")
+        s"$seat is an unidentified seat, so I read nothing for it. ${howToClaim(meeting)}"
+      case SayingKind.Reading      => "I am reading."
+      case SayingKind.HeardNothing =>
+        val times = about.split('/').map(at => Sayings.clock(Instant.parse(at)))
+        s"I heard nothing from ${times.head} to ${times.last}, UTC. If you asked me something then, " +
+          "ask me again."
+      case SayingKind.Claimed =>
+        val seat = meeting.seat(about).fold("")(_.name)
+        s"The seat named \"$seat\" is claimed. Whatever is said from it is said by $seat."
+      case SayingKind.RestAlone =>
+        val asker = meeting.question(about).fold("the asker")(q => meeting.nameOf(q.asker))
+        s"A seat joined while I was answering, so I gave the rest of the answer to $asker alone."
       case SayingKind.HowToClaim =>
         "Nobody has claimed this seat, so I read nothing for it. " + howToClaim(meeting)
       case SayingKind.Answer => answer.flatMap(_.text).getOrElse("The answer has been removed.")
       case SayingKind.AloneNotice =>
         val asker  = meeting.question(about).fold("the asker")(q => meeting.nameOf(q.asker))
-        val alone  = meeting.answers.find(_.question == about)
+        val alone  = meeting.answer(about)
         val seats  = unidentified(meeting, alone.fold(Set.empty)(_.unidentified))
         val notice =
           s"I gave $asker an answer that not everyone present may read, so I gave it to them alone."

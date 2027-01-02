@@ -14,7 +14,9 @@ final class MeetingFollower(
     wiring: Wiring,
     questions: QuestionFlows,
     releases: ReleaseFlows,
-    waker: Wakers
+    returning: ReturningFlows,
+    waker: Wakers,
+    watch: EdgeWatches
 ) extends Consumer[MeetingEvent, Nothing]:
 
   private def client = context.componentClient
@@ -25,7 +27,16 @@ final class MeetingFollower(
       case said: MeetingEvent.SmithSaid => client.meetingIfAny(id).foreach(say(_, said))
       case heard: MeetingEvent.Heard    => client.meetingIfAny(id).foreach(work(_, heard))
       case yes: MeetingEvent.YesSaid    => client.meetingIfAny(id).foreach(release(_, yes))
-      case _                            => ()
+      case invited: MeetingEvent.Invited if invited.address.isDefined => watch.watch(id)
+      case asked: MeetingEvent.QuestionAsked                          =>
+        client.meetingIfAny(id).filter(_.inSpeech).foreach { _ =>
+          watch.readingOn(id, asked.question, asked.at)
+        }
+      case nothing: MeetingEvent.HeardNothing if nothing.again.nonEmpty =>
+        val work = s"$id/r-${nothing.to.toEpochMilli}"
+        waker.watch(work, release = false, returning = true)
+        client.forWorkflow(EntityId(work)).call(returning.start).invoke(ToReturn(id)): Unit
+      case _ => ()
     effects.done()
 
   private def say(meeting: Meeting, event: MeetingEvent.SmithSaid): Unit =
@@ -35,12 +46,11 @@ final class MeetingFollower(
       if saying.at == event.at && saying.kind == event.kind && saying.seat == event.seat &&
         saying.about == event.about
     do
-      val words = Sayings.words(
-        meeting,
-        saying,
-        wiring.name,
-        saying.about.map(client.answer(meeting.id, _))
-      )
+      val answer = saying.about.map(client.answer(meeting.id, _))
+      val words  = Sayings.words(meeting, saying, wiring.name, answer)
+      val isAn   = saying.kind == SayingKind.Answer
+      // Of an answer, only the names in its basis are stressed; its text is never read for marks.
+      val names = if isAn then answer.fold(Set.empty)(_.basis.names) else Set.empty
       client
         .forKeyValueEntity(Numbered(meeting.id, saying.number))
         .call(SaidWords.put)
@@ -52,7 +62,8 @@ final class MeetingFollower(
             Sayings.wire(saying.kind),
             words,
             saying.replyTo,
-            saying.at
+            saying.at,
+            Some(Marks.mark(words, names, times = !isAn))
           )
         ): Unit
 
@@ -88,10 +99,12 @@ final class MeetingFollowers(
     wiring: Wiring,
     questions: QuestionFlows,
     releases: ReleaseFlows,
-    waker: Wakers
+    returning: ReturningFlows,
+    waker: Wakers,
+    watch: EdgeWatches
 ) extends Consumer.Companion[MeetingFollower, MeetingEvent, Nothing](
       componentId = ComponentId("meeting-follower"),
       source = ChangeSource.eventsOf(MeetingEntity)
     ):
   def create(context: ConsumerContext) =
-    new MeetingFollower(context, wiring, questions, releases, waker)
+    new MeetingFollower(context, wiring, questions, releases, returning, waker, watch)

@@ -9,20 +9,26 @@ import scala.io.Source
 /**
  * The short words a claim gives its person to say from their seat.
  *
- * Three words of 2,048, from a secure random source: 33 bits, for one use within five minutes, so
- * an earlier code tells nothing of the next. Only the hash is ever stored.
+ * Four words of 1,401, from a secure random source: 41 bits, for one use within five minutes, so an
+ * earlier code tells nothing of the next. Only the hash is ever stored. No word is one sound away
+ * from another or from a number, because a code is heard and never matched by likeness.
  */
 object ClaimCode:
 
   val Lives: Duration = Duration.ofMinutes(5)
 
-  private val Length = 3
+  private val Length = 4
   private val random = SecureRandom()
 
   val words: Vector[String] =
     val source = Source.fromResource("claim-words.txt")(using scala.io.Codec.UTF8)
     try source.getLines().map(_.trim).filter(_.nonEmpty).toVector
     finally source.close()
+
+  private val all: Set[String] = words.toSet
+
+  /** Whether a word could be one of a code's. */
+  def known(word: String): Boolean = all(word)
 
   def draw(): String = Vector.fill(Length)(words(random.nextInt(words.size))).mkString(" ")
 

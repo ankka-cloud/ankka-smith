@@ -8,10 +8,16 @@ import java.time.Instant
 
 /** What a meeting is asked to do. The time is the caller's, so the rules hold no clock. */
 enum Act:
-  case Invite(venue: String, by: String, addressing: Addressing, at: Instant)
+  case Invite(
+      venue: String,
+      by: String,
+      addressing: Addressing,
+      at: Instant,
+      address: Option[String]
+  )
   case SetAddressing(by: String, addressing: Addressing, at: Instant)
   case End(by: String, at: Instant)
-  case SeatJoins(seat: String, name: String, at: Instant)
+  case SeatJoins(seat: String, name: String, at: Instant, voucher: Option[String])
   case SeatLeaves(seat: String, at: Instant)
   case StartClaim(claim: String, subject: String, leaveCode: String, at: Instant)
   case GiveLeave(claim: String, leave: String, giver: String, hash: String, at: Instant)
@@ -24,6 +30,18 @@ enum Act:
   case Unanswered(question: String, why: Why, at: Instant)
   case LeaveEnded(leave: String, at: Instant)
   case Tidy(manner: Manner, at: Instant)
+
+  // Of a meeting in a speech venue.
+  case EdgeTakes(edge: String, at: Instant)
+  case EdgeGone(edge: String, at: Instant)
+  case EdgeNoSeat(edge: String, why: String, at: Instant)
+  case VenueRemoved(edge: String, at: Instant)
+  case NoEdge(limitMillis: Long, at: Instant)
+  case ReportSeats(edge: String, seats: Vector[SeatReport], at: Instant)
+  case Spoken(edge: String, number: Int, end: Option[SpeakingEnd], characters: Int, at: Instant)
+  case GiveAgain(number: Int, asked: Audience, disclosure: Disclosure, at: Instant)
+  case SayAgain(at: Instant)
+  case StillReading(question: String, at: Instant)
 
 /** `stale`: somebody came or went since the askings were made, so nothing was decided. */
 final case class Acted(
@@ -49,10 +67,12 @@ final class MeetingEntity(context: EventSourcedEntityContext)
     val meeting = currentState
     import Act.*
     act match
-      case Invite(venue, by, way, at)            => decided(meeting.invite(venue, by, way, at))
-      case SetAddressing(by, way, at)            => decided(meeting.setAddressing(by, way, at))
-      case End(by, at)                           => decided(meeting.end(by, at))
-      case SeatJoins(seat, name, at)             => decided(meeting.seatJoined(seat, name, at))
+      case Invite(venue, by, way, at, address) =>
+        decided(meeting.invite(venue, by, way, at, address))
+      case SetAddressing(by, way, at)         => decided(meeting.setAddressing(by, way, at))
+      case End(by, at)                        => decided(meeting.end(by, at))
+      case SeatJoins(seat, name, at, voucher) =>
+        decided(meeting.seatJoined(seat, name, at, voucher))
       case SeatLeaves(seat, at)                  => decided(meeting.seatLeft(seat, at))
       case StartClaim(id, subject, lc, at)       => decided(meeting.startClaim(id, subject, lc, at))
       case GiveLeave(id, leave, giver, hash, at) =>
@@ -73,6 +93,18 @@ final class MeetingEntity(context: EventSourcedEntityContext)
       case Tidy(manner, at)                  =>
         if meeting.exists then decided(Right(meeting.tidy(manner, at)))
         else refused(Refusal.NoMeeting)
+      case EdgeTakes(edge, at)       => decided(meeting.edgeTakes(edge, at))
+      case EdgeGone(edge, at)        => decided(meeting.edgeLost(edge, at))
+      case EdgeNoSeat(edge, why, at) => decided(meeting.edgeRefused(edge, why, at))
+      case VenueRemoved(edge, at)    => decided(meeting.removedByVenue(edge, at))
+      case NoEdge(limit, at)         =>
+        decided(meeting.noEdge(java.time.Duration.ofMillis(limit), at))
+      case ReportSeats(edge, seats, at)         => decided(meeting.seatsReported(edge, seats, at))
+      case Spoken(edge, number, end, count, at) =>
+        decided(meeting.spoken(edge, number, end, count, at))
+      case GiveAgain(number, asked, how, at) => maybe(meeting.giveAgain(number, asked, how, at))
+      case SayAgain(at)                      => decided(meeting.sayAgain(at))
+      case StillReading(question, at)        => decided(meeting.stillReading(question, at))
 
   /** The last thing that happens to it. What people and the smith said is removed before. */
   def remove(removal: Removal): Effect[Done] =

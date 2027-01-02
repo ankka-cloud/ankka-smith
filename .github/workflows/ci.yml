@@ -20,7 +20,7 @@ jobs:
       - run: uvx --from "git+https://github.com/thinkmorestupidless/speckit-bdd@v0.2.0#subdirectory=checker" speckit-bdd check --root . --glossary GLOSSARY.md --features features --specs specs
 
   # What the change touches, so a job runs when something it reads changed. The features are read by
-  # both halves; the scene suite runs the stage against the service.
+  # both halves; the service's suite runs the stage and the edge against the service.
   changes:
     runs-on: ubuntu-24.04
     permissions:
@@ -29,6 +29,7 @@ jobs:
     outputs:
       service: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.service }}
       stage: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.stage }}
+      edge: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.edge }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -38,12 +39,17 @@ jobs:
             service:
               - "service/**"
               - "stage/**"
+              - "edge/**"
               - "features/**"
               - ".scalafmt.conf"
               - ".github/workflows/ci.yml"
             stage:
               - "stage/**"
               - "features/stage/**"
+              - ".github/workflows/ci.yml"
+            edge:
+              - "edge/**"
+              - "stage/**"
               - ".github/workflows/ci.yml"
 
   # Every scenario, against the whole service. The runner's Docker gives the test kit its Postgres.
@@ -62,6 +68,7 @@ jobs:
       - uses: sbt/setup-sbt@v1
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --project stage --locked
+      - run: uv sync --project edge --locked --no-dev
       - run: sbt -batch scalafmtCheckAll scalafmtSbtCheck test
         working-directory: service
 
@@ -76,3 +83,15 @@ jobs:
         working-directory: stage
       - run: uv run --locked pytest
         working-directory: stage
+
+  edge:
+    needs: changes
+    if: needs.changes.outputs.edge == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run --locked ruff check
+        working-directory: edge
+      - run: uv run --locked pytest
+        working-directory: edge
